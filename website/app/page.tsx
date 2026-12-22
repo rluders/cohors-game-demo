@@ -8,7 +8,7 @@ export default function HomePage() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(23,102,150,0.16),transparent_48%),linear-gradient(135deg,transparent_55%,rgba(226,157,92,0.08))]" />
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
         <Link href="/" aria-label="Cohors home" className="flex items-center gap-3">
-          <img src={`${basePath}/brand/cohors-mark.svg`} alt="" className="h-11 w-11" />
+          <img src={`${basePath}/brand/cohors-emblem.webp`} alt="" className="h-11 w-auto" />
           <span className="font-serif text-sm font-bold tracking-[0.2em] text-fd-foreground">COHORS</span>
         </Link>
         <a href="https://github.com/rluders/cohors-game-demo" target="_blank" rel="noreferrer" className="rounded-sm border border-fd-border px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-fd-muted-foreground transition-colors hover:border-fd-primary hover:text-fd-foreground">GitHub ↗</a>
@@ -21,7 +21,7 @@ export default function HomePage() {
               <span className="h-px w-8 bg-fd-primary" />
               An open-source real-time strategy game
             </p>
-            <img src={`${basePath}/brand/cohors-wordmark.svg`} alt="Cohors: Age of the Rift" className="mb-8 w-full max-w-[650px]" />
+            <img src={`${basePath}/brand/cohors-wordmark.webp`} alt="Cohors" className="mb-8 w-full max-w-[650px]" />
             <p className="max-w-2xl text-lg leading-8 text-fd-muted-foreground sm:text-xl">
               Two powers. One awakened force. A world on the edge of transformation.
               Explore the game design, factions, world, and visual direction behind
@@ -40,7 +40,7 @@ export default function HomePage() {
           <div className="relative mx-auto flex w-full max-w-md items-center justify-center">
             <div aria-hidden="true" className="absolute aspect-square w-[92%] rounded-full border border-[#E29D5C]/30 shadow-[0_0_100px_rgba(23,102,150,0.18)]" />
             <div aria-hidden="true" className="absolute aspect-square w-[76%] rounded-full border border-fd-primary/20" />
-            <img src={`${basePath}/brand/cohors-mark.svg`} alt="Cohors crowned Aether crystal emblem" className="relative w-[78%] drop-shadow-[0_24px_48px_rgba(0,0,0,0.35)]" />
+            <img src={`${basePath}/brand/cohors-emblem.webp`} alt="Cohors crowned Aether crystal emblem" className="relative w-[78%] drop-shadow-[0_24px_48px_rgba(0,0,0,0.35)]" />
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-fd-muted-foreground">The Rift is awakening</span>
           </div>
         </div>
