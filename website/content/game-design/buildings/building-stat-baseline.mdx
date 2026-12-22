@@ -1,0 +1,55 @@
+---
+title: Building Stat Baseline
+description: Proposed structures, costs, footprints, work, production and unlock dependencies.
+---
+
+# Building Stat Baseline
+
+The values are **proposals**, not Cohors defaults. Cohors construction uses an authored footprint and integer RequiredWork. Production queues use per-item duration and integer cost amount; the game maps those cost lines to Materials/Aether stocks.
+
+## Human Dominion
+
+| Building | HP | Armor | Footprint (m) | Cost M/A | Build work | Function |
+|---|---:|---|---:|---:|---:|---|
+| Command Center | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Engineer production, initial stock authority. |
+| Barracks | 1,100 | Fortified | 6×6 | 180/0 | 180 | Infantry and Marksman production. |
+| Farm | 850 | Fortified | 5×5 | 120/0 | 140 | +10 supply capacity. |
+| Depot | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
+
+## Orc Clans
+
+| Building | HP | Armor | Footprint (m) | Cost M/A | Build work | Function |
+|---|---:|---|---:|---:|---:|---|
+| War Hall | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Builder production, initial stock authority. |
+| War Forge | 1,150 | Fortified | 6×6 | 180/0 | 180 | Warrior and Annihilator production. |
+| War Engine Foundry | 1,400 | Fortified | 7×7 | 220/25 | 240 | Colossus production. |
+| Warehouse | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
+
+## Production assignment
+
+| Faction | Producer | Items | Notes |
+|---|---|---|---|
+| Dominion | Command Center | Engineer | Worker recovery and expansion. |
+| Dominion | Barracks | Infantry, Marksman | Shared queue; decide whether separate queues are needed after tests. |
+| Clans | War Hall | Builder | Worker recovery and expansion. |
+| Clans | War Forge | Warrior, Annihilator | Shared queue; specialist competes for the same production time. |
+| Clans | War Engine Foundry | Colossus | Long strategic queue. |
+
+## Initial build order gates
+
+| Faction | Requirement |
+|---|---|
+| Dominion | Command Center exists → Barracks; Command Center → Farm and Depot. |
+| Clans | War Hall exists → War Forge, Warehouse; War Forge → War Engine Foundry. |
+
+Use RequirementCatalog for named prerequisites and RequirementContext facts. The faction/building layer defines the actual predicate values. Do not imply that a named building automatically registers a prerequisite.
+
+## Building behavior and presentation
+
+- Placement is restricted to the team's valid buildable territory by a game-authored placement constraint.
+- Footprints are authored around the pivot and tested against terrain, resource deposits, other reservations and map bounds.
+- Construction stages: placement ghost → reserved foundation → active construction → completion.
+- Each stage requires a distinct silhouette and visible progress feedback.
+- Buildings should be targetable and destroyable; destruction releases placement reservations exactly once.
+- Production completion spawns the configured scene at a validated exit point; the game handles blocked exits and fallback spawn positions.
+- Defensive weapons, if later added, require their own target acquisition and attack policy rather than being inferred from buildings being damageable.
