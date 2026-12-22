@@ -1,0 +1,51 @@
+---
+title: Environment Asset Briefs
+description: Production briefs for the Rift Basin terrain, resources, landmarks and battlefield dressing.
+---
+
+# Environment Asset Briefs
+
+These briefs expand the asset-production baseline beyond faction-owned pieces into the shared battlefield. They follow the approved [Rift Basin environment direction](/docs/art-direction/environments) and do not change the map's competitive layout.
+
+## Scope
+
+| ID | Asset family | Production purpose |
+|---|---|---|
+| ENV-RB-01 | Terrain kit | Reusable basin floor, slopes, shelves and ridgelines. |
+| ENV-RB-02 | Central Aether deposit | Contested high-value resource landmark and harvestable nodes. |
+| ENV-RB-03 | Materials extraction sites | Repeatable resource clusters near both starting areas and secondary routes. |
+| ENV-RB-04 | Ancient Rift structure | Signature landmark communicating the awakened subterranean civilization. |
+| ENV-RB-05 | Shoreline and water transitions | Clear land/water boundaries and coastal launch edges. |
+| ENV-RB-06 | Frontier vegetation | Low-profile ground cover that preserves tactical readability. |
+| ENV-RB-07 | Rock formations and cover | Explicitly authored cover and collision props. |
+| ENV-RB-08 | Ancient industrial debris | Shared-world dressing distinct from both factions. |
+| ENV-RB-09 | Ground decals | Surface variation without competing with gameplay indicators. |
+| ENV-RB-10 | Environmental VFX | Restrained ambient effects around the Rift, resources and terrain. |
+
+## Shared production requirements
+
+- Build the terrain from large readable landforms before adding small props.
+- Keep the two starting areas comparable in buildable space, resource access and travel distance.
+- Preserve at least two viable routes between bases; props must not accidentally close a lane.
+- Mark every prop as non-blocking dressing, soft obstruction or intentional navigation blocker.
+- Resource nodes need explicit gameplay footprints, interaction clearances and depleted states.
+- Aether and Materials deposits must remain distinguishable in silhouette and material response, not color alone.
+- Water edges must communicate the movement-domain boundary and preserve ship-scale launch clearance.
+- Ancient structures must not resemble either faction's architecture.
+- Keep vegetation, decals and VFX below the visual priority of units, buildings, resources and tactical overlays.
+- Validate all assets from the intended isometric gameplay camera, not only in a hero render.
+
+## Validation checklist
+
+- [ ] Top-down footprint and collision intent are documented.
+- [ ] Height transitions and navigation consequences are explicit.
+- [ ] Gameplay-scale readability is checked.
+- [ ] Resource interaction and depleted states are represented where applicable.
+- [ ] Water boundaries and coastal clearances are validated where applicable.
+- [ ] Material and emissive response remain legible under the game's lighting.
+- [ ] Modular edges align without visible gaps or accidental overlaps.
+- [ ] LOD, shadow and performance cost are appropriate for repeated placement.
+
+## Prompt directions
+
+See [Asset Prompt Direction Library](/docs/asset-production/asset-prompt-library) for the ten environment-specific ComfyUI prompt directions. The approved environment art direction and map specification take precedence over generated concepts.
