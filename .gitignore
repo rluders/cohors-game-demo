@@ -1,0 +1,36 @@
+# Godot
+.godot/
+.import/
+.export/
+export.cfg
+export_presets.cfg
+*.translation
+
+# .NET / C#
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Node / Fumadocs
+node_modules/
+.next/
+out/
+dist/
+.turbo/
+.env
+.env.*
+!.env.example
+
+# Blender / generated files
+*.blend1
+*.blend@
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
