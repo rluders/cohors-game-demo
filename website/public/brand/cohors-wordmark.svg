@@ -1,11 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 240" role="img" aria-labelledby="title">
-<title id="title">COHORS: Age of the Rift</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 520" role="img" aria-labelledby="title">
+<title id="title">COHORS — Age of the Rift</title>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4d9a6"/><stop offset=".52" stop-color="#c08b50"/><stop offset="1" stop-color="#80502d"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bdf8ff"/><stop offset="1" stop-color="#138db9"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FDF7E3"/><stop offset=".26" stop-color="#E29D5C"/><stop offset=".62" stop-color="#B27644"/><stop offset="1" stop-color="#37251D"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D8F7F5"/><stop offset=".35" stop-color="#68C2CB"/><stop offset=".72" stop-color="#176696"/><stop offset="1" stop-color="#0B355E"/></linearGradient>
 </defs>
-<g transform="translate(10 5) scale(.88)"><path d="M128 12 153 39 190 27 201 65 239 83 220 119 242 153 204 174 197 215 157 207 128 244 99 207 59 215 52 174 14 153 36 119 17 83 55 65 66 27 103 39Z" fill="#111a24" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/><path d="M128 31 145 52 176 43 184 75 215 91 198 119 217 148 185 165 179 197 148 190 128 222 108 190 77 197 71 165 39 148 58 119 41 91 72 75 80 43 111 52Z" fill="none" stroke="url(#gold)" stroke-width="8"/><path d="M128 57 157 96 145 176 128 205 111 176 99 96Z" fill="#071c2b" stroke="#d4a568" stroke-width="4"/><path d="m128 69 19 34-19 82-19-82Z" fill="url(#blue)"/></g>
-<text x="260" y="132" fill="url(#gold)" font-family="Georgia,serif" font-size="112" font-weight="700" letter-spacing="7">COHORS</text>
-<path d="M266 158h575" stroke="#b98a54" stroke-width="2" opacity=".8"/>
-<text x="270" y="201" fill="#9eb4c4" font-family="Arial,sans-serif" font-size="29" letter-spacing="12">AGE OF THE RIFT</text>
+<g transform="translate(510,-20) scale(.94)">
+ <path d="M256 14 313 126 390 180 423 256 390 332 313 386 256 492 199 386 122 332 89 256 122 180 199 126Z" fill="#0C1118" stroke="url(#gold)" stroke-width="17"/>
+ <path d="M256 51 298 143 370 194 391 256 370 318 298 369 256 452 214 369 142 318 121 256 142 194 214 143Z" fill="#101E2D" stroke="url(#gold)" stroke-width="13"/>
+ <path d="M256 38 302 165 278 270 256 415 234 270 210 165Z" fill="url(#blue)" stroke="#0B355E" stroke-width="7"/>
+</g>
+<path d="M120 360 195 320 208 392 180 500 120 465Z" fill="#0B355E" stroke="#B27644" stroke-width="7"/>
+<path d="M1380 360 1305 320 1292 392 1320 500 1380 465Z" fill="#851D1D" stroke="#B27644" stroke-width="7"/>
+<text x="750" y="292" text-anchor="middle" fill="url(#gold)" stroke="#21150F" stroke-width="7" paint-order="stroke" font-family="Cinzel,Georgia,serif" font-size="250" font-weight="800" letter-spacing="8">COHORS</text>
+<path d="M255 355H1245" stroke="#B27644" stroke-width="4"/>
+<text x="750" y="425" text-anchor="middle" fill="#FDF7E3" font-family="Inter,Arial,sans-serif" font-size="48" font-weight="600" letter-spacing="19">AGE OF THE RIFT</text>
 </svg>
