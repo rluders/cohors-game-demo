@@ -6,6 +6,8 @@
     "asset-brief-template",
     "units",
     "vehicles",
-    "buildings"
+    "buildings",
+    "comfyui",
+    "comfyui-concept-art"
   ]
 }

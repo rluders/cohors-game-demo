@@ -1,0 +1,47 @@
+---
+title: ComfyUI Concept Art
+description: Selected ComfyUI workflows for Cohors concept-art development.
+---
+
+# ComfyUI Concept Art
+
+The project uses a curated selection from the user-provided **Pixaroma All Workflows** collection for concept generation and iteration. The complete collection contains many workflows unrelated to Cohors, so only a few are recommended.
+
+## Included workflow files
+
+The original Pixaroma JSON workflow graphs are included in the repository:
+
+- [Flux 2 Klein 9B — Image Generation](https://github.com/rluders/cohors-game-demo/blob/main/art-production/comfyui/concept-art/workflows/flux-2-klein-9b-image-generation.json)
+- [Flux 2 Klein 9B — One Image Edit](https://github.com/rluders/cohors-game-demo/blob/main/art-production/comfyui/concept-art/workflows/flux-2-klein-9b-one-image-edit.json)
+
+Download the JSON files and load them in ComfyUI. The image-edit workflow expects you to select your own input image in its Load Image node; its original sample image is not included.
+
+## Additional recommended workflows
+
+The archive also contains Qwen Image 2.1 sketch-edit and character-sheet workflows, plus a Z-Image Turbo ControlNet workflow. They are catalogued below as optional additions; these particular JSON files are not included in this initial package.
+
+| Purpose | Source workflow | Cohors use |
+| --- | --- | --- |
+| Sketch-to-concept | Ep36 · Qwen Image 2.1 · Image Edit - Sketch | Explore polished interpretations of hand sketches. Requires Pixaroma custom nodes. |
+| Character sheet | Ep36 · Qwen Image 2.1 · Character Sheet | Explore infantry/character presentation. Requires Pixaroma custom nodes. |
+| ControlNet generation | Ep01 · Z-Image Turbo FP8 AIO + ControlNet | Optional structure-guided generation with additional model and preprocessor dependencies. |
+
+## Installation and compatibility
+
+Use the Flux 2 Klein workflows first. The supplied versions use core ComfyUI node types, but require the corresponding Flux 2 Klein model files and a recent compatible ComfyUI release. Follow the model filenames and paths in the original workflow notes.
+
+The Qwen Image 2.1 sketch and character-sheet graphs contain Pixaroma-specific nodes and are not core-only workflows. Install the creator's currently documented custom-node package and dependencies before loading them. The optional Z-Image ControlNet workflow also needs its dedicated preprocessor, ControlNet, and model assets.
+
+The included image-edit graph contains an original sample-image filename in its Load Image node. Select a local image of your own before running it; the archive's sample image is not redistributed here.
+
+## Credits and third-party terms
+
+Original workflow collection and tutorials: [Pixaroma](https://www.youtube.com/@Pixaroma). Workflow archive: [workflows.pixaroma.com](https://workflows.pixaroma.com/). The project maintainer has authorized including the supplied workflow collection in Cohors. The original workflow graphs remain Pixaroma's work; preserve their attribution and metadata. This authorization does not change the licenses or terms of the underlying models, custom nodes, or ComfyUI.
+
+Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI). Model weights remain subject to their respective publishers' licenses.
+
+## Cohors workflow
+
+**Asset brief → Text-to-image exploration → Select a design direction → Image editing / sketch refinement → Master concept sheet + isolated references → Approved input for Image-to-3D.**
+
+AI-generated sheets are visual exploration, not mechanically verified blueprints. Review proportions, silhouette, faction identity, and consistency manually. See the [3D Concept Sheet Standard](/docs/art-direction/concept-sheet-standard).
