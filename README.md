@@ -14,6 +14,6 @@ Published design documentation lives in the Fumadocs content tree. Do not duplic
 
 ## Project status
 
-The repository is being initialized. The initial playable target is a focused vertical slice with two factions, one map, and a complete skirmish loop.
+The repository structure and first design baseline are established. The current target is a focused single-player skirmish vertical slice with two factions, one map, and a complete match loop.
 
-See the project documentation under `website/docs/content/` as it is established.
+See the official project documentation under `website/docs/content/`.

@@ -1,0 +1,76 @@
+---
+title: Core Gameplay
+description: The skirmish loop, economy, construction, combat, and match flow.
+---
+
+# Core Gameplay
+
+## The match loop
+
+A match follows a readable cycle:
+
+1. **Establish:** deploy the starting command structure and worker units.
+2. **Gather:** send workers to nearby material and Aether deposits.
+3. **Build:** establish the production and support structures needed by the chosen force.
+4. **Produce:** train or assemble combat units while maintaining the economy.
+5. **Scout:** reveal routes, resource sites, and enemy activity.
+6. **Engage:** defend the base, contest resources, and attack enemy forces.
+7. **Conclude:** destroy the opposing command headquarters or lose your own.
+
+Every stage should create a reason to make the next decision. Resource gathering without pressure is idle; combat without production consequences is disconnected; expansion without strategic value is busywork.
+
+## Economy baseline
+
+The vertical slice uses two resources:
+
+- **Materials:** the conventional industrial input used for structures and military production.
+- **Aether:** a volatile energy resource used for advanced systems and high-impact military capabilities.
+
+Materials communicate the physical cost of maintaining an army. Aether is scarcer and creates contestable points of interest across the map. Both are gathered from world deposits and returned to the faction's storage structures.
+
+This is the initial design baseline, not a final balance specification. Exact collection rates, storage limits, costs, and income pacing must be tuned through playtests.
+
+### Worker responsibilities
+
+The Human Engineer and Orc Builder are the faction worker units. Both can gather resources and construct their faction's buildings. Their animations, tools, and construction presentation must reinforce their faction's engineering philosophy.
+
+Workers are valuable but not intended to become a parallel combat roster. They should be vulnerable when isolated and worth protecting during expansion.
+
+## Construction and production
+
+The command headquarters is the starting anchor for the base. Production buildings unlock the faction's compact unit roster. Support buildings improve the ability to sustain production or store gathered resources.
+
+The first slice deliberately avoids branching technology trees. Progression comes from choosing which structure to build, which unit to produce, and how to allocate the available resources.
+
+## Combat
+
+Combat is real-time and unit-role driven. Each unit needs a clear battlefield purpose, readable attack feedback, and a meaningful counter or vulnerability.
+
+The initial roster should cover:
+- A worker/economy role.
+- A basic frontline role.
+- A specialized ranged or damage role.
+- A heavy armored or siege role.
+
+Do not balance units only by damage per second. Movement, range, durability, target selection, cost, production time, and the ability to reposition all contribute to role identity.
+
+## Command and control
+
+The minimum command vocabulary is:
+- Select one or more units.
+- Move to a world position.
+- Attack a target or attack-move toward a position.
+- Stop and hold position.
+- Queue a structure or unit production order where appropriate.
+
+The camera is an orthographic isometric view. Selection feedback, team colors, health states, and order indicators must remain legible without obscuring the battlefield.
+
+## Scouting and fog of war
+
+The map distinguishes explored terrain from currently visible terrain. Units and structures reveal the battlefield according to their sight range. Enemy activity outside current vision is hidden, while previously explored terrain may remain visible in a subdued state.
+
+Fog of war should create uncertainty and reward scouting, not conceal essential navigation information or make the map difficult to read.
+
+## Match end
+
+The default victory condition is destruction of the opposing command headquarters. Destruction of the player's own headquarters is defeat. The initial slice does not require multiple victory modes, timed objectives, or surrender negotiation.

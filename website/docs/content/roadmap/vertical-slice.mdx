@@ -1,0 +1,65 @@
+---
+title: Vertical Slice Definition
+description: Scope boundaries and acceptance criteria for the first complete skirmish.
+---
+
+# Vertical Slice Definition
+
+## Objective
+
+Deliver one complete, understandable, and visually coherent single-player RTS match against AI. The slice should demonstrate the core Cohors game experience rather than the maximum number of planned features.
+
+## Included
+
+- Two playable factions: Human Dominion and Orc Clans.
+- Four units and four buildings per faction.
+- One balanced skirmish map.
+- Materials and Aether gathering, storage, and spending.
+- Base construction and unit production.
+- Selection, movement, attack, and basic command feedback.
+- Combat with readable unit roles and damage feedback.
+- Basic navigation and formations.
+- Fog of war and scouting.
+- AI opponent capable of gathering, building, producing, defending, and attacking.
+- Clear victory and defeat conditions.
+
+## Explicitly excluded from the first slice
+
+- Multiplayer.
+- Extensive campaign or narrative missions.
+- Complex hero systems.
+- Large technology trees.
+- Additional playable factions.
+- Large unit and building catalogs.
+- Features that do not improve the complete skirmish loop.
+
+## Acceptance criteria
+
+The slice is ready for demonstration when:
+
+1. A new match can be started with either faction.
+2. The player can gather both resources and use them to expand the base.
+3. Each faction can produce its complete initial roster.
+4. Units can receive orders, navigate the map, and engage enemy targets.
+5. The AI can complete the same essential economy-to-combat loop.
+6. Fog of war creates meaningful scouting decisions without hiding essential interface information.
+7. A match can end in both victory and defeat.
+8. The two factions are visually distinguishable at normal gameplay zoom.
+9. The match can be completed without a blocking issue or manual intervention.
+
+## Milestone sequence
+
+### M1 — Design and visual baseline
+Lock the core loop, faction roles, first-map layout, visual standards, and initial asset briefs.
+
+### M2 — Greybox skirmish
+Validate map scale, resource placement, base footprints, unit movement, selection, and combat readability using placeholder assets.
+
+### M3 — Complete match loop
+Connect economy, construction, production, AI behavior, fog of war, and victory/defeat into a complete match.
+
+### M4 — Art and presentation pass
+Replace placeholders with approved faction assets, animation, materials, VFX, environment dressing, and interface feedback.
+
+### M5 — Balance and demonstration
+Tune resource pacing, unit roles, map fairness, AI pressure, and presentation. Fix blockers before expanding scope.
