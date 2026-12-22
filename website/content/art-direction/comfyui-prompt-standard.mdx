@@ -1,0 +1,107 @@
+---
+title: ComfyUI Prompt Standard
+description: Reusable prompt architecture and output constraints for Cohors asset generation.
+---
+
+# ComfyUI Prompt Standard
+
+This is the project's generation contract. The goal is repeatable, model-aware generation of assets that can be evaluated against gameplay and production constraints. Prompts are authored for image generation and image editing; image-to-3D workflows receive only approved, clean references.
+
+## Global visual identity
+
+Append the following style block to prompts unless the specific asset page overrides it:
+
+**Cohors style block**
+
+`original science-fantasy real-time strategy game asset, stylized military realism, grounded industrial design, mid-to-high poly 3D asset visualization, physically based material intent, strong functional silhouette, cinematic studio presentation, controlled realistic wear, readable large forms, deliberate mechanical construction, detailed but not visually noisy, production design reference, original design language`
+
+## Faction identity blocks
+
+**Human Dominion**
+
+`disciplined human expeditionary military engineering, modular symmetrical construction, standardized replaceable armor panels, precision-machined steel and titanium, ceramic composite armor, reinforced concrete, protected conduits and shielded Aether reactor housings, functional access panels, restrained white and cold steel palette, controlled blue and cyan Aether accents, practical markings and restrained insignia`
+
+**Orc Clans**
+
+`technologically sophisticated orc clan war engineering, powerful asymmetrical but balanced construction, reinforced dark iron, forged alloys, stone and dense leather, exposed yet protected Aether conduits, integrated crystal-mineral cores, brutalist industrial architecture, functional repairable machinery, restrained amber orange and green Aether accents, original clan markings`
+
+## Prompt recipe
+
+Build prompts in this order:
+
+1. Asset class and exact subject.
+2. Gameplay role and faction.
+3. Primary silhouette and proportions.
+4. Functional components and mechanical construction.
+5. Materials, palette and surface treatment.
+6. Camera/view requirements.
+7. Lighting and background.
+8. Output and exclusion constraints.
+
+Do not begin with a long style adjective list. Subject, silhouette and function must appear first. Avoid relying on a model to infer technical specifics from faction names alone.
+
+## Master concept-sheet prompt template
+
+```text
+Create a production design reference sheet for an original [ASSET NAME], a [UNIT / BUILDING / ENVIRONMENT / PROP] used by [FACTION] in Cohors: Age of the Rift.
+Gameplay role: [ROLE].
+Silhouette: [PRIMARY MASSING, WIDTH/HEIGHT/LENGTH, DISTINCTIVE PROFILE].
+Functional structure: [WEAPON / TOOLS / ENGINE / ACCESS / JOINTS / POWER SYSTEM].
+Materials: [PRIMARY, SECONDARY, ACCENT, EMISSIVE].
+Faction visual language: [FACTION BLOCK].
+Show one large three-quarter hero view, consistent front/side/rear/top orthographic views, clearly separated component close-ups, construction breakdown only where necessary, a solid gameplay-scale silhouette, material swatches and simple production callouts.
+Keep every view dimensionally consistent with the hero design. Neutral light-gray background, restrained studio lighting, clean technical layout, readable thin leader lines, no decorative UI, no cinematic scene or props that hide the asset.
+Original Cohors design, do not imitate existing game units, logos or recognizable IP.
+```
+
+## Isolated view prompt template
+
+```text
+Create a single isolated production reference view of [EXACT COMPONENT OR VIEW] belonging to the approved [ASSET NAME] design.
+Preserve exact proportions, component placement, materials, colors and construction from the approved master sheet.
+View: [FRONT / SIDE / TOP / REAR / THREE-QUARTER / DETAIL].
+Orthographic camera where specified; no perspective distortion for measurement views.
+Subject fully visible, centered, neutral background, sharp mechanical separation, no extra components, no alternative design, no text, no watermark, no decorative frame.
+```
+
+## Image-edit consistency prompt
+
+```text
+Edit only [NAMED CHANGE] on the supplied Cohors asset reference.
+Preserve camera, framing, silhouette, proportions, materials, lighting, all unrelated components and all existing design decisions.
+Do not reinterpret, redesign, add accessories, remove functional parts or alter faction identity.
+```
+
+## Negative prompt
+
+```text
+cartoon, anime, chibi, toy-like proportions, fantasy illustration, generic medieval armor, generic sci-fi soldier, familiar copyrighted game design, recognizable franchise silhouette, copied logo, random spikes, decorative greebles, excessive exposed cables, arbitrary glowing strips, uncontrolled emissive bloom, magic runes, floating parts, impossible mechanical assembly, inconsistent orthographic views, mismatched proportions between panels, duplicate weapons, extra limbs, missing limbs, fused components, illegible micro-detail, heavy depth of field, motion blur, busy scenery, dramatic environment background, text, pseudo-labels, gibberish typography, watermark, border, UI overlay, cropped asset
+```
+
+## ComfyUI generation presets
+
+These are starting ranges, not universal values. Always use the selected workflow's supported sampler/model settings and preserve its creator metadata.
+
+| Task | Aspect ratio | Target resolution | Guidance |
+|---|---|---|---|
+| Master sheet | 3:2 landscape | 1536×1024 or larger | One model-generated sheet; verify views manually because image models may drift between panels. |
+| Isolated orthographic | 1:1 or 4:3 | 1024×1024 | Use image-edit/reference conditioning from approved master. |
+| Detail close-up | 1:1 | 1024×1024 | One component only; preserve master proportions. |
+| Material board | 16:9 | 1536×864 | Swatches and labels are finalized in documentation/layout, not trusted as generated text. |
+| Environment concept | 16:9 | 1536×864 | Communicate playable lanes, landmarks and resource locations; avoid concept-only camera angles. |
+| Icon / UI concept | 1:1 | 1024×1024 | Simple silhouette and high contrast; final UI geometry/text is authored separately. |
+
+## Output quality gates
+
+Reject and regenerate or edit an output when:
+- Orthographic views disagree on proportions or component placement.
+- The silhouette is unreadable at gameplay scale.
+- A weapon/tool cannot be identified or has contradictory geometry.
+- The design includes impossible joins, unsupported floating pieces or ambiguous moving parts.
+- Generated text invents labels or measurements.
+- Aether glow obscures material boundaries.
+- The art departs from faction identity or resembles a recognizable existing IP.
+
+## Image-to-3D handoff
+
+Only send an approved, isolated asset reference to image-to-3D. Prefer a clean three-quarter or front view with complete silhouette, neutral background and minimal occlusion. Do not feed a multi-panel sheet into a single-image 3D workflow unless the workflow explicitly supports multi-view reconstruction. Record the exact image file, workflow JSON, model revisions and any manual cleanup performed.
