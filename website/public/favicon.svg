@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d19a"/><stop offset="1" stop-color="#9c6739"/></linearGradient>
-    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c5fbff"/><stop offset="1" stop-color="#0794c4"/></linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="12" fill="#0b1118"/>
-  <path d="M32 5 39 13 50 11 52 22 61 28 56 38 59 49 47 51 40 61 32 55 24 61 17 51 5 49 8 38 3 28 12 22 14 11 25 13Z" fill="#111a24" stroke="url(#g)" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M32 15 43 29 38 48 32 55 26 48 21 29Z" fill="#071c2b" stroke="#d7ad72" stroke-width="1.8"/>
-  <path d="m32 18 7 12-7 20-7-20Z" fill="url(#a)"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FDF7E3"/><stop offset=".45" stop-color="#E29D5C"/><stop offset="1" stop-color="#B27644"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D8F7F5"/><stop offset=".5" stop-color="#68C2CB"/><stop offset="1" stop-color="#176696"/></linearGradient></defs>
+<rect width="64" height="64" rx="12" fill="#0C1118"/>
+<path d="M32 4 40 17 53 24 57 32 53 40 40 47 32 60 24 47 11 40 7 32 11 24 24 17Z" fill="#101E2D" stroke="url(#g)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M32 9 42 32 32 55 22 32Z" fill="url(#a)" stroke="#0B355E" stroke-width="1.5"/>
+<path d="M32 9V55" stroke="#D8F7F5" stroke-width="1.5" opacity=".65"/>
 </svg>
