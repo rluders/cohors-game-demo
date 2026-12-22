@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+<title id="title">Cohors Aether mark</title>
+<defs>
+ <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d49a"/><stop offset=".48" stop-color="#bd8545"/><stop offset="1" stop-color="#714326"/></linearGradient>
+ <linearGradient id="aether" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#baf8ff"/><stop offset=".42" stop-color="#38d8ef"/><stop offset="1" stop-color="#0875b7"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<path d="M128 12 153 39 190 27 201 65 239 83 220 119 242 153 204 174 197 215 157 207 128 244 99 207 59 215 52 174 14 153 36 119 17 83 55 65 66 27 103 39Z" fill="#111a24" stroke="url(#bronze)" stroke-width="7" stroke-linejoin="round"/>
+<path d="M128 31 145 52 176 43 184 75 215 91 198 119 217 148 185 165 179 197 148 190 128 222 108 190 77 197 71 165 39 148 58 119 41 91 72 75 80 43 111 52Z" fill="none" stroke="url(#bronze)" stroke-width="8" stroke-linejoin="round"/>
+<path d="M128 57 157 96 145 176 128 205 111 176 99 96Z" fill="#071c2b" stroke="#d4a568" stroke-width="4"/>
+<path d="m128 69 19 34-19 82-19-82Z" fill="url(#aether)" filter="url(#glow)"/>
+<path d="m128 69 0 116 19-82Z" fill="#baf8ff" opacity=".72"/>
+<path d="M128 19v27M128 210v25M20 128h26M210 128h26" stroke="#f1d5a4" stroke-width="5" stroke-linecap="round"/>
+</svg>
