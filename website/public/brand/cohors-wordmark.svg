@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 240" role="img" aria-labelledby="title">
+<title id="title">COHORS: Age of the Rift</title>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4d9a6"/><stop offset=".52" stop-color="#c08b50"/><stop offset="1" stop-color="#80502d"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#bdf8ff"/><stop offset="1" stop-color="#138db9"/></linearGradient>
+</defs>
+<g transform="translate(10 5) scale(.88)"><path d="M128 12 153 39 190 27 201 65 239 83 220 119 242 153 204 174 197 215 157 207 128 244 99 207 59 215 52 174 14 153 36 119 17 83 55 65 66 27 103 39Z" fill="#111a24" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/><path d="M128 31 145 52 176 43 184 75 215 91 198 119 217 148 185 165 179 197 148 190 128 222 108 190 77 197 71 165 39 148 58 119 41 91 72 75 80 43 111 52Z" fill="none" stroke="url(#gold)" stroke-width="8"/><path d="M128 57 157 96 145 176 128 205 111 176 99 96Z" fill="#071c2b" stroke="#d4a568" stroke-width="4"/><path d="m128 69 19 34-19 82-19-82Z" fill="url(#blue)"/></g>
+<text x="260" y="132" fill="url(#gold)" font-family="Georgia,serif" font-size="112" font-weight="700" letter-spacing="7">COHORS</text>
+<path d="M266 158h575" stroke="#b98a54" stroke-width="2" opacity=".8"/>
+<text x="270" y="201" fill="#9eb4c4" font-family="Arial,sans-serif" font-size="29" letter-spacing="12">AGE OF THE RIFT</text>
+</svg>
