@@ -1,6 +1,6 @@
 ---
 title: Asset Prompt Direction Library
-description: Asset-specific ComfyUI prompt directions for every character unit, vehicle and building in the expanded roster.
+description: Asset-specific ComfyUI prompt directions for every character unit, vehicle, building and Rift Basin environment asset.
 ---
 
 # Asset Prompt Direction Library
@@ -154,3 +154,58 @@ cartoon, anime, chibi, toy-like proportions, generic medieval fantasy, primitive
 ## Review gate
 
 Reject or revise a concept when its movement domain is visually ambiguous, its silhouette is unreadable at gameplay zoom, functional exits/launch systems are missing, orthographic views disagree, or generated details contradict the written brief. Never treat generated text, dimensions or labels as authoritative.
+
+
+## Rift Basin environment assets
+
+Use the environment direction from [Art Direction — Environments](/docs/art-direction/environments). These prompts establish asset concepts and modular kits; the approved map layout remains authoritative for gameplay placement, clearances and resource positions.
+
+### ENV-RB-01 — Rift Basin terrain kit
+```text
+Production environment kit sheet for Rift Basin, the first playable Cohors: Age of the Rift battlefield. Create a modular set of broad readable terrain forms: low basin floor, sloped transitions, rock shelves, shallow ridgelines, eroded cuts and navigable ramps. Prioritize clean RTS navigation surfaces, predictable height transitions and tile-compatible edges. Science-fantasy frontier geology, restrained mineral deposits, stylized military realism, physically based stone and soil materials. Show top-down module layouts, side profile height relationships, three-quarter examples and a neutral material board. No faction buildings, no units, no labels, no dramatic camera perspective.
+```
+
+### ENV-RB-02 — Central Aether deposit
+```text
+Production concept sheet for the contested central Aether resource deposit in Rift Basin. A large exposed mineral seam and clustered crystalline nodes emerging from fractured bedrock, with a restrained localized Aether glow and subtle atmospheric distortion. The deposit must read clearly from the isometric gameplay camera and remain visually distinct from ordinary Materials deposits. Ancient subterranean energy source, not a magical fantasy crystal pile. Show gameplay-scale cluster, isolated node variants, top footprint, side profile, harvest interaction clearance and depleted/harvested state. Avoid excessive bloom and particles.
+```
+
+### ENV-RB-03 — Materials extraction sites
+```text
+Production concept sheet for reusable Materials resource nodes in Rift Basin: weathered metallic ore outcrops, salvageable industrial mineral seams and compact debris-rich extraction points. They must be clearly distinct from Aether deposits by shape, material response and restrained color, not color alone. Create small, medium and large cluster variants with readable worker interaction surfaces and consistent scale. Show top footprint, three-quarter view, isolated node, depleted state and gameplay-scale silhouettes. No floating crystals or oversized fantasy gemstones.
+```
+
+### ENV-RB-04 — Ancient Rift structure
+```text
+Production concept sheet for an ancient subterranean structure exposed by the Rift, visually separate from Human Dominion and Orc Clan engineering. Monumental abstract geometry, unfamiliar but coherent manufacturing logic, interlocking mineral-metal surfaces, deep structural recesses and a few precisely controlled Aether emission points. It should suggest a machine or infrastructure remnant rather than a temple, statue or decorative ruin. Show full landmark silhouette, top footprint, front/side elevations, three-quarter view, material close-ups and scale comparison with a standard RTS unit. Preserve broad readable forms.
+```
+
+### ENV-RB-05 — Shoreline and water transition kit
+```text
+Production environment kit sheet for Rift Basin navigable water edges and coastal transitions. Include clean shoreline segments, shallow-to-deep water boundaries, rock banks, compact beaches, reinforced ancient drainage channels and shipyard-compatible launch edges. Define where land movement stops and water movement begins with readable geometry and material transitions. Show top-down modular pieces, side cross-sections, straight/curved corners and ship-scale launch clearance. Water must remain visually calm enough for unit readability; no boats, buildings or decorative bridges.
+```
+
+### ENV-RB-06 — Frontier vegetation and ground cover
+```text
+Production prop kit for sparse Rift Basin frontier vegetation: hardy low shrubs, dry grasses, mineral-tolerant plants, root clusters and a few small dead trees. Keep silhouettes low and grouped so they do not hide units, resource nodes, building footprints or navigation edges at gameplay zoom. Science-fantasy frontier ecology with restrained natural colors and subtle Aether influence only near the Rift. Show isolated assets, three scale tiers, clump variants, top footprint and gameplay-scale readability. No dense forest walls or oversized alien flora.
+```
+
+### ENV-RB-07 — Rock formations and cover props
+```text
+Production prop kit for Rift Basin rock formations and tactical cover: low boulders, fractured slabs, layered outcrops, narrow rock spines and small ridge clusters. Every prop must have a clear collision footprint and predictable navigation consequence; distinguish cosmetic scatter from intentional cover. Grounded geology, stylized military realism, consistent stone material family. Show isolated assets, top-down collision silhouettes, height profiles, cover grouping examples and gameplay-scale unit comparison. Avoid thin spikes, clutter and opaque walls that create accidental pathfinding blockers.
+```
+
+### ENV-RB-08 — Ancient industrial debris and battlefield dressing
+```text
+Production prop kit for ancient industrial remnants scattered through Rift Basin: broken conduit sections, collapsed structural ribs, embedded plates, damaged machinery housings and eroded access panels. These are remnants of the same unknown civilization as the Rift landmark, not debris from either playable faction. Create low-profile variants suitable for non-blocking dressing and a few explicitly marked larger cover pieces. Show isolated props, top footprints, damaged material close-ups and grouped gameplay-scale examples. Avoid readable text, logos, modern human equipment or random decorative greebles.
+```
+
+### ENV-RB-09 — Ground decals and tactical surface language
+```text
+Production decal atlas for Rift Basin: subtle terrain wear, mineral staining, shallow cracks, old excavation traces, localized Aether contamination, tire/track scuffs and ancient machine-contact marks. Keep decals low contrast and avoid shapes that can be mistaken for selection rings, attack ranges, resource indicators or team colors. Show a clean atlas on neutral background and in-context ground samples from the isometric camera. No text, symbols that imply UI, bright outlines or large opaque overlays.
+```
+
+### ENV-RB-10 — Environmental VFX reference
+```text
+Production VFX reference board for restrained Rift Basin ambience: localized Aether motes around active deposits, faint heatless mineral shimmer, drifting dust near exposed rock, small water movement and occasional debris fall near ancient structures. Effects must be sparse, loopable, inexpensive and never obscure unit silhouettes, projectiles, resource states or selection feedback. Show each effect isolated, its gameplay-scale footprint, intensity tiers and a simple timing strip. No full-screen fog, large explosions, persistent bloom or high-density particles.
+```

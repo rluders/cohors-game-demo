@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/rluders/cohors-game-demo/docs/cohors-framework-capability-map/website/public/brand/cohors-wordmark.webp" alt="COHORS: Age of the Rift" width="72%">
+  <img src="https://rluders.github.io/cohors-game-demo/brand/cohors-wordmark.webp" alt="COHORS: Age of the Rift" width="72%">
 
   <h1>COHORS: AGE OF THE RIFT</h1>
   <p><strong>A real-time strategy tech demo built with the Cohors Framework</strong></p>
