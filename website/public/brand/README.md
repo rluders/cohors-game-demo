@@ -1,10 +1,11 @@
 # Cohors brand assets
 
-- `cohors-wordmark.svg`: horizontal website lockup, inspired by the supplied official COHORS wordmark.
-- `cohors-mark.svg`: compact crowned-crystal emblem for navigation and small brand placements.
-- `../favicon.svg`: simplified Aether crystal favicon.
+These web-optimized transparent WebP assets are derived directly from the two supplied official logo images:
 
-The SVG files are scalable website adaptations of the approved logo direction. Preserve their proportions and do not independently recolor the faction accents.
+- `cohors-wordmark.webp`: horizontal COHORS wordmark, for the landing hero and wide brand placements.
+- `cohors-emblem.webp`: crowned Aether crystal emblem with both faction banners, for documentation navigation, compact brand placements, and favicon use.
+
+The source artwork is the authority for shape, texture, and color. Do not redraw, recolor, stretch, rotate, or crop the crystal tips or faction banners. The WebP files preserve transparency and are resized derivatives for web delivery.
 
 ## Palette sampled from the supplied logo artwork
 
