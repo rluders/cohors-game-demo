@@ -14,15 +14,14 @@ SHARED = [
     ("Comfy-Org/TRELLIS.2", "vae/trellis_2_texture_vae_bf16.safetensors", "vae"),
     ("Comfy-Org/MoGe", "geometry_estimation/moge_2_vitl_normal_fp16.safetensors", "geometry_estimation"),
     ("fashn-ai/BiRefNet", "birefnet.safetensors", "background_removal"),
+    ("Comfy-Org/Pixal3D", "clip_vision/dino_v3_L_naf_fp32.safetensors", "clip_vision"),
 ]
 BACKENDS = {
     "trellis2": [
         ("Comfy-Org/TRELLIS.2", "diffusion_models/trellis_2_int8_convrot.safetensors", "diffusion_models"),
-        ("Comfy-Org/TRELLIS.2", "clip_vision/dino_v3_vit_l.safetensors", "clip_vision"),
     ],
     "pixal3d": [
         ("Comfy-Org/Pixal3D", "diffusion_models/pixal3d_bf16.safetensors", "diffusion_models"),
-        ("Comfy-Org/Pixal3D", "clip_vision/dino_v3_L_naf_fp32.safetensors", "clip_vision"),
     ],
 }
 
