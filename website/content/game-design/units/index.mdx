@@ -1,30 +1,46 @@
 ---
 title: Units
-description: Unit roles and roster boundaries for the first vertical slice.
+description: Compact unit roster designed to exercise land, naval, air, range and line-of-sight gameplay.
 ---
 
 # Units
 
-The first playable slice contains four combat/economy units per faction. The roster is intentionally compact: each unit must create a distinct decision and remain readable at the isometric camera distance.
+The expanded demonstration roster contains **six units per faction**. This is intentionally a small roster, but it covers three movement domains and several combat behaviors so the game can validate Cohors integration beyond ground-only skirmishes.
 
 ## Roster overview
 
-| Human Dominion | Primary role | Orc Clans | Primary role |
-| --- | --- | --- | --- |
-| Engineer | Worker, gathering, construction | Builder | Worker, gathering, construction |
-| Infantry | General frontline | Warrior | Close-range frontline |
-| Marksman | Long-range precision | Annihilator | Heavy ranged anti-armor |
-| Heavy Tank | Armored frontline | Colossus | Heavy assault and siege |
+| Domain | Human Dominion | Role | Orc Clans | Role |
+|---|---|---|---|---|
+| Ground | Engineer | Worker, gathering, construction | Builder | Worker, gathering, construction |
+| Ground | Infantry | General frontline | Warrior | Close-range frontline |
+| Ground | Marksman | Long-range precision, direct line of sight | Annihilator | Heavy ranged anti-armor, direct line of sight |
+| Ground | Heavy Tank | Armored breakthrough vehicle | Colossus | Heavy siege platform, indirect fire |
+| Naval | Aegis Patrol Cutter | Fast patrol and naval escort | Reefbreaker War Barge | Heavy naval assault and coastal siege |
+| Air | Vanguard Interceptor | Air superiority and interception | Storm Roc | Aether-powered strike flyer |
 
-## Shared unit design requirements
+## Why this roster
 
-Every unit specification must define:
-- Primary battlefield role and intended target priority.
-- Strengths, vulnerabilities, and intended counters.
-- Movement profile and relative battlefield footprint.
-- Weapon or interaction range.
-- Durability and expected time-to-kill band.
-- Production source and resource cost.
-- Silhouette, faction materials, and animation needs.
+- **Land:** workers, infantry, precision fire, heavy armor and siege create a useful ground combat baseline.
+- **Water:** one naval unit per faction validates water-only navigation, shoreline access, naval collision, water targeting and coastal combat.
+- **Air:** one air unit per faction validates a separate movement layer, altitude-aware targeting, air-to-air combat and attacks across ground obstacles.
+- **Range and line of sight:** Marksman and Annihilator are direct-fire specialists; the Colossus uses indirect arcing fire; ships and aircraft add different engagement geometry.
+- **Faction identity:** the Dominion favors standardized engineered platforms; the Clans use integrated Aether biology and rugged, asymmetrical war machines.
 
-Exact numerical statistics are intentionally deferred until the units can be evaluated in a playable combat sandbox. The role definitions on these pages are the current design contract.
+The roster deliberately does not add a large set of redundant light units, heroes or specialist variants. Each addition exists to exercise a distinct gameplay or engine capability.
+
+## Shared unit specification requirements
+
+Every unit must define:
+- Movement domain and locomotion profile (ground, naval surface, or air).
+- Terrain and navigation constraints, including whether it can cross land/water boundaries.
+- Target layers it can acquire and attack (ground, naval, air, structures).
+- Weapon range, attack interval, line-of-sight policy and projectile behavior.
+- Height/altitude interaction, vision contribution and collision footprint.
+- Strengths, vulnerabilities, intended counters, cost, production source and supply.
+- Silhouette, faction materials, animation and VFX requirements.
+
+## Implementation caution
+
+The roster is a **game-design target**, not a claim that Cohors currently ships complete naval and flight controllers. The inspected framework provides generic movement/navigation and combat contracts, but water-surface locomotion, air navigation/altitude, domain transitions and cross-layer targeting require explicit capability verification and potentially game-authored adapters or framework work. See [Movement Domains and Engine Test Matrix](/docs/game-design/movement-domains-and-test-matrix) and the [Framework Capability Map](/docs/game-design/framework-capability-map).
+
+All statistics remain provisional until validated in a playable match.

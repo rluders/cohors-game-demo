@@ -1,24 +1,25 @@
 ---
 title: Buildings
-description: Building roles and base progression for the first vertical slice.
+description: Compact base roster supporting ground, naval and air production.
 ---
 
 # Buildings
 
-The first slice contains four structures per faction. Each structure must have a clear purpose in the economy, production loop, or force-sustainment model.
+The expanded demonstration contains **six structures per faction**. The additions are limited to the facilities needed to produce and launch naval and air units, while preserving a compact base economy.
 
-## Shared building design requirements
+## Building roles
 
-Each building specification must establish:
-- Gameplay function and strategic importance.
-- Whether it is a headquarters, production, support, or storage structure.
-- Units or capacity it unlocks.
-- Footprint, access, and placement needs.
-- Construction cost and build-time band (to be balanced in playtests).
-- Destruction state, damage feedback, and faction-specific visual language.
-
-Buildings should form a legible base. Their silhouettes and roof profiles must remain distinguishable from the isometric camera, including when several structures are adjacent.
+- **Headquarters:** worker production and starting-base anchor.
+- **Barracks / War Forge:** core infantry and ranged ground production.
+- **Support / storage:** supply capacity and resource storage.
+- **Heavy production:** armored or siege platforms.
+- **Coastal production:** naval unit construction and water launch.
+- **Air production:** aircraft assembly, staging and takeoff.
 
 ## Faction sets
 
-The Dominion favors modular facilities and protected systems. The Clans favor massive, reinforced structures with exposed but purposeful machinery. Both sets must occupy comparable strategic roles so the factions can compete on the same map.
+The Dominion favors modular facilities, protected systems and standardized vehicle infrastructure. The Clans favor massive, reinforced structures, integrated Aether channels and a mix of engineered and biological production.
+
+Each building must establish its function through footprint, roof silhouette, entrance, production exit and activity. Coastal and air production facilities need explicit placement/exit validation; a completed queue item must never spawn into blocked terrain or an invalid movement domain.
+
+See the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline) for proposed costs, footprints and production assignments.
