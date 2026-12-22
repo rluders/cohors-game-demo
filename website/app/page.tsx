@@ -5,7 +5,7 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 export default function HomePage() {
   return (
     <main className="relative isolate flex min-h-screen flex-col overflow-hidden bg-fd-background text-fd-foreground">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(32,187,214,0.13),transparent_48%),linear-gradient(135deg,transparent_55%,rgba(185,138,84,0.07))]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,rgba(23,102,150,0.16),transparent_48%),linear-gradient(135deg,transparent_55%,rgba(226,157,92,0.08))]" />
       <header className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-6 lg:px-10">
         <Link href="/" aria-label="Cohors home" className="flex items-center gap-3">
           <img src={`${basePath}/brand/cohors-mark.svg`} alt="" className="h-11 w-11" />
@@ -38,9 +38,9 @@ export default function HomePage() {
           </div>
 
           <div className="relative mx-auto flex w-full max-w-md items-center justify-center">
-            <div aria-hidden="true" className="absolute aspect-square w-[92%] rounded-full border border-[#b98a54]/25 shadow-[0_0_100px_rgba(32,187,214,0.12)]" />
+            <div aria-hidden="true" className="absolute aspect-square w-[92%] rounded-full border border-[#E29D5C]/30 shadow-[0_0_100px_rgba(23,102,150,0.18)]" />
             <div aria-hidden="true" className="absolute aspect-square w-[76%] rounded-full border border-fd-primary/20" />
-            <img src={`${basePath}/brand/cohors-mark.svg`} alt="Cohors Aether emblem" className="relative w-[78%] drop-shadow-[0_24px_48px_rgba(0,0,0,0.35)]" />
+            <img src={`${basePath}/brand/cohors-mark.svg`} alt="Cohors crowned Aether crystal emblem" className="relative w-[78%] drop-shadow-[0_24px_48px_rgba(0,0,0,0.35)]" />
             <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.3em] text-fd-muted-foreground">The Rift is awakening</span>
           </div>
         </div>
