@@ -1,55 +1,61 @@
 ---
 title: Building Stat Baseline
-description: Proposed structures, costs, footprints, work, production and unlock dependencies.
+description: Provisional structure health, footprints, costs, build work and production dependencies.
 ---
 
 # Building Stat Baseline
 
-The values are **proposals**, not Cohors defaults. Cohors construction uses an authored footprint and integer RequiredWork. Production queues use per-item duration and integer cost amount; the game maps those cost lines to Materials/Aether stocks.
+All values are proposals for the first balance pass, not Cohors defaults. Construction uses authored footprints and integer work. Production queues use integer resource costs and durations; the game owns spawn placement and domain validation.
 
 ## Human Dominion
 
-| Building | HP | Armor | Footprint (m) | Cost M/A | Build work | Function |
+| Building | HP | Armor | Footprint | Cost M/A | Work | Function |
 |---|---:|---|---:|---:|---:|---|
-| Command Center | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Engineer production, initial stock authority. |
+| Command Center | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Engineer production. |
 | Barracks | 1,100 | Fortified | 6×6 | 180/0 | 180 | Infantry and Marksman production. |
 | Farm | 850 | Fortified | 5×5 | 120/0 | 140 | +10 supply capacity. |
 | Depot | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
+| Armored Hangar | 1,300 | Fortified | 7×7 | 240/30 | 260 | Heavy Tank and Vanguard Interceptor production. Requires a clear ground vehicle exit and an air takeoff zone. |
+| Coastal Shipyard | 1,200 | Fortified | 7×6 | 220/20 | 230 | Aegis Patrol Cutter production. Requires a valid water-edge footprint and launch lane. |
 
 ## Orc Clans
 
-| Building | HP | Armor | Footprint (m) | Cost M/A | Build work | Function |
+| Building | HP | Armor | Footprint | Cost M/A | Work | Function |
 |---|---:|---|---:|---:|---:|---|
-| War Hall | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Builder production, initial stock authority. |
+| War Hall | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Builder production. |
 | War Forge | 1,150 | Fortified | 6×6 | 180/0 | 180 | Warrior and Annihilator production. |
-| War Engine Foundry | 1,400 | Fortified | 7×7 | 220/25 | 240 | Colossus production. |
 | Warehouse | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
+| War Engine Foundry | 1,400 | Fortified | 7×7 | 220/25 | 240 | Colossus production. |
+| Sky Roost | 1,000 | Fortified | 6×6 | 190/35 | 210 | Storm Roc production; requires clear takeoff/landing airspace. |
+| Tide Forge | 1,300 | Fortified | 7×7 | 230/30 | 250 | Reefbreaker War Barge production; requires water-edge footprint and launch lane. |
 
 ## Production assignment
 
-| Faction | Producer | Items | Notes |
-|---|---|---|---|
-| Dominion | Command Center | Engineer | Worker recovery and expansion. |
-| Dominion | Barracks | Infantry, Marksman | Shared queue; decide whether separate queues are needed after tests. |
-| Clans | War Hall | Builder | Worker recovery and expansion. |
-| Clans | War Forge | Warrior, Annihilator | Shared queue; specialist competes for the same production time. |
-| Clans | War Engine Foundry | Colossus | Long strategic queue. |
+| Faction | Producer | Units |
+|---|---|---|
+| Dominion | Command Center | Engineer |
+| Dominion | Barracks | Infantry, Marksman |
+| Dominion | Armored Hangar | Heavy Tank, Vanguard Interceptor |
+| Dominion | Coastal Shipyard | Aegis Patrol Cutter |
+| Clans | War Hall | Builder |
+| Clans | War Forge | Warrior, Annihilator |
+| Clans | War Engine Foundry | Colossus |
+| Clans | Sky Roost | Storm Roc |
+| Clans | Tide Forge | Reefbreaker War Barge |
 
-## Initial build order gates
+## Prerequisites and placement
 
-| Faction | Requirement |
-|---|---|
-| Dominion | Command Center exists → Barracks; Command Center → Farm and Depot. |
-| Clans | War Hall exists → War Forge, Warehouse; War Forge → War Engine Foundry. |
+- Command Center / War Hall are the starting headquarters.
+- Barracks / War Forge, Farm / Warehouse and Depot are early expansion structures.
+- Armored Hangar and War Engine Foundry require the core production building.
+- Coastal Shipyard and Tide Forge require a valid coastal build zone; the footprint may include land and a water launch apron, but its occupancy rules must be explicit.
+- Sky Roost requires a clear airspace volume for takeoff and landing, not merely an unoccupied ground footprint.
+- Construction reservations must account for both ground footprint and any domain-specific launch/clearance volume.
+- Production completion must validate a domain-compatible exit. If blocked, the queue must wait or use a deterministic fallback; never spawn a ship on land or an aircraft inside solid geometry.
 
-Use RequirementCatalog for named prerequisites and RequirementContext facts. The faction/building layer defines the actual predicate values. Do not imply that a named building automatically registers a prerequisite.
+## Presentation requirements
 
-## Building behavior and presentation
-
-- Placement is restricted to the team's valid buildable territory by a game-authored placement constraint.
-- Footprints are authored around the pivot and tested against terrain, resource deposits, other reservations and map bounds.
-- Construction stages: placement ghost → reserved foundation → active construction → completion.
-- Each stage requires a distinct silhouette and visible progress feedback.
-- Buildings should be targetable and destroyable; destruction releases placement reservations exactly once.
-- Production completion spawns the configured scene at a validated exit point; the game handles blocked exits and fallback spawn positions.
-- Defensive weapons, if later added, require their own target acquisition and attack policy rather than being inferred from buildings being damageable.
+- Coastal buildings show a clear dock, slipway or launch cradle.
+- Air facilities show a takeoff/landing area and aircraft-scale clearance.
+- Production activity should make the output domain obvious before a unit appears.
+- Damage and destruction must not silently change the navigation domain or leave invalid reservations.
