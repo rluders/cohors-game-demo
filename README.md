@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/Project-Playable_Tech_Demo-2563eb?style=for-the-badge" alt="Playable tech demo">
     <img src="https://img.shields.io/badge/Engine-Godot_4.8_.NET-478CBF?style=for-the-badge&logo=godotengine&logoColor=white" alt="Godot 4.8 .NET">
     <img src="https://img.shields.io/badge/Framework-Cohors-7c3aed?style=for-the-badge" alt="Cohors Framework">
-    <img src="https://img.shields.io/badge/License-See_repository-64748b?style=for-the-badge" alt="License information">
+    <img src="https://img.shields.io/badge/License-MIT-64748b?style=for-the-badge" alt="MIT License">
   </p>
 
   <p>
