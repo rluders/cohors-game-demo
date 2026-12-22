@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   },
   description:
     'Official game design, worldbuilding, art direction, and production documentation for Cohors: Age of the Rift.',
+  applicationName: 'Cohors: Age of the Rift',
+  icons: {
+    icon: [{ url: '/brand/cohors-emblem.webp', type: 'image/webp' }],
+    shortcut: ['/brand/cohors-emblem.webp'],
+  },
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F4F1E9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0C1118' },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

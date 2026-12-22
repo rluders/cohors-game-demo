@@ -1,0 +1,101 @@
+---
+title: Website Visual Identity
+description: Official Cohors logo artwork, sampled color palette, typography, and interface guidance.
+---
+
+# Website Visual Identity
+
+## Creative direction
+
+The website identity is based on the two official **COHORS** logo images supplied for the project. Its visual language is ancient forged metal, a luminous Aether crystal, and the two faction banners. The site should feel like an illustrated field archive: monumental and atmospheric, but disciplined and easy to read.
+
+## Official logo assets
+
+The website uses transparent, web-optimized WebP derivatives of the supplied artwork:
+
+| Asset | Intended use |
+| --- | --- |
+| `/brand/cohors-wordmark.webp` | Landing hero and wide brand placements |
+| `/brand/cohors-emblem.webp` | Documentation navigation, compact logo, favicon, and emblem placements |
+
+The horizontal image is the official wordmark. The vertical image is the official crowned crystal emblem with both faction banners. These are the supplied images, not newly drawn interpretations. Their WebP versions are resized for web delivery and preserve the transparent background.
+
+Preserve the master artwork's proportions, texture, and color. Do not recolor, stretch, rotate, or crop the crystal tips or faction banners. Use the detailed wordmark at a generous size. At 16–32 px, the emblem will naturally lose fine detail; use an appropriate browser icon size and do not attempt to reproduce all banner detail at tiny resolutions.
+
+## Color palette sampled from the approved artwork
+
+The palette is derived from representative colors in the two supplied transparent logo images. Values are standardized for UI use; they are not intended to reproduce every metallic texture pixel.
+
+### Core brand colors
+
+| Token | Hex | Role |
+| --- | --- | --- |
+| Rift Ink | `#0C1118` | Primary dark background |
+| Midnight Blue | `#0B355E` | Dominion banner / deep brand blue |
+| Aether Blue | `#176696` | Crystal midtone and interactive accent |
+| Aether Light | `#68C2CB` | Crystal highlight; dark-theme focus accent |
+| Aged Gold | `#E29D5C` | Main warm metallic highlight |
+| Forged Bronze | `#B27644` | Metal surfaces and brand detail |
+| Ivory | `#FDF7E3` | Logo lettering and light-theme canvas |
+| Warm Iron | `#37251D` | Warm dark surface and text contrast |
+
+### Faction colors
+
+- **Human Dominion — Banner Blue:** `#183B5D`. Use for faction labels, diagrams, and Dominion-specific content.
+- **Orc Clans — Rift Crimson:** `#851D1D`. Use for faction labels, diagrams, and Clan-specific content.
+
+The blue and crimson are paired faction identifiers, not competing global action colors. Aether belongs to the shared crystal/Rift identity and remains the primary interactive accent.
+
+### UI neutrals and contrast
+
+- Dark theme: Rift Ink background, deep blue raised surfaces, ivory text, muted warm-grey secondary text.
+- Light theme: ivory background, warm-iron text, pale warm borders, Midnight Blue links and controls.
+- Gold and bronze are decorative accents and should not carry long text.
+- Aether Light is intended for dark surfaces. Use Midnight Blue or Aether Blue on light surfaces for legible links and focus indicators.
+
+Use neutral surfaces for most of the interface. Reserve gold for section markers, dividers, and small highlights; use faction colors only where faction identity is relevant.
+
+## Typography
+
+- **Display / headings:** Cinzel, with Georgia as a local fallback. Its carved Roman forms complement the monumental wordmark.
+- **Body / interface:** Inter, with system sans-serif fallback. Prioritize readability in documentation.
+- **Technical labels:** IBM Plex Mono, with ui-monospace fallback. Use for metadata, coordinates, version labels, and compact eyebrow text.
+
+### Type scale
+
+| Role | Desktop | Mobile | Guidance |
+| --- | --- | --- | --- |
+| Hero | 56–72 px | 40–48 px | Tight line-height; one per page |
+| H1 | 40–48 px | 32–38 px | Editorial serif |
+| H2 | 28–32 px | 24–28 px | Clear section breaks |
+| H3 | 20–24 px | 19–22 px | Functional hierarchy |
+| Body | 16–18 px | 16 px | 1.65 line-height |
+| Small | 13–14 px | 13–14 px | Metadata only |
+
+Do not use display typography for dense technical documentation. Keep body copy at 16 px or larger.
+
+## Interface components
+
+- **Navigation:** compact and restrained; use the supplied crowned crystal emblem with a text label.
+- **Primary action:** Midnight Blue on light surfaces and Aether Light on dark surfaces, with high-contrast text.
+- **Secondary action:** transparent surface with a visible neutral border.
+- **Links:** Midnight Blue in light mode and Aether Light in dark mode; underline on hover and retain a clear keyboard focus ring.
+- **Cards:** subtle surface separation and 1 px borders; no excessive glass blur or ornamental bevels.
+- **Code and technical data:** deep blue-black surface, mono font, restrained Aether syntax accent.
+- **Callouts:** use semantic status colors only when meaning requires them.
+
+## Imagery and texture
+
+Use the supplied logo artwork without modification. Use approved game art as deliberate editorial imagery. Prefer atmospheric environments, material close-ups, and faction silhouettes over generic fantasy stock imagery. Keep backgrounds subdued behind text. Avoid noisy textures and decorative effects that compete with navigation or reading.
+
+## Accessibility and responsive behavior
+
+- Maintain WCAG AA contrast for normal text and controls.
+- Never encode faction or status meaning through color alone; include text or icon labels.
+- Preserve visible keyboard focus and reduced-motion preferences.
+- Keep navigation and content usable at 320 px viewport width.
+- The supplied emblem is the favicon and compact mark; do not redraw it as a different logo.
+
+## Implementation tokens
+
+The website CSS defines the live tokens in `app/globals.css`. Keep this document and the CSS synchronized when updating the palette.
