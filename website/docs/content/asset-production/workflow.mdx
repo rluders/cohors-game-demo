@@ -1,0 +1,45 @@
+---
+title: Asset Workflow
+description: A repeatable path from concept to approved in-game asset.
+---
+
+# Asset Workflow
+
+## 1. Design brief
+
+Before creating an asset, record its gameplay role, faction, approximate footprint, silhouette requirements, animation needs, and intended camera distance.
+
+## 2. Concept exploration
+
+Create a small set of visual explorations focused on shape language and function. Select a direction based on role clarity and faction consistency, not detail density.
+
+For production-critical assets, prepare front, side, and top/orthographic references where they reduce ambiguity for modeling.
+
+## 3. Modeling and materials
+
+Build from reusable parts and shared material families where practical. Maintain consistent scale conventions and keep the silhouette readable before adding surface detail.
+
+Use PBR materials to communicate metal, ceramic, stone, leather, and Aether-affected surfaces. Emissive elements must have a clear in-world function.
+
+## 4. Technical handoff
+
+The intended delivery path is Blender to glTF for use in the Godot project. The asset handoff should include:
+- Source project file.
+- Exported glTF and required textures.
+- Unit scale and dimensions.
+- Material assignments.
+- Collision and LOD notes where applicable.
+- Rig and animation notes for animated assets.
+- Preview images from the gameplay camera.
+
+## 5. In-game review
+
+Review assets in the actual game camera and lighting. Check silhouette, faction recognition, material response, animation readability, visual noise, and performance cost.
+
+## 6. Approval and storage
+
+Working concepts, references, and source studies belong in `art-production/`. Approved deliverables intended for the game belong in `assets/`. Keep the source and export associated so the asset can be revised reproducibly.
+
+## Automation principle
+
+Procedural tools and AI-assisted workflows may accelerate exploration and repetitive tasks, but they do not replace review. Every delivered asset must meet the design brief and pass in-game validation.
