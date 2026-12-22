@@ -1,0 +1,95 @@
+---
+title: Rift Basin
+description: First skirmish map layout, resource plan, tactical lanes, and environment brief.
+---
+
+# Rift Basin
+
+<text>**Map role:** first and only battlefield in the initial vertical slice.</text>
+
+Rift Basin is a frontier valley formed around an exposed ancient Aether structure. The Human Dominion and Orc Clans establish opposing forward bases on either side of the basin and compete for the energy source at its center.
+
+The map must teach the player the core match loop without a tutorial campaign: secure nearby Materials, establish production, scout the basin, and decide when to contest the central Aether site.
+
+## Layout contract
+
+Use a mirrored east-west layout for the first balance pass. Environmental dressing may vary locally, but starting distances, resource access, lane lengths, and major cover opportunities must remain equivalent.
+
+For the greybox, describe positions in normalized map coordinates: (0,0) is the top-left corner and (100,100) is the bottom-right corner. These coordinates describe layout relationships, not engine units or final world dimensions.
+
+| Landmark | Normalized position | Purpose |
+| --- | ---: | --- |
+| Dominion base anchor | (12, 50) | West starting area |
+| Clan base anchor | (88, 50) | East starting area |
+| Dominion starting Materials | (10, 34) | Safe initial economy |
+| Clan starting Materials | (90, 66) | Mirrored safe initial economy |
+| Central Aether deposit | (50, 50) | Main contested objective |
+| North contested Materials | (50, 16) | Optional expansion |
+| South contested Materials | (50, 84) | Optional expansion |
+| Ancient Rift structure | (50, 50) | Primary visual landmark |
+
+Resource node counts and yields must be identical by travel time and practical accessibility. The two side deposits should be mirrored in final placement even if the greybox uses simplified markers.
+
+## Tactical routes
+
+### Central basin
+
+The shortest route crosses the exposed central ground and passes the Aether deposit. It is the fastest way to contest the objective, but offers limited protection and makes forces visible.
+
+### Northern ridge
+
+A longer route follows raised terrain and broken ancient infrastructure. It offers partial screening and a potential flanking approach. The route must remain wide enough for the largest unit in the initial roster.
+
+### Southern works
+
+A second longer route passes industrial wreckage and fractured stone shelves. It offers alternate approach angles and intermittent cover, but must not become a one-unit-wide choke.
+
+No route should be a mandatory single-file corridor. The player should be able to move a small mixed force through each lane without persistent pathfinding congestion.
+
+## Terrain and navigation
+
+- Use broad elevation changes rather than many small steps.
+- Mark impassable cliffs and ancient walls with clear silhouettes and consistent edge treatment.
+- Keep resource pads, buildable base areas, and lane entrances visually obvious.
+- Avoid decorative debris inside the expected movement footprint of vehicles and the Colossus.
+- Ensure the central site can be approached from multiple directions.
+- Use cover and line-of-sight blockers sparingly; the map is a combat tutorial through its geometry.
+
+## Environmental art direction
+
+The basin is a scarred frontier, not a lush fantasy meadow. Its visual layers are:
+
+1. **Natural foundation:** weathered rock, dry soil, mineral seams, sparse hardy vegetation.
+2. **Industrial traces:** abandoned extraction equipment, broken transport rails, collapsed field structures.
+3. **Ancient presence:** monumental geometric fragments and buried surfaces that do not resemble either faction's architecture.
+4. **Rift activity:** crystalline Aether growth, localized haze, restrained particles, and light leaking from the awakened structure.
+
+Keep the central Aether landmark visually striking but avoid a bright bloom that hides units or selection indicators.
+
+## Landmark composition
+
+The ancient structure should dominate the skyline at the map center. It is not a usable faction building and should not be mistaken for one. Its geometry should feel older, more precise, and less mechanically legible than either faction's industrial forms.
+
+The two side routes need secondary landmarks with comparable visual weight, so players can orient themselves without relying only on the minimap.
+
+## Greybox acceptance criteria
+
+- Both starting bases have equivalent buildable space and safe initial resource access.
+- Each faction can reach the central Aether site in equivalent travel time.
+- North and south routes connect both halves of the map and accommodate the largest initial units.
+- The central deposit can be approached from at least three directions.
+- Resource sites are visible and identifiable at normal gameplay zoom.
+- No decorative prop blocks a required route or base footprint.
+- Both factions can expand without a forced early engagement.
+- A playtest can demonstrate at least two viable expansion or attack approaches.
+
+## Production handoff
+
+Before environment modeling, produce:
+- Top-down greybox with resource and route overlays.
+- Top-down art blockout with faction base footprints.
+- Isometric gameplay-camera screenshot from each starting position.
+- Landmark concept for the ancient Aether structure.
+- Material and lighting reference sheet for the basin.
+
+The greybox is the source of truth for navigation and balance. The art pass must not silently change lane width, resource access, or sight lines.
