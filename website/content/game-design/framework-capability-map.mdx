@@ -1,0 +1,112 @@
+---
+title: Cohors Framework Capability Map
+description: "Evidence-based mapping of Cohors framework systems to Cohors: Age of the Rift gameplay."
+---
+
+# Cohors Framework Capability Map
+
+This page maps the game design to the actual public contracts in [Cohors](https://github.com/rluders/cohors) and its [published documentation](https://rluders.github.io/cohors/). It is an integration and design reference, not a claim that every game feature is already implemented.
+
+**Source baseline:** Cohors `main` inspected on 2026-12-22. The framework describes itself as a pre-release Godot 4.8 .NET RTS framework, with a C# gameplay tier, GDScript integration/editor tier, and C++20 native kernels for selected performance-critical paths. Its public API may change before 0.1.0. Recheck the source contracts before implementation.
+
+## Reading the capability levels
+
+| Level | Meaning |
+|---|---|
+| Implemented | A documented code path and contract exist in the framework repository. |
+| Game-authored | The framework supplies a generic mechanism; the game must define rules, data, handlers, adapters, spawning, or presentation. |
+| Partial / host integration | A system exists, but the game must connect pieces or supply important behavior. |
+| Not implemented | The inspected framework documentation explicitly says the feature is absent or out of scope. |
+| Requires validation | The feature is plausible using existing extension points, but an end-to-end demonstration has not yet been confirmed. |
+
+This map distinguishes reusable framework capability from game content. Cohors does not contain the Dominion/Clan roster, the Aether economy design, unit counters, faction technologies, or game balance.
+
+## Framework-to-game overview
+
+| Game requirement | Cohors capability | Status | Game-side responsibility |
+|---|---|---|---|
+| Stable unit/building identity | EntityId, EntityRegistry, entity storage | Implemented | Define which objects are Node entities and which are simulation entities. |
+| Selection and RTS orders | Selection, command queue, validator, order queues | Implemented | Define command UX, attack-move policy and game-specific validation. |
+| Isometric navigation | Navigation backends, NavigationWorld, pathfinding and flow fields | Implemented; camera/game presentation is host-owned | Author map navigation data, terrain costs, blockers and camera. |
+| Unit movement and crowd behavior | Movement profiles, steering stages, spatial index, domains | Implemented | Configure per-unit movement profiles, locomotion classes and collision/avoidance intent. |
+| Formations | Formation layouts and assignment | Implemented | Author formations and decide which unit classes use them. |
+| Fixed-tick simulation | SimulationWorld, command log, snapshots, determinism tools | Implemented | Choose entity data, tick-stage orchestration and game systems. |
+| Fog of war | Grid vision, per-team visibility/exploration, minimap/fog presentation | Implemented | Author sight radii, blockers and UI treatment. |
+| Health and damage | DamageModel, DamageSystem, DamageableComponent | Implemented | Define max health, damage numbers, repair policy and death reactions. |
+| Attack validation | AttackSystem, AttackProfile, targets, range, cooldown, line of fire | Implemented | Author weapons, target acquisition, damage application integration and weapon classes. |
+| Armor and damage resistance | Explicit extension point only | Not implemented | Add game-owned damage transformation rules before DamageModel.Apply; do not assume a built-in armor system. |
+| Projectiles | Instant, travelling and arcing simulation plus presentation adapters | Implemented | Author projectile specs, wire damage sink, spawn visuals and effects; host checks line of fire before launching direct-fire projectiles. |
+| Resource extraction and storage | ResourceEconomy, ResourceStock, finite sources, salvage | Implemented | Define resource types, deposits, rates, delivery, storage capacities and stock ownership. |
+| Worker harvesting loop | HarvestWorkflow and policy/host interfaces | Game-authored integration | Define worker policy, source selection, drop-offs, movement adapter and task priorities. |
+| Building placement and construction | ConstructionSystem, footprints, reservations, integer work | Implemented with host world adapter | Implement placement world, occupancy, terrain/proximity constraints, builders and building spawning. |
+| Unit/building production | ProductionQueue/System/Component | Implemented | Define recipes, costs, production durations, queue policies and spawn locations. |
+| Abilities | Ability definitions/runtime, target/cost/effect handlers, casts | Game-authored | Author each ability, register effect handlers and inject target, cost and availability policies. |
+| Timed buffs/debuffs | StatusEffectSystem, stacking, dispel, transfer, modifiers | Implemented generic lifecycle | Define game-specific effects, immunity, visuals, tags, damage-over-time handler and balance. |
+| Attributes and modifiers | AttributeRegistry, AttributeSet, team and entity modifiers | Implemented generic evaluator | Define attribute catalog, defaults, bounds, modifier sources and which systems consume each stat. |
+| Squads and group commands | Squad membership/registry/orders | Implemented | Decide how squads map to selection, formations, AI and abilities. |
+| Team doctrines/capabilities | TeamContext, grants, strategic ability execution | Implemented generic team scope | Define faction doctrine, bonuses and capability unlock rules. |
+| Unlocks and prerequisites | UnlockState, RequirementCatalog/Evaluator | Implemented generic state/evaluation | Define upgrade/research catalog and context facts. |
+| Transactional upgrades | UpgradeSystem, attribute effects, production policies and costs | Implemented generic transaction | Define upgrade catalog, cost, prerequisites, exclusivity, effects and UI. |
+| Capturable control points | ControlPoints + OwnershipService | Implemented generic capture engine | Define presence, rates, radius, point rewards, interruption and strategic consequences. |
+| Logistics/supply graph | Optional LogisticsGraph | Implemented optional directed graph; no transport simulation | Decide whether depots, supply ranges or forward bases benefit the slice; avoid adding an unnecessary system. |
+| Generic task scheduling | TaskScheduler, providers, handlers, exclusive claims | Implemented generic lifecycle | Author worker jobs, priorities, eligibility, interruption and task handlers. |
+| Visual entity presentation | Node and MultiMesh adapters, snapshots, bindings | Implemented | Supply scenes/meshes/animations, LOD, faction visuals and feedback. |
+| AI opponent | No complete RTS opponent identified in inspected contracts | Game-authored | Design strategic planner, economy/production policy, scouting, defense, attack and evaluation. |
+| Audio, UI, camera and game flow | Godot host layer, not a complete game implementation | Game-authored | Build HUD, audio, camera rig, menus, match state and feedback. |
+
+## Architecture rules for the game
+
+1. **Simulation owns outcomes.** Damage, collection, production, construction progress, capture progress, ability activation and other authoritative state changes must be driven at the chosen simulation boundary.
+2. **Presentation consumes state.** Meshes, projectile visuals, particles, animation, UI and audio represent simulation outcomes; they must not independently apply damage, collect resources or decide authoritative hits.
+3. **Use generic systems through explicit adapters.** Construction needs a placement world; harvesting needs a host and policy; abilities need handlers and cost/target/availability policies; production completion needs game-owned spawning.
+4. **Keep data in authored definitions.** Units, weapons, buildings, resources, abilities, upgrades and effects should be declared as game content, not scattered magic numbers.
+5. **Do not duplicate a Cohors service without a documented reason.** Before designing a new system, identify the existing Cohors module, its contract, and the exact gap the game must fill.
+6. **Do not assume features from a name.** A module called Logistics does not imply trucks, supply lines or automatic resource flow; Abilities does not imply a finished ability catalog; Vision does not automatically define stealth rules.
+
+## Important integration gaps and design constraints
+
+### Combat is not yet a complete damage-type/armor model
+
+Cohors DamageModel currently accepts an integer damage amount and applies it to health. Its own contract states that armor, resistance and damage types are not implemented. The game can author a pre-application damage resolver, but that is a game-side system/extension until the framework supplies one.
+
+The design should still specify damage categories and armor classes, because those are central balance rules. Mark them as **game-owned combat resolution**, not native Cohors functionality.
+
+### Combat target acquisition remains game-owned
+
+Attack validation checks a supplied target for liveness, team, ground-plane range, height constraints, cooldown and optional line of fire. It does not choose a target. The game must specify target acquisition, retarget priorities, attack-move behavior, auto-acquisition radius and target filters.
+
+### Worker economy requires policy and world integration
+
+Cohors has finite sources, stockpiles and a harvest workflow. The game still defines which worker chooses which source, collection amount, carrying capacity, interaction range, drop-off choice, movement, delivery and whether the worker continues. Natural resources should use a clear source/stock transaction; workers should not mint resources.
+
+### Construction and production do not spawn game scenes
+
+Construction reserves a world footprint and advances integer work; on completion the game instantiates the building and binds the reservation. Production emits completion; the game chooses and creates the produced entity. This is intentional separation.
+
+### Abilities, effects and progression are content, not presets
+
+The framework provides runtime behavior and transaction semantics. It does not provide a faction tech tree, ability balance, status-effect catalogue, resource names, or unlock progression. Cohors must define all of those in this game.
+
+### Logistics is optional, not a requirement
+
+The logistics graph is a directed connectivity/capacity query system. It is separate from navigation, resource amounts and ownership, and it does not create vehicles, roads or automatic delivery. Use it only if the selected vertical-slice gameplay benefits from an explicit supply-network rule.
+
+## Performance implications
+
+Cohors has reference benchmarks, but they are not a performance guarantee for this game's final art, AI, effects or map. Its frozen reference budgets are 1k units: 16.6 ms frame p95 / 8 ms tick p95 / 512 MB; 2k: 16.6 ms frame p95 / 16.6 ms tick p95 / 1 GB; 5k: 33.3 ms / 33.3 ms / 2 GB; 10k is experimental. The first game slice should target the 2k budget only as a ceiling for simulation-scale evidence, not as an instruction to spawn thousands of high-detail animated units.
+
+The project should profile the actual skirmish with its own unit mix, navigation map, vision, weapons, AI, particles, skeletal animation and rendering. Use MultiMesh/snapshot presentation for large homogeneous populations where appropriate; reserve Node-heavy presentation for special objects and complex interactions.
+
+## Source references
+
+- [Cohors repository](https://github.com/rluders/cohors)
+- [Cohors published docs](https://rluders.github.io/cohors/)
+- [Combat and damage](https://github.com/rluders/cohors/blob/main/docs/combat.md)
+- [Economy](https://github.com/rluders/cohors/blob/main/docs/economy.md)
+- [Production](https://github.com/rluders/cohors/blob/main/docs/production.md)
+- [Construction](https://github.com/rluders/cohors/blob/main/docs/construction.md)
+- [Abilities and status effects](https://github.com/rluders/cohors/blob/main/docs/status-effects.md)
+- [Attributes and modifiers](https://github.com/rluders/cohors/blob/main/docs/attributes.md)
+- [Vision](https://github.com/rluders/cohors/blob/main/docs/vision.md)
+- [Simulation](https://github.com/rluders/cohors/blob/main/docs/simulation.md)
+- [Performance budgets](https://github.com/rluders/cohors/blob/main/docs/planning/plan/10-performance-budgets.md)

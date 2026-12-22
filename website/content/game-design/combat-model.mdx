@@ -1,0 +1,100 @@
+---
+title: Combat Model
+description: Game-owned combat rules built on Cohors combat, attributes, effects and projectiles.
+---
+
+# Combat Model
+
+This page defines the design contract that all weapon and unit pages must follow. The values below establish the first proposed balancing model; they are design data, not features supplied by Cohors. Balance numbers remain **provisional** until playtested.
+
+## Design goals
+
+- The Dominion favors controlled ranged engagement, combined arms and reliable focus fire.
+- The Clans favor durable pressure, brutal close combat and high-commitment anti-armor/siege assets.
+- Every unit must have at least one meaningful counter; no unit should dominate every target class.
+- The normal combat decision should be readable at the isometric gameplay zoom.
+- Cohors resolves attacks and health; the game resolves damage categories and armor interaction before applying final health damage.
+
+## Proposed damage types
+
+| Type | Typical delivery | Intended interaction |
+|---|---|---|
+| Kinetic | bullets, autocannon, physical impacts | Reliable against light and medium armor; reduced by heavy plating. |
+| Explosive | shells, rockets, demolition | Strong against structures and clustered infantry; less efficient against highly mobile targets. |
+| Piercing | precision rounds, penetrators | Strong against armored vehicles; less efficient against dispersed infantry. |
+| Aether | focused energy, crystal discharge | Strong against shields/energy systems and Aether-exposed targets; specialized rather than universal. |
+| Melee | blades, crushing blows, claws | Strong at close range and against exposed infantry; must overcome reach and approach risk. |
+| Siege | heavy structural impact | Specialized against buildings and fortified positions; inefficient against fast units. |
+
+These are game-authored labels. Cohors DamageModel does not currently implement a DamageType enum or armor resolution.
+
+## Proposed armor classes
+
+| Armor class | Intended users | Balance intent |
+|---|---|---|
+| Unarmored | Engineers, Builders, exposed crew | Vulnerable to nearly all attacks; worker protection comes from positioning. |
+| Light | basic Infantry, Marksman, Warrior | Rewards suppression and anti-infantry fire; vulnerable to precision and explosive attacks. |
+| Medium | specialist infantry equipment, light vehicles | General protection without hard-countering specialist weapons. |
+| Heavy | Heavy Tank, Colossus | Resists ordinary small arms; invites piercing, explosive and siege counters. |
+| Fortified | buildings, hardened emplacements | Demands sustained heavy fire, siege or coordinated attacks. |
+| Aether-shielded | selected late/high-value assets | Requires Aether disruption or focused Aether damage, not an always-on immunity. |
+
+## Provisional damage multiplier matrix
+
+Multipliers apply to **raw weapon damage before health damage**. A value of 1.0 is neutral, 0.5 halves damage, 1.5 increases damage by 50%. Proposed baseline, deliberately conservative until the roster is tested:
+
+| Damage \ Armor | Unarmored | Light | Medium | Heavy | Fortified | Aether-shielded |
+|---|---:|---:|---:|---:|---:|---:|
+| Kinetic | 1.00 | 1.00 | 0.85 | 0.55 | 0.35 | 0.75 |
+| Explosive | 1.25 | 1.10 | 1.00 | 0.90 | 1.25 | 0.80 |
+| Piercing | 0.85 | 1.00 | 1.20 | 1.50 | 1.00 | 0.70 |
+| Aether | 1.00 | 0.90 | 1.00 | 1.10 | 0.90 | 1.50 |
+| Melee | 1.20 | 1.10 | 0.90 | 0.65 | 0.35 | 0.85 |
+| Siege | 0.50 | 0.65 | 0.90 | 1.10 | 1.75 | 0.80 |
+
+**Interpretation:** the multiplier is applied once to the attack's raw damage, then the result is rounded to the nearest integer using half-up rounding and clamped to at least 1 for a valid damaging hit. A raw 0 or negative damage is invalid content. This rounding is game policy and must be implemented explicitly; Cohors' AttackAttributes uses half-away-from-zero rounding for its own integer damage attribute, so implementation must avoid double rounding.
+
+## Weapon delivery and Cohors mapping
+
+| Weapon behavior | Cohors contract | Required game policy |
+|---|---|---|
+| Instant hit | AttackSystem direct damage path | Decide whether an attack is instant/melee and apply armor resolver before DamageModel. |
+| Travelling projectile | ProjectileSimulation Motion=Travelling | Choose speed, hit radius, lifetime and damage; wire IProjectileDamageSink through game resolver. |
+| Arcing projectile | ProjectileSimulation Motion=Arcing | Arc height is presentation only; collision remains ground-plane hit resolution. |
+| Direct-fire weapon | AttackProfile.RequiresLineOfFire | Call authoritative line-of-fire check before launching; fail closed if geometry unavailable. |
+| Area attack | Not a complete area-damage system in the examined contract | Game enumerates affected entity IDs, applies range/shape/falloff policy and resolves each target. |
+
+## Unit role contract
+
+Each roster unit must declare:
+- Base health and repairability.
+- Armor class.
+- Weapon(s), damage type, raw damage and delivery.
+- Attack range, cooldown and target-acquisition policy.
+- Movement profile, speed, acceleration and navigation domain.
+- Sight radius and optional facing cone.
+- Resource cost and production/build time.
+- Population/squad/formation rules where used.
+- Abilities, status effects, immunities and upgrade hooks.
+- Intended counters and countered targets.
+
+## Feedback and readability
+
+- Health damage must have a clear hit response; death is emitted once.
+- Heavy armor should communicate deflection/reduced effect, not make every impact visually identical.
+- Aether damage must have a distinct but restrained visual signature.
+- Siege damage should communicate structural stress and impact scale.
+- Avoid excessive floating numbers; use target health bars, hit flashes and concise status cues.
+
+## Balance validation targets
+
+Use combat test scenarios with matched resources and production time. Track:
+- Time-to-kill by attacker/target pairing.
+- Effective damage per resource cost.
+- Time to reach firing range and expected lost health en route.
+- Cost efficiency under focus fire and under mixed armies.
+- Damage wasted by overkill and target switching.
+- Building kill time for non-siege and siege compositions.
+- Outcome over repeated seeded skirmishes.
+
+No multiplier should be finalized from spreadsheet arithmetic alone; verify in the actual skirmish.
