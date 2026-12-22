@@ -1,12 +1,11 @@
 name: Build and deploy Fumadocs to GitHub Pages
 
 on:
+  # Every push to main (including every merge) publishes the current site.
   push:
     branches:
       - main
-    paths:
-      - "website/docs/**"
-      - ".github/workflows/deploy-pages.yml"
+  # Validate documentation changes in pull requests, but never deploy them.
   pull_request:
     branches:
       - main
