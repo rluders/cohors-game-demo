@@ -1,0 +1,60 @@
+---
+title: Unit Stat Baseline
+description: Proposed numeric unit attributes, roles, counters and gameplay hooks.
+---
+
+# Unit Stat Baseline
+
+All values in this page are **proposals for the first balance pass**, not existing Cohors defaults. Treat them as a coherent starting data set to validate in playtests. Simulation movement uses ground-plane world units; attack ranges are in metres for the intended 3D implementation.
+
+## Attribute conventions
+
+- Health is integer HP.
+- Base damage is integer raw damage before the game-owned damage/armor resolver.
+- Attack cooldown is seconds; attacks per second = 1 / cooldown.
+- Range and movement speed are metres and metres per second.
+- Sight radius is in metres/cells after map scale is fixed.
+- Resource costs are integer Materials/Aether.
+- Production time is queue duration; build work is separate.
+- All units begin with a faction/team owner and a declared movement domain.
+- No stat may remain implied by its visual size.
+
+## Human Dominion
+
+| Unit | Health | Armor | Weapon / type | Damage | Range | Cooldown | Move speed | Sight | Cost M/A | Production | Supply |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Engineer | 90 | Unarmored | Service carbine / Kinetic | 4 | 4.0 | 1.5 | 4.0 | 8 | 100/0 | 20 s | 1 |
+| Infantry | 150 | Light | Assault rifle / Kinetic | 10 | 7.0 | 0.8 | 4.2 | 9 | 75/0 | 1 |
+| Marksman | 105 | Light | Precision rifle / Piercing | 32 | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 1 |
+| Heavy Tank | 720 | Heavy | Heavy cannon / Explosive | 95 | 9.0 | 3.0 | 2.8 | 10 | 250/50 | 45 s | 3 |
+
+## Orc Clans
+
+| Unit | Health | Armor | Weapon / type | Damage | Range | Cooldown | Move speed | Sight | Cost M/A | Production | Supply |
+|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Builder | 115 | Unarmored | Scrap launcher / Kinetic | 5 | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20 s | 1 |
+| Warrior | 240 | Medium | Aether cleaver / Melee | 28 | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 s | 1 |
+| Annihilator | 260 | Medium | Siege harpoon / Piercing | 125 | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32 s | 2 |
+| Colossus | 980 | Heavy | Rift mortar / Siege | 180 | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55 s | 5 |
+
+## Role and counter matrix
+
+| Unit | Primary target | Strong against | Vulnerable to | Battlefield rule |
+|---|---|---|---|---|
+| Engineer | None / emergency defense | Can defend itself only in groups | All dedicated combat roles | Keep behind the line; construction and harvesting are its value. |
+| Infantry | Light infantry, screening | Unarmored/light targets | Heavy armor, siege | Hold firing lines and protect Marksmen. |
+| Marksman | Exposed infantry/specialists | Light/medium targets at range | Flanks, melee, explosive splash | Requires screening and line of sight. |
+| Heavy Tank | Frontline, buildings | Light/medium units, sustained pressure | Piercing anti-armor, focused siege | Slow breakthrough anchor; expensive to replace. |
+| Builder | None / emergency defense | Can contribute minimal self-defense | All combat roles | Must be protected; not a combat substitute for Engineer. |
+| Warrior | Close assault, screening | Marksmen, exposed ranged units | Kiting, concentrated fire, area effects | Must close distance; controls space once engaged. |
+| Annihilator | Heavy armor | Tanks and Colossus | Flanks, Warriors, fast disruption | Needs a protected firing position; high single-target threat. |
+| Colossus | Fortifications and clustered forces | Structures, static positions | Focused anti-armor, mobility denial, expensive trades | Slow siege commitment; should not chase light units. |
+
+## Design checks before lock
+
+1. Engineer/Builder defense should not make worker raids ineffective.
+2. Marksman range must be useful without outranging every defensive option.
+3. Annihilator damage should threaten Heavy Tank without one-shotting it; its cooldown and low mobility create counterplay.
+4. Colossus structural damage must be separated from its damage against units, either by target-specific weapon profiles or the damage resolver.
+5. Heavy Tank and Colossus must have different jobs: mobile armor anchor vs slow siege breaker.
+6. Validate all values with seeded match scripts and combat pairing tests; use kill time and resource efficiency, not intuition alone.
