@@ -5,12 +5,12 @@ on:
   push:
     branches:
       - main
-  # Validate documentation changes in pull requests, but never deploy them.
+  # Validate website changes in pull requests, but never deploy them.
   pull_request:
     branches:
       - main
     paths:
-      - "website/docs/**"
+      - "website/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
@@ -34,15 +34,15 @@ jobs:
           node-version: 24
 
       - name: Install dependencies
-        working-directory: website/docs
+        working-directory: website
         run: npm install --no-audit --no-fund
 
       - name: Type-check
-        working-directory: website/docs
+        working-directory: website
         run: npm run typecheck
 
       - name: Build static website
-        working-directory: website/docs
+        working-directory: website
         env:
           NEXT_PUBLIC_BASE_PATH: /cohors-game-demo
           NEXT_TELEMETRY_DISABLED: "1"
@@ -52,7 +52,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: website/docs/out
+          path: website/out
 
   deploy:
     if: github.event_name != 'pull_request'
@@ -67,6 +67,8 @@ jobs:
     steps:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Deploy to GitHub Pages
         id: deployment
