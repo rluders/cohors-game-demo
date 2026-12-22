@@ -4,8 +4,14 @@
     "index",
     "game-overview",
     "gameplay",
+    "framework-capability-map",
+    "economy-and-progression",
+    "combat-model",
+    "systems-and-abilities",
     "factions",
     "units",
-    "buildings"
+    "units/unit-stat-baseline",
+    "buildings",
+    "buildings/building-stat-baseline"
   ]
 }
