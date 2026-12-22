@@ -4,7 +4,7 @@ This catalogue selects useful workflows from the user-supplied **Pixaroma All Wo
 
 ## Credits and source
 
-Workflow collection and tutorials: [Pixaroma](https://www.youtube.com/@Pixaroma) / [Pixaroma All Workflows](https://www.youtube.com/@Pixaroma). The supplied archive did not include an explicit redistribution license. Therefore this repository documents the selected workflow names and dependencies but does **not** redistribute or modify their JSON files. Import the original JSON from the archive you obtained from its creator. Keep creator attribution and follow the creator's current terms.
+Original workflow collection and tutorials: [Pixaroma](https://www.youtube.com/@Pixaroma), with the archive source at [workflows.pixaroma.com](https://workflows.pixaroma.com/). The selected workflow graphs are third-party work; Cohors does not claim authorship. Preserve the original creator attribution and metadata when using or redistributing them. The project maintainer has authorized including the supplied workflows in this project. This permission does not change the licenses or terms of the underlying AI models, custom nodes, or ComfyUI.
 
 The selected workflows are:
 
@@ -37,10 +37,11 @@ The selected workflows are:
 
 Concept generation does not guarantee orthographic accuracy, multi-view consistency, or mechanically valid geometry. Do not treat multiple independently generated views as a consistent 3D design unless they have been checked against the master design. Text labels and dimensions should be added during layout, not trusted to image generation.
 
-## Credits and licensing
+## Credits and third-party terms
 
-- Original workflow collection: [Pixaroma YouTube channel](https://www.youtube.com/@Pixaroma).
+- Original workflow collection/tutorials: [Pixaroma](https://www.youtube.com/@Pixaroma).
+- Workflow archive: [Pixaroma All Workflows](https://workflows.pixaroma.com/).
 - Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI).
 - Model licenses and terms are governed by each model publisher. Review them before commercial use or redistribution.
 
-Cohors claims no authorship of the source workflow collection or its custom nodes. This catalogue is a project-specific selection and usage guide.
+Cohors claims no authorship of Pixaroma's source workflows or custom nodes. The project-specific selection, production recipe, and documentation are maintained by Cohors.
