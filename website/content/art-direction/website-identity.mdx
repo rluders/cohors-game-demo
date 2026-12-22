@@ -1,75 +1,66 @@
 ---
 title: Website Visual Identity
-description: Brand system, typography, color, and interface guidance for the official Cohors website.
+description: Official Cohors logo system, sampled color palette, typography, and interface guidance.
 ---
 
 # Website Visual Identity
 
 ## Creative direction
 
-The official website is the field archive and command interface for **Cohors: Age of the Rift**. Its visual language combines military field documentation, ancient metallic artifacts, and the luminous energy of Aether.
+The website identity is taken directly from the approved **COHORS** wordmark and crowned crystal emblem. Its visual language is ancient forged metal, a luminous Aether crystal, and the two faction banners. The site should feel like an illustrated field archive: monumental and atmospheric, but disciplined and easy to read.
 
-The interface should feel **disciplined, atmospheric, precise, and quietly monumental**. It must remain a readable documentation product—not a game HUD, a generic SaaS dashboard, or a wall of decorative effects.
+## Official logo artwork
 
-### Design principles
-
-- **Command clarity:** strong hierarchy, predictable navigation, concise labels, and readable long-form content.
-- **Material contrast:** charcoal, gunmetal, parchment, aged bronze, and mineral blue.
-- **Aether as signal:** cyan is reserved for links, focus, active states, and rare emphasis.
-- **Faction identity:** Dominion blue and Clan ember are contextual accents, never competing global themes.
-- **Editorial restraint:** use texture and ornament sparingly; content remains the focus.
-
-## Logo system
-
-The primary website lockup is `/brand/cohors-wordmark.svg`. The compact emblem is `/brand/cohors-mark.svg`.
+The supplied wide wordmark is the primary brand signature. The crowned crystal emblem is the secondary mark for compact placements.
 
 | Asset | Intended use |
 | --- | --- |
-| Wordmark | Landing hero, about panels, wide brand placements |
-| Emblem | Navigation, compact brand placements, social/avatar use |
-| Favicon | Emblem silhouette at 16–48 px |
-| Text title | Use when the logo would be too small or redundant |
+| Official COHORS wordmark | Website hero, about page, wide brand placements |
+| Crowned crystal emblem | Navigation, compact logo, social/avatar use |
+| Simplified emblem favicon | Browser tabs and tiny UI placements |
 
-Keep clear space around the mark equal to at least one quarter of its emblem width. Do not recolor, stretch, rotate, add drop shadows, or place the detailed mark over visually busy imagery. The SVG lockups use their own dark backing so they remain legible on both light and dark page surfaces.
+Preserve the artwork's proportions, texture, color, and transparent background. Do not redraw the lettering, recolor the faction banners, add effects, or crop the crystal tips. Use the wordmark on dark or neutral backgrounds; where a light surface is required, provide sufficient clear space and a restrained dark backing rather than altering the logo.
 
-For very small sizes, prefer the emblem alone. Avoid the wordmark below 220 px wide. Do not use faction banners as navigation icons.
+At 16–32 px, use a simplified crystal/ring favicon; the full emblem and banners lose detail at that scale. Avoid the wordmark below 220 px wide.
 
-## Color system
+## Color palette sampled from the approved artwork
 
-### Core palette
+The palette is derived from representative opaque pixels in the two supplied transparent logo images. Values are standardized for UI use; they are not intended to reproduce every metallic texture pixel.
+
+### Core brand colors
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| Rift Ink | `#0B1118` | Dark page background |
-| Obsidian | `#111A24` | Raised dark surfaces |
-| Iron | `#263442` | Borders and structural surfaces |
-| Slate | `#607383` | Secondary text on light surfaces |
-| Mist | `#E8EDF0` | Dark-theme primary text |
-| Parchment | `#F4F1E9` | Light page background |
-| Aether | `#20BBD6` | Interactive accent and focus |
-| Aether Deep | `#087A9B` | Accessible accent on light surfaces |
-| Aged Bronze | `#B98A54` | Brand and editorial accent |
-| Bronze Light | `#E0BD83` | Dark-theme brand accent |
+| Rift Ink | `#0C1118` | Primary dark background |
+| Midnight Blue | `#0B355E` | Dominion banner / deep brand blue |
+| Aether Blue | `#176696` | Crystal midtone and interactive accent |
+| Aether Light | `#68C2CB` | Crystal highlight; dark-theme focus accent |
+| Aged Gold | `#E29D5C` | Main warm metallic highlight |
+| Forged Bronze | `#B27644` | Metal surfaces and brand detail |
+| Ivory | `#FDF7E3` | Logo lettering and light-theme canvas |
+| Warm Iron | `#37251D` | Warm dark surface and text contrast |
 
-### Faction accents
+### Faction colors
 
-- **Human Dominion:** steel blue `#4D83B8`; use for faction labels, diagrams, and faction-specific references.
-- **Orc Clans:** ember `#C56A43`; use for faction labels, diagrams, and faction-specific references.
-- These are semantic accents, not global navigation or primary action colors.
+- **Human Dominion — Banner Blue:** `#183B5D`. Use for faction labels, diagrams, and Dominion-specific content.
+- **Orc Clans — Rift Crimson:** `#851D1D`. Use for faction labels, diagrams, and Clan-specific content.
 
-### Usage ratios
+The blue and crimson are paired faction identifiers, not competing global action colors. Aether belongs to the shared crystal/Rift identity and remains the primary interactive accent.
 
-Use neutral surfaces for roughly 80% of the interface, Aether for 10–15%, and bronze/faction accents only for the remaining emphasis. Avoid large saturated cyan panels and avoid using bronze for long paragraphs.
+### UI neutrals and contrast
 
-### Light and dark themes
+- Dark theme: Rift Ink background, deep blue raised surfaces, ivory text, muted warm-grey secondary text.
+- Light theme: ivory background, warm-iron text, pale warm borders, Midnight Blue links and controls.
+- Gold and bronze are decorative accents and should not carry long text.
+- Aether Light is intended for dark surfaces. Use Midnight Blue or Aether Blue on light surfaces for legible links and focus indicators.
 
-Both themes are first-class. Dark mode uses Rift Ink and Obsidian with Mist text. Light mode uses Parchment and white surfaces with deep slate text. Interactive cyan must shift darker on light surfaces to preserve contrast. Never solve contrast by adding glow to text.
+Use neutral surfaces for most of the interface. Reserve gold for section markers, dividers, and small highlights; use faction colors only where faction identity is relevant.
 
 ## Typography
 
-- **Display / headings:** Cinzel, with Georgia as a local fallback. Use for the wordmark-adjacent hero title and major section headings only.
-- **Body / interface:** Inter, with system sans-serif fallback. Use for paragraphs, navigation, controls, and tables.
-- **Technical labels:** IBM Plex Mono, with ui-monospace fallback. Use sparingly for metadata, version labels, coordinates, and compact eyebrow text.
+- **Display / headings:** Cinzel, with Georgia as a local fallback. Its carved Roman forms complement the monumental wordmark.
+- **Body / interface:** Inter, with system sans-serif fallback. Prioritize readability in documentation.
+- **Technical labels:** IBM Plex Mono, with ui-monospace fallback. Use for metadata, coordinates, version labels, and compact eyebrow text.
 
 ### Type scale
 
@@ -86,17 +77,17 @@ Do not use display typography for dense technical documentation. Keep body copy 
 
 ## Interface components
 
-- **Navigation:** compact, dark or parchment-neutral surfaces; wordmark may be replaced by emblem plus text at narrow widths.
-- **Primary action:** Aether fill with high-contrast text; reserve for the main action on a page.
+- **Navigation:** compact and restrained; use the crowned crystal emblem with a text label.
+- **Primary action:** Midnight Blue on light surfaces and Aether Light on dark surfaces, with high-contrast text.
 - **Secondary action:** transparent surface with a visible neutral border.
-- **Links:** Aether Deep in light mode and bright Aether in dark mode; underline on hover and retain a clear keyboard focus ring.
+- **Links:** Midnight Blue in light mode and Aether Light in dark mode; underline on hover and retain a clear keyboard focus ring.
 - **Cards:** subtle surface separation and 1 px borders; no excessive glass blur or ornamental bevels.
-- **Code and technical data:** Obsidian surface, mono font, restrained Aether syntax accent.
-- **Callouts:** use semantic status colors only when meaning requires them; do not turn every note into a colored panel.
+- **Code and technical data:** deep blue-black surface, mono font, restrained Aether syntax accent.
+- **Callouts:** use semantic status colors only when meaning requires them.
 
 ## Imagery and texture
 
-Use approved game art as large, deliberate editorial imagery. Prefer atmospheric environment art, material close-ups, and faction silhouettes over generic fantasy stock imagery. Keep backgrounds subdued behind text. Avoid noisy textures, excessive particles, lens flares, and UI decoration that competes with navigation or reading.
+Use the official logos without modification. Use approved game art as deliberate editorial imagery. Prefer atmospheric environments, material close-ups, and faction silhouettes over generic fantasy stock imagery. Keep backgrounds subdued behind text. Avoid noisy textures and decorative effects that compete with navigation or reading.
 
 ## Accessibility and responsive behavior
 
@@ -104,8 +95,8 @@ Use approved game art as large, deliberate editorial imagery. Prefer atmospheric
 - Never encode faction or status meaning through color alone; include text or icon labels.
 - Preserve visible keyboard focus and reduced-motion preferences.
 - Keep navigation and content usable at 320 px viewport width.
-- Ensure logo variants remain legible on both light and dark surfaces.
+- Use the simplified favicon at tiny sizes; do not shrink the full emblem into illegibility.
 
 ## Implementation tokens
 
-The website CSS defines the live tokens in `app/globals.css`. When changing the palette or typography, update this document and the CSS together. The CSS values are the implementation source of truth; this guide explains their intended use.
+The website CSS defines the live tokens in `app/globals.css`. Keep this document and the CSS synchronized when updating the palette.
