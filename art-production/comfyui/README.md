@@ -6,7 +6,7 @@ Reusable ComfyUI workflows for turning a clean concept image into a textured 3D 
 
 The supplied native workflows are credited to [PixelArtistry](https://www.youtube.com/@PixelArtistry_). Cohors maintains the project-specific setup helpers and production guidance. Preserve the original creator attribution when redistributing or adapting these workflows.
 
-The workflows use the TRELLIS.2 and Pixal3D model ecosystems, plus MoGe-2 geometry estimation and BiRefNet background removal. Model weights are not included in this repository. Review upstream model cards and licenses before commercial use or redistribution.
+The two supplied native workflow files are in `workflows/`. Both use the shared DINOv3+NAF encoder, TRELLIS.2 shape/texture VAEs, MoGe-2 geometry estimation, and BiRefNet background removal; each selects its own diffusion checkpoint. Model weights are not included in this repository. Review upstream model cards and licenses before commercial use or redistribution.
 
 ## Backends
 
@@ -26,18 +26,18 @@ Do not mix diffusion or encoder files between backends.
    ```
    Choose `pixal3d` for the alternate workflow or `both` to download both model sets.
 5. Put your source image in ComfyUI's `input/` directory as `cohors_input.png`.
-6. Open the corresponding workflow in ComfyUI and queue it. GLB exports are written beneath ComfyUI's `output/3d/` directory.
+6. Open `workflows/trellis2-native.json` or `workflows/pixal3d-native.json` in ComfyUI and queue it. Both workflows expect the input image name `cohors_input.png`. GLB exports are written beneath ComfyUI's `output/3d/` directory.
 
 For Windows, use a PowerShell terminal and a Windows path such as `D:\\AI\\ComfyUI`. The downloader runs with the Python environment that has huggingface_hub installed. For gated downloads, accept the model terms and authenticate with `hf auth login`.
 
-## Model downloads
+## Included workflows\n\n- `workflows/trellis2-native.json` — TRELLIS.2 native graph.\n- `workflows/pixal3d-native.json` — Pixal3D native graph.\n\nBoth files retain attribution to PixelArtistry. The original sample image references have been changed to the neutral input filename `cohors_input.png`; no example image or model weights are bundled.\n\n## Model downloads
 
-The script downloads only the selected backend and its shared dependencies:
+The script downloads only the selected backend checkpoint and the shared dependencies used by both native workflows:
 
 | Component | TRELLIS.2 | Pixal3D |
 | --- | --- | --- |
 | Diffusion | TRELLIS.2 int8 convrot | Pixal3D BF16 |
-| Image encoder | DINOv3 ViT-L | DINOv3 + NAF |
+| Image encoder | Shared DINOv3 + NAF | Shared DINOv3 + NAF |
 | Shape and texture VAEs | Shared TRELLIS.2 VAEs | Shared TRELLIS.2 VAEs |
 | Geometry | MoGe-2 | MoGe-2 |
 | Background removal | BiRefNet | BiRefNet |
