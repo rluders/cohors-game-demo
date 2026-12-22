@@ -1,60 +1,68 @@
 ---
 title: Unit Stat Baseline
-description: Proposed numeric unit attributes, roles, counters and gameplay hooks.
+description: Provisional attributes, weapons, movement domains, counters and production data for the expanded roster.
 ---
 
 # Unit Stat Baseline
 
-All values in this page are **proposals for the first balance pass**, not existing Cohors defaults. Treat them as a coherent starting data set to validate in playtests. Simulation movement uses ground-plane world units; attack ranges are in metres for the intended 3D implementation.
+All values are **design proposals**, not Cohors defaults or playtested balance. They establish a coherent first data set for a playable technology demonstration. Simulation movement units and map scale must be confirmed before implementation.
 
 ## Attribute conventions
 
-- Health is integer HP.
-- Base damage is integer raw damage before the game-owned damage/armor resolver.
-- Attack cooldown is seconds; attacks per second = 1 / cooldown.
-- Range and movement speed are metres and metres per second.
-- Sight radius is in metres/cells after map scale is fixed.
-- Resource costs are integer Materials/Aether.
-- Production time is queue duration; build work is separate.
-- All units begin with a faction/team owner and a declared movement domain.
-- No stat may remain implied by its visual size.
+- Health and base damage are integer values.
+- Base damage is raw damage before the game-owned armor/damage resolver.
+- Attack cooldown is seconds; range is metres.
+- Movement speed is a relative starting proposal per domain, not a promise of a shared navigation implementation.
+- Sight radius is measured in world metres after map scale is fixed.
+- Costs are integer Materials/Aether.
+- Production time is queue duration; building work is separate.
+- Target layers are explicit: Ground, Naval, Air, Structure.
+- A weapon's LOS policy is Direct, Indirect, or Contact. Do not infer LOS from projectile visuals.
 
 ## Human Dominion
 
-| Unit | Health | Armor | Weapon / type | Damage | Range | Cooldown | Move speed | Sight | Cost M/A | Production | Supply |
-|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Engineer | 90 | Unarmored | Service carbine / Kinetic | 4 | 4.0 | 1.5 | 4.0 | 8 | 100/0 | 20 s | 1 |
-| Infantry | 150 | Light | Assault rifle / Kinetic | 10 | 7.0 | 0.8 | 4.2 | 9 | 75/0 | 1 |
-| Marksman | 105 | Light | Precision rifle / Piercing | 32 | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 1 |
-| Heavy Tank | 720 | Heavy | Heavy cannon / Explosive | 95 | 9.0 | 3.0 | 2.8 | 10 | 250/50 | 45 s | 3 |
+| Unit | Domain | HP | Armor | Weapon / type | Damage | Targets | Range | Cooldown | Speed | Sight | Cost M/A | Time | Supply |
+|---|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| Engineer | Ground | 90 | Unarmored | Service carbine / Kinetic | 4 | Ground | 4.0 | 1.5 | 4.0 | 8 | 100/0 | 20s | 1 |
+| Infantry | Ground | 150 | Light | Assault rifle / Kinetic | 10 | Ground | 7.0 | 0.8 | 4.2 | 9 | 75/0 | 14s | 1 |
+| Marksman | Ground | 105 | Light | Precision rifle / Piercing | 32 | Ground, Structure | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 24s | 1 |
+| Heavy Tank | Ground | 720 | Heavy | Heavy cannon / Explosive | 95 | Ground, Structure | 9.0 | 3.0 | 2.8 | 250/50 | 45s | 3 |
+| Aegis Patrol Cutter | Naval | 480 | Medium | Stabilized deck cannon / Kinetic | 28 | Naval, Ground, Structure | 8.5 | 1.2 | 4.5 | 10 | 220/40 | 40s | 3 |
+| Vanguard Interceptor | Air | 220 | Light | Twin pulse cannons / Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34s | 2 |
 
 ## Orc Clans
 
-| Unit | Health | Armor | Weapon / type | Damage | Range | Cooldown | Move speed | Sight | Cost M/A | Production | Supply |
-|---|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Builder | 115 | Unarmored | Scrap launcher / Kinetic | 5 | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20 s | 1 |
-| Warrior | 240 | Medium | Aether cleaver / Melee | 28 | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 s | 1 |
-| Annihilator | 260 | Medium | Siege harpoon / Piercing | 125 | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32 s | 2 |
-| Colossus | 980 | Heavy | Rift mortar / Siege | 180 | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55 s | 5 |
+| Unit | Domain | HP | Armor | Weapon / type | Damage | Targets | Range | Cooldown | Speed | Sight | Cost M/A | Time | Supply |
+|---|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| Builder | Ground | 115 | Unarmored | Scrap launcher / Kinetic | 5 | Ground | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20s | 1 |
+| Warrior | Ground | 240 | Medium | Aether cleaver / Melee | 28 | Ground | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14s | 1 |
+| Annihilator | Ground | 260 | Medium | Siege harpoon / Piercing | 125 | Ground, Naval, Structure | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32s | 2 |
+| Colossus | Ground | 980 | Heavy | Rift mortar / Siege | 180 | Ground, Structure | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55s | 5 |
+| Reefbreaker War Barge | Naval | 650 | Heavy | Breach cannon / Siege | 75 | Naval, Ground, Structure | 7.0 | 3.2 | 3.2 | 9 | 260/50 | 48s | 4 |
+| Storm Roc | Air | 260 | Light | Aether javelin / Piercing | 26 | Ground, Naval | 7.0 | 1.1 | 10.0 | 11 | 190/55 | 36s | 2 |
 
 ## Role and counter matrix
 
-| Unit | Primary target | Strong against | Vulnerable to | Battlefield rule |
+| Unit | Role | Strong against | Vulnerable to | Special rule |
 |---|---|---|---|---|
-| Engineer | None / emergency defense | Can defend itself only in groups | All dedicated combat roles | Keep behind the line; construction and harvesting are its value. |
-| Infantry | Light infantry, screening | Unarmored/light targets | Heavy armor, siege | Hold firing lines and protect Marksmen. |
-| Marksman | Exposed infantry/specialists | Light/medium targets at range | Flanks, melee, explosive splash | Requires screening and line of sight. |
-| Heavy Tank | Frontline, buildings | Light/medium units, sustained pressure | Piercing anti-armor, focused siege | Slow breakthrough anchor; expensive to replace. |
-| Builder | None / emergency defense | Can contribute minimal self-defense | All combat roles | Must be protected; not a combat substitute for Engineer. |
-| Warrior | Close assault, screening | Marksmen, exposed ranged units | Kiting, concentrated fire, area effects | Must close distance; controls space once engaged. |
-| Annihilator | Heavy armor | Tanks and Colossus | Flanks, Warriors, fast disruption | Needs a protected firing position; high single-target threat. |
-| Colossus | Fortifications and clustered forces | Structures, static positions | Focused anti-armor, mobility denial, expensive trades | Slow siege commitment; should not chase light units. |
+| Engineer | Worker | Economy through construction and gathering | All combat roles | Minimal self-defense; avoid combat. |
+| Infantry | Frontline | Light ground units | Heavy armor, siege | Screens Marksmen. |
+| Marksman | Long-range direct fire | Exposed ground specialists | Flanks, melee, blocked LOS | Requires direct LOS. |
+| Heavy Tank | Armored breakthrough | Ground units, structures | Piercing anti-armor and siege | Ground vehicle with large footprint. |
+| Aegis Patrol Cutter | Naval patrol | Light ships, exposed coastal targets | Heavy naval siege and air attack | Water-only; direct-fire LOS. |
+| Vanguard Interceptor | Air superiority | Enemy aircraft | Ground anti-air (future), concentrated air fire | Air-only; cannot attack ground. |
+| Builder | Worker | Economy through construction and gathering | All combat roles | Minimal self-defense; avoid combat. |
+| Warrior | Close assault | Marksmen, exposed ranged ground units | Kiting, concentrated fire, area effects | Contact-range attack. |
+| Annihilator | Anti-armor direct fire | Heavy ground and naval targets | Flanks, fast disruption, air attack | Direct LOS; long range and slow cadence. |
+| Colossus | Ground siege | Structures and clustered ground forces | Fast flanks and focused anti-armor | Indirect arcing fire; requires target visibility, not direct LOS. |
+| Reefbreaker War Barge | Naval assault | Ships, coastal structures | Air superiority and focused naval fire | Water-only; slow, heavy siege profile. |
+| Storm Roc | Aerial strike | Ground and naval targets | Interceptors and concentrated anti-air | Air-only; cannot target aircraft. |
 
-## Design checks before lock
+## Validation priorities
 
-1. Engineer/Builder defense should not make worker raids ineffective.
-2. Marksman range must be useful without outranging every defensive option.
-3. Annihilator damage should threaten Heavy Tank without one-shotting it; its cooldown and low mobility create counterplay.
-4. Colossus structural damage must be separated from its damage against units, either by target-specific weapon profiles or the damage resolver.
-5. Heavy Tank and Colossus must have different jobs: mobile armor anchor vs slow siege breaker.
-6. Validate all values with seeded match scripts and combat pairing tests; use kill time and resource efficiency, not intuition alone.
+1. Verify domain movement and collision before tuning speed.
+2. Marksman and Annihilator must stop firing through opaque blockers.
+3. Colossus indirect fire must obey target visibility, range and projectile collision rules.
+4. Interceptor must be able to engage aircraft while ground-only weapons reject air targets.
+5. Naval units must be unable to cross land and must have viable coastal production exits.
+6. Validate counters and time-to-kill with repeatable skirmish scenarios; all values remain provisional.
