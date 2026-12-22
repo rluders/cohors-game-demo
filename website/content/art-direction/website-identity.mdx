@@ -1,30 +1,30 @@
 ---
 title: Website Visual Identity
-description: Official Cohors logo system, sampled color palette, typography, and interface guidance.
+description: Official Cohors logo artwork, sampled color palette, typography, and interface guidance.
 ---
 
 # Website Visual Identity
 
 ## Creative direction
 
-The website identity is based on the approved **COHORS** wordmark and crowned crystal emblem supplied for the project. Its visual language is ancient forged metal, a luminous Aether crystal, and the two faction banners. The site should feel like an illustrated field archive: monumental and atmospheric, but disciplined and easy to read.
+The website identity is based on the two official **COHORS** logo images supplied for the project. Its visual language is ancient forged metal, a luminous Aether crystal, and the two faction banners. The site should feel like an illustrated field archive: monumental and atmospheric, but disciplined and easy to read.
 
-## Logo system
+## Official logo assets
 
-The supplied transparent raster artwork is the master reference for the brand. The website currently includes lightweight SVG adaptations for responsive navigation, the landing page, and favicon use. These adaptations follow the silhouette, metallic gold, crystal blue, and faction-banner composition; they are not substitutes for the original high-detail artwork.
+The website uses transparent, web-optimized WebP derivatives of the supplied artwork:
 
 | Asset | Intended use |
 | --- | --- |
-| Supplied master wordmark | Website hero, about page, wide brand placements |
-| Supplied crowned crystal emblem | Compact logo, social/avatar use, large visual placements |
-| Website SVG adaptation | Responsive navigation and lightweight placements |
-| Simplified emblem favicon | Browser tabs and tiny UI placements |
+| `/brand/cohors-wordmark.webp` | Landing hero and wide brand placements |
+| `/brand/cohors-emblem.webp` | Documentation navigation, compact logo, favicon, and emblem placements |
 
-Preserve the master artwork's proportions, texture, color, and transparent background. Do not recolor, stretch, rotate, or crop the crystal tips. Use the detailed wordmark at a generous size. At 16–32 px, use a simplified crystal/ring favicon; the full emblem and banners lose detail at that scale.
+The horizontal image is the official wordmark. The vertical image is the official crowned crystal emblem with both faction banners. These are the supplied images, not newly drawn interpretations. Their WebP versions are resized for web delivery and preserve the transparent background.
+
+Preserve the master artwork's proportions, texture, and color. Do not recolor, stretch, rotate, or crop the crystal tips or faction banners. Use the detailed wordmark at a generous size. At 16–32 px, the emblem will naturally lose fine detail; use an appropriate browser icon size and do not attempt to reproduce all banner detail at tiny resolutions.
 
 ## Color palette sampled from the approved artwork
 
-The palette is derived from representative opaque pixels in the two supplied transparent logo images. Values are standardized for UI use; they are not intended to reproduce every metallic texture pixel.
+The palette is derived from representative colors in the two supplied transparent logo images. Values are standardized for UI use; they are not intended to reproduce every metallic texture pixel.
 
 ### Core brand colors
 
@@ -76,7 +76,7 @@ Do not use display typography for dense technical documentation. Keep body copy 
 
 ## Interface components
 
-- **Navigation:** compact and restrained; use the crowned crystal emblem with a text label.
+- **Navigation:** compact and restrained; use the supplied crowned crystal emblem with a text label.
 - **Primary action:** Midnight Blue on light surfaces and Aether Light on dark surfaces, with high-contrast text.
 - **Secondary action:** transparent surface with a visible neutral border.
 - **Links:** Midnight Blue in light mode and Aether Light in dark mode; underline on hover and retain a clear keyboard focus ring.
@@ -86,7 +86,7 @@ Do not use display typography for dense technical documentation. Keep body copy 
 
 ## Imagery and texture
 
-Use the master logo artwork without modification. Use approved game art as deliberate editorial imagery. Prefer atmospheric environments, material close-ups, and faction silhouettes over generic fantasy stock imagery. Keep backgrounds subdued behind text. Avoid noisy textures and decorative effects that compete with navigation or reading.
+Use the supplied logo artwork without modification. Use approved game art as deliberate editorial imagery. Prefer atmospheric environments, material close-ups, and faction silhouettes over generic fantasy stock imagery. Keep backgrounds subdued behind text. Avoid noisy textures and decorative effects that compete with navigation or reading.
 
 ## Accessibility and responsive behavior
 
@@ -94,7 +94,7 @@ Use the master logo artwork without modification. Use approved game art as delib
 - Never encode faction or status meaning through color alone; include text or icon labels.
 - Preserve visible keyboard focus and reduced-motion preferences.
 - Keep navigation and content usable at 320 px viewport width.
-- Use the simplified favicon at tiny sizes; do not shrink the full emblem into illegibility.
+- The supplied emblem is the favicon and compact mark; do not redraw it as a different logo.
 
 ## Implementation tokens
 
