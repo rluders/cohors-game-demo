@@ -7,7 +7,7 @@ export function baseOptions(): BaseLayoutProps {
     nav: {
       title: (
         <span className="flex items-center gap-2">
-          <img src={`${basePath}/brand/cohors-mark.svg`} alt="" className="h-8 w-8" />
+          <img src={`${basePath}/brand/cohors-emblem.webp`} alt="" className="h-9 w-auto" />
           <span className="font-serif text-xs font-bold tracking-[0.12em]">COHORS</span>
         </span>
       ),
