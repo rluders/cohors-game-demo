@@ -67,12 +67,16 @@ Each production item uses the generic Cohors queue contract: opaque handle/kind,
 | Unit | Materials | Aether | Production time | Rationale |
 |---|---:|---:|---:|---|
 | Engineer / Builder | 100 | 0 | 20 s | Economy recovery and expansion. |
-| Infantry | 75 | 0 | 12 s | Cheap frontline presence. |
-| Marksman | 110 | 0 | 18 s | Precision ranged unit. |
-| Heavy Tank | 250 | 50 | 45 s | Expensive armored commitment. |
+| Infantry | 75 | 0 | 14 s | Cheap frontline presence. |
+| Marksman | 110 | 0 | 24 s | Precision direct-fire unit; requires LOS. |
+| Heavy Tank | 250 | 50 | 45 s | Expensive ground armored commitment. |
 | Warrior | 85 | 0 | 14 s | Durable melee frontline. |
-| Annihilator | 180 | 35 | 32 s | Anti-armor specialist. |
-| Colossus | 320 | 80 | 55 s | High-cost siege platform. |
+| Annihilator | 180 | 35 | 32 s | Ground direct-fire anti-armor specialist; requires LOS. |
+| Colossus | 320 | 80 | 55 s | High-cost ground indirect-fire siege platform. |
+| Aegis Patrol Cutter | 220 | 40 | 40 s | Water-only direct-fire escort craft. |
+| Vanguard Interceptor | 180 | 50 | 34 s | Air-superiority unit; air targets only. |
+| Reefbreaker War Barge | 260 | 50 | 48 s | Heavy water-only siege platform. |
+| Storm Roc | 190 | 55 | 36 s | Aerial strike unit; attacks ground/naval targets. |
 
 ### Initial building cost proposals
 
@@ -82,6 +86,8 @@ Each production item uses the generic Cohors queue contract: opaque handle/kind,
 | Barracks | 180 | 0 | 180 |
 | Farm | 120 | 0 | 140 |
 | Depot | 100 | 0 | 100 |
+| Armored Hangar | 240 | 30 | 260 |
+| Coastal Shipyard | 220 | 20 | 230 |
 
 | Orc Clans | Materials | Aether | Build work |
 |---|---:|---:|---:|
@@ -89,15 +95,17 @@ Each production item uses the generic Cohors queue contract: opaque handle/kind,
 | War Forge | 180 | 0 | 180 |
 | War Engine Foundry | 220 | 25 | 240 |
 | Warehouse | 100 | 0 | 100 |
+| Sky Roost | 190 | 35 | 210 |
+| Tide Forge | 230 | 30 | 250 |
 
 Building work and production duration are separate dimensions. The game decides builder work per tick, passive work and any construction speed modifiers.
 
 ## Population and force capacity
 
-The Farm and Clan equivalents currently have faction roles but no final rules. Preferred proposal for a compact slice:
+The Farm and Warehouse currently provide supply capacity. Their final rules remain provisional. Preferred proposal for a compact slice:
 - Command headquarters grants 10 supply.
 - Each Farm/Warehouse support upgrade equivalent grants +10 supply.
-- Engineer/Builder uses 1 supply; Infantry/Warrior 1; Marksman 1; Heavy Tank/Annihilator 3; Colossus 5.
+- Engineer/Builder uses 1 supply; Infantry/Warrior 1; Marksman 1; Heavy Tank 3; Annihilator 2; Colossus 5; Cutter 3; Interceptor 2; War Barge 4; Storm Roc 2.
 - Buildings do not consume supply.
 - Maximum supply initially 60.
 
