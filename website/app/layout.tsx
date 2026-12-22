@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     'Official game design, worldbuilding, art direction, and production documentation for Cohors: Age of the Rift.',
   applicationName: 'Cohors: Age of the Rift',
   icons: {
-    icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
-    shortcut: ['/favicon.svg'],
+    icon: [{ url: '/brand/cohors-emblem.webp', type: 'image/webp' }],
+    shortcut: ['/brand/cohors-emblem.webp'],
   },
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f1e9' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b1118' },
+    { media: '(prefers-color-scheme: light)', color: '#F4F1E9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0C1118' },
   ],
 };
 
