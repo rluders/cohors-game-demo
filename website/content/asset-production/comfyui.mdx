@@ -1,0 +1,41 @@
+---
+title: ComfyUI Image-to-3D
+description: Install and use Cohors' ComfyUI image-to-3D workflows.
+---
+
+# ComfyUI Image-to-3D
+
+Cohors integrates reusable ComfyUI workflows for turning concept images into textured 3D starting meshes. The original workflows are credited to [PixelArtistry](https://www.youtube.com/@PixelArtistry_); Cohors provides project-specific setup and production guidance.
+
+## Backends
+
+- **TRELLIS.2:** recommended starting point; uses the int8 convrot diffusion model.
+- **Pixal3D:** alternate pipeline; supplied workflow uses the large BF16 diffusion model.
+
+Keep each workflow paired with its own diffusion model and image encoder.
+
+## Install
+
+1. Install ComfyUI using the [official installation guide](https://docs.comfy.org/installation/overview).
+2. Update ComfyUI to a recent release that contains the native nodes used by the workflow.
+3. Install the download helper dependency: `python -m pip install -U huggingface_hub`.
+4. From the repository root, run:
+   ```bash
+   python art-production/comfyui/scripts/download_models.py --backend trellis2 --comfyui-path /path/to/ComfyUI
+   ```
+5. Choose `--backend pixal3d` for Pixal3D or `--backend both` to download both model sets. The latter requires substantially more disk space.
+6. Put the source image in ComfyUI's `input/` folder as `cohors_input.png`, load the matching workflow, and queue it.
+
+The model helper downloads from upstream Hugging Face repositories into ComfyUI's expected model folders. Model weights are not committed to Cohors. Some downloads may require accepting upstream terms and running `hf auth login`.
+
+## Production use
+
+Use a clean image with the full subject visible, neutral background, and clear three-quarter view. The generated GLB is a blockout/reference asset only. Repair topology, create production UVs/materials, set dimensions and pivots, add collision/LODs, and validate in the Godot gameplay camera before approval.
+
+For the complete setup guide, model list, image preparation advice, and troubleshooting, see `art-production/comfyui/README.md` in the repository.
+
+## Credits
+
+Original workflow author: [PixelArtistry](https://www.youtube.com/@PixelArtistry_). Model ecosystems: [TRELLIS.2](https://huggingface.co/Comfy-Org/TRELLIS.2), [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D), [MoGe](https://huggingface.co/Comfy-Org/MoGe), and [BiRefNet](https://huggingface.co/fashn-ai/BiRefNet). Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI).
+
+Cohors does not claim authorship of the upstream workflows or model weights. Preserve attribution and follow applicable licenses when redistributing modified workflows or generated assets.
