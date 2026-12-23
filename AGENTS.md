@@ -124,3 +124,16 @@ Never commit access tokens, API keys, passwords, private signing material, perso
 ## Documentation expectations
 
 When a code change reveals a framework limitation, integration workaround, unclear contract or changed design decision, update the relevant documentation or open a focused follow-up issue. Keep claims evidence-based and label untested proposals clearly.
+
+## Asset production and documentation slots
+
+Before creating, moving or replacing visual/audio deliverables, read `website/content/asset-production/asset-library.mdx` and the relevant asset brief.
+
+- `art-production/` is the workspace for experiments, generated candidates and review packages.
+- `assets/` is the canonical repository location for approved source and game-ready deliverables.
+- `website/public/assets/previews/` is only for optimized documentation previews; never treat it as a second source of truth.
+- Use the stable asset and slot IDs defined by the brief. Preserve IDs when a pending slot becomes a real file.
+- Do not create fake images, zero-byte audio, dummy meshes or broken MDX image links to represent missing work. Keep pending slots as explicit `planned` rows.
+- Create/update `assets/manifests/<asset-id>.json` when the first deliverable is added; record source/export/preview paths, provenance, license, dependencies and validation.
+- Generated candidates remain unapproved until reviewed. Never label an asset approved or integrated without evidence.
+- Check third-party license and attribution before copying assets into the repository. The root MIT license does not automatically cover them.
