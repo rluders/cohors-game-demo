@@ -5,14 +5,13 @@ description: Production briefs, asset registry, delivery standards and workflows
 
 # Asset Production
 
-Asset production should be repeatable, reviewable, and aligned with the game's visual direction. The written brief defines what must be made; the asset library defines where deliverables go and how they are tracked.
+Asset production should be repeatable, reviewable, and aligned with the game's visual direction. The written brief defines what must be made, including its asset-specific generation prompt; the asset library defines where deliverables go and how they are tracked.
 
 ## Production guides
 
 - [Asset Workflow](/docs/asset-production/workflow)
 - [Asset Brief Template](/docs/asset-production/asset-brief-template)
 - [Asset Library](/docs/asset-production/asset-library) — canonical paths, typed placeholders, status vocabulary and AI handoff.
-- [Asset Prompt Direction Library](/docs/asset-production/asset-prompt-library)
 - [Unit Asset Briefs](/docs/asset-production/units)
 - [Vehicle Asset Briefs](/docs/asset-production/vehicles)
 - [Building Asset Briefs](/docs/asset-production/buildings)
@@ -24,7 +23,8 @@ Asset production should be repeatable, reviewable, and aligned with the game's v
 - Establish each asset's gameplay purpose, silhouette, scale, and faction identity before production.
 - Organize production briefs by asset category, then by faction; use individual asset pages only when complexity warrants them.
 - Create one complete master concept sheet for production-critical assets, supplemented by isolated reference images where useful.
-- Keep the written production brief on the website as the authority for gameplay, scale, materials, animation, and technical constraints.
+- Keep the written production brief on the website as the authority for gameplay, scale, materials, animation, technical constraints, and the asset-specific generation prompt.
+- Store each generation prompt beside the asset it describes. Keep reusable global style, faction identity, workflow and negative-prompt guidance centralized in the shared ComfyUI prompt standard.
 - Use the [Asset Library](/docs/asset-production/asset-library) for stable slot IDs, canonical paths, preview embedding, provenance and status.
 - Prefer reusable modular parts, shared materials, consistent dimensions, and repeatable workflows.
 - Validate readability, material response, scale, and performance in the intended game camera.

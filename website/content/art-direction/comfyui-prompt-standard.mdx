@@ -105,3 +105,12 @@ Reject and regenerate or edit an output when:
 ## Image-to-3D handoff
 
 Only send an approved, isolated asset reference to image-to-3D. Prefer a clean three-quarter or front view with complete silhouette, neutral background and minimal occlusion. Do not feed a multi-panel sheet into a single-image 3D workflow unless the workflow explicitly supports multi-view reconstruction. Record the exact image file, workflow JSON, model revisions and any manual cleanup performed.
+
+
+## Shared negative prompt
+
+Use this reusable baseline, adding asset-specific exclusions in the owning brief when necessary:
+
+```text
+cartoon, anime, chibi, toy-like proportions, generic medieval fantasy, primitive orc caricature, generic sci-fi soldier, recognizable copyrighted franchise design, copied game unit silhouette, random spikes, decorative greebles, excessive exposed cables, arbitrary glowing strips, uncontrolled emissive bloom, impossible mechanical assembly, floating parts, inconsistent orthographic proportions, duplicate weapons, missing components, illegible micro-detail, busy scenery, dramatic cinematic background, text, pseudo-labels, gibberish typography, watermark, border, UI overlay, cropped asset
+```
