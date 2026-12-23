@@ -61,6 +61,13 @@ Reserve one row per expected deliverable. Use stable IDs and repository-relative
 | `<ASSET-ID>-VFX-01` | VFX source and export, if applicable | planned | `assets/vfx/<asset-id>/` | `/assets/previews/<asset-id>/vfx.webp` |
 | `<ASSET-ID>-DIA-01` | Gameplay/technical diagram | planned | `assets/diagrams/<asset-id>/` | `/assets/previews/<asset-id>/diagram.svg` |
 
+## Generation prompt
+
+- Include the asset-specific concept-generation prompt in this brief under its stable asset ID.
+- Reuse shared style and faction identity blocks from [ComfyUI Prompt Standard](/docs/art-direction/comfyui-prompt-standard); do not duplicate global style language in every prompt.
+- Keep prompts consistent with the brief's gameplay, silhouette, material, view and delivery requirements. The written brief remains authoritative if generated output conflicts with it.
+- Preserve the final prompt and relevant workflow/settings with generated source candidates in `art-production/`.
+
 ## Delivery
 
 - Source file and export format.
