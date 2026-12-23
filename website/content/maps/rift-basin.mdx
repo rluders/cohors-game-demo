@@ -191,3 +191,23 @@ Add to the original handoff package:
 - Isometric screenshots showing both water corridors and each coastal production frontage.
 
 The map's authored collision/navigation data and automated domain tests are authoritative. Concept art and decorative shoreline detail must not override them.
+
+
+## Map documentation asset slots
+
+The map's visual and technical deliverables are tracked separately from the environment prop families. The greybox and diagrams are authoritative design artifacts; concept art must not override their geometry or navigation rules.
+
+| Slot ID | Deliverable | Status | Canonical target |
+|---|---|---|---|
+| MAP-RB-01-REF-01 | Map/environment reference board | planned | `assets/references/map-rb-01/` |
+| MAP-RB-01-DIA-01 | Top-down greybox and lane diagram | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-02 | Resource, objective and buildable-area overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-03 | Ground height, collision and navigation overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-04 | Water depth, naval navigation and launch-clearance overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-05 | Airspace/altitude test overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-CON-01 | Top-down environment concept | planned | `assets/concepts/map-rb-01/` |
+| MAP-RB-01-CON-02 | Isometric gameplay-camera views | planned | `assets/concepts/map-rb-01/` |
+| MAP-RB-01-AUD-01 | Battlefield ambience reference/audio | planned | `assets/audio/music/map-rb-01/` |
+| MAP-RB-01-VFX-01 | Rift landmark and environmental VFX reference | planned | `assets/vfx/map-rb-01/` |
+
+When previews are approved, embed them from `/assets/previews/map-rb-01/` and keep the editable source under the canonical `assets/` path. Do not insert broken image URLs or synthetic placeholder art. Follow the [Asset Library](/docs/asset-production/asset-library) status and manifest contract.

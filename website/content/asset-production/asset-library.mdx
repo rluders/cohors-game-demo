@@ -1,0 +1,99 @@
+---
+title: Asset Library
+description: Asset registry, file locations, placeholders and delivery rules for every project asset type.
+---
+
+# Asset Library
+
+This page defines where project assets live, how briefs reserve their future locations, and how documentation links to approved deliverables. It is the shared handoff contract for contributors and AI agents.
+
+## Source of truth
+
+- `assets/` is the canonical repository location for approved project assets.
+- `art-production/` is for working files, experiments, generated candidates and review packages.
+- `website/public/assets/previews/` contains only optimized copies used to display assets in the documentation website.
+- The asset brief owns requirements and acceptance criteria. The manifest records file paths, provenance, dependencies and status.
+
+Do not create fake images, empty audio, dummy meshes or zero-byte files to make a placeholder look complete. A pending slot is represented by its stable ID and expected path until a real deliverable is approved.
+
+## Asset categories and canonical locations
+
+| Category | Canonical path | Typical deliverables |
+|---|---|---|
+| References | `assets/references/<asset-id>/` | Moodboards, licensed reference images, research captures |
+| Concepts | `assets/concepts/<asset-id>/` | Master sheets, orthographic views, turnarounds, paintovers |
+| Textures | `assets/textures/<asset-id>/` | Base color, normal, roughness, metallic, AO, emissive |
+| Materials | `assets/materials/<asset-id>/` | Material definitions, shaders, reusable surface libraries |
+| 3D models | `assets/models/<asset-id>/` | Editable source, interchange model, game-ready export |
+| Audio | `assets/audio/{sfx,music,voice}/<asset-id>/` | WAV/OGG sources and game-ready encodes |
+| Animation | `assets/animation/<asset-id>/` | Rigs, clips, motion references, animation exports |
+| VFX | `assets/vfx/<asset-id>/` | Flipbooks, particle textures, source scenes and exports |
+| Diagrams | `assets/diagrams/<asset-id>/` | Editable diagram source and rendered SVG/PNG |
+| UI | `assets/ui/<asset-id>/` | Icons, cursors, HUD components and atlases |
+| Previews | `website/public/assets/previews/<asset-id>/` | WebP/PNG/JPEG previews embedded in MDX |
+
+The category README files define additional conventions. Create a category README before adding a new category directory.
+
+## Placeholder and status vocabulary
+
+| Status | Meaning |
+|---|---|
+| `planned` | Required by the brief; no production work is recorded yet. |
+| `referenced` | External or internal references have been collected. |
+| `in-progress` | A source deliverable is being created. |
+| `review` | Candidate exists and awaits visual/technical review. |
+| `approved` | Accepted for intended use; provenance and required files are recorded. |
+| `integrated` | Imported and verified in its intended game or documentation context. |
+| `blocked` | Cannot proceed; the reason and dependency must be stated. |
+| `not-required` | Explicitly not needed for this asset; include a short rationale. |
+
+A status applies to an individual slot, not automatically to the whole asset. For example, a model can be approved while its textures remain in progress.
+
+## Slot format
+
+Every production-critical brief should reserve its deliverables using this table. Keep the slot ID stable when a file is added; do not rename IDs to match a generated filename.
+
+| Slot ID | Deliverable | Status | Canonical target | Documentation preview |
+|---|---|---|---|---|
+| `<ASSET-ID>-REF-01` | Reference board | planned | `assets/references/<asset-id>/` | — |
+| `<ASSET-ID>-CON-01` | Master concept sheet | planned | `assets/concepts/<asset-id>/` | `/assets/previews/<asset-id>/concept.webp` |
+| `<ASSET-ID>-MOD-01` | Editable 3D source | planned | `assets/models/<asset-id>/` | — |
+| `<ASSET-ID>-MOD-02` | Game-ready model export | planned | `assets/models/<asset-id>/` | `/assets/previews/<asset-id>/model.webp` |
+| `<ASSET-ID>-TEX-01` | Texture set | planned | `assets/textures/<asset-id>/` | `/assets/previews/<asset-id>/textures.webp` |
+| `<ASSET-ID>-AUD-01` | Audio set, when applicable | not-required | `assets/audio/<type>/<asset-id>/` | — |
+| `<ASSET-ID>-ANI-01` | Animation set, when applicable | planned | `assets/animation/<asset-id>/` | `/assets/previews/<asset-id>/animation.webp` |
+| `<ASSET-ID>-VFX-01` | VFX set, when applicable | planned | `assets/vfx/<asset-id>/` | `/assets/previews/<asset-id>/vfx.webp` |
+| `<ASSET-ID>-DIA-01` | Technical/gameplay diagram | planned | `assets/diagrams/<asset-id>/` | `/assets/previews/<asset-id>/diagram.svg` |
+
+Remove or mark inapplicable slots `not-required`; do not leave ambiguous blank cells. Replace `<asset-id>` with the lowercase stable ID, while preserving the uppercase ID in the slot key.
+
+## Embedding assets in documentation
+
+When a real preview exists under `website/public/assets/previews/`, embed it in the relevant MDX page:
+
+```md
+![<asset name>](/assets/previews/<asset-id>/<filename>.webp)
+```
+
+For diagrams, prefer an SVG or PNG preview with a link to the editable source in `assets/diagrams/`. For audio, provide a descriptive file link and metadata; do not autoplay. For 3D models, provide a turntable/preview image and link to the source/export. The website is a documentation surface, not a promise of an interactive viewer for every file format.
+
+A pending slot should remain a text/table entry. Do not reference a path that does not exist as an image.
+
+## Manifest contract
+
+Create `assets/manifests/<asset-id>.json` when the first real deliverable is added. The manifest should include asset ID, name, brief, status; per-slot IDs, status and source/export/preview paths; creator, source URL, license and attribution; technical metadata; dependencies; validation results; reviewer and review date. Keep paths repository-relative. Never put credentials, private source URLs or personal data in a manifest.
+
+## Guidance for AI agents
+
+1. Read the linked asset brief and shared [Art Direction](/docs/art-direction) before creating anything.
+2. Check the slot table and manifest before generating a new file; reuse an existing approved asset when appropriate.
+3. Produce only the requested slot(s). Do not invent additional variants, lore, labels, stats or technical requirements.
+4. Save working candidates under `art-production/` and preserve source prompts/workflow metadata.
+5. Move approved deliverables into the canonical `assets/` location; create or update the manifest.
+6. Generate a web preview only when a real candidate exists and has been reviewed for publication.
+7. Update the slot status and embed the preview in the owning brief. Never mark an asset approved or integrated without review/validation.
+8. Preserve third-party license and attribution requirements. Generated output is not automatically free of rights or production defects.
+
+## Initial state
+
+All slots introduced by this registry begin as `planned` unless a brief explicitly records an existing approved file. This page creates the production structure; it does not claim that any missing asset has already been created.
