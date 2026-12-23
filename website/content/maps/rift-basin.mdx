@@ -210,4 +210,40 @@ The map's visual and technical deliverables are tracked separately from the envi
 | MAP-RB-01-AUD-01 | Battlefield ambience reference/audio | planned | `assets/audio/music/map-rb-01/` |
 | MAP-RB-01-VFX-01 | Rift landmark and environmental VFX reference | planned | `assets/vfx/map-rb-01/` |
 
-When previews are approved, embed them from `/assets/previews/map-rb-01/` and keep the editable source under the canonical `assets/` path. Do not insert broken image URLs or synthetic placeholder art. Follow the [Asset Library](/docs/asset-production/asset-library) status and manifest contract.
+The three current visual studies are published directly from `website/public/assets/previews/map-rb-01/`; this is their single repository copy, not a duplicate of files under the root `assets/` directory. Their status is `review`: they communicate the intended layout and route hypotheses, but do not replace greybox measurements or playtest validation. Keep their original PNG bytes and dimensions intact.
+
+
+## Visual layout studies
+
+These three diagrams are the current visual references for the Rift Basin layout. They are concept/design studies; the geometry, route widths and balance remain subject to greybox and playtest validation.
+
+### Symbolic macro-layout
+
+![Rift Basin macro-layout — bases, expansions, resources and movement domains](https://rluders.github.io/cohors-game-demo/assets/previews/map-rb-01/rift-basin-macro-layout.png)
+
+### Ground flow and chokepoints
+
+![Rift Basin ground flow — primary and alternate routes, flanks, bridges and blocked terrain](https://rluders.github.io/cohors-game-demo/assets/previews/map-rb-01/rift-basin-ground-flow.png)
+
+### Route connectivity analysis
+
+![Rift Basin route analysis — tactical paths, contested spaces and route relationships](https://rluders.github.io/cohors-game-demo/assets/previews/map-rb-01/rift-basin-route-analysis.png)
+
+
+## Layout design and diagram handoff
+
+Follow the [RTS Layout Method](/docs/maps/rts-layout-method) when refining the battlefield. The next design pass must begin with a symbolic macro-layout and separate ground-flow, economy/expansion, naval/coastal and airspace overlays before producing polished reference imagery. These diagrams are design proposals until validated in greybox and playtests.
+
+Additional reserved outputs:
+
+| Slot ID | Deliverable | Status | Canonical target |
+|---|---|---|---|
+| MAP-RB-01-DIA-06 | Symbolic macro-layout | review | `website/public/assets/previews/map-rb-01/rift-basin-macro-layout.png` |
+| MAP-RB-01-DIA-07 | Ground flow and choke overlay | review | `website/public/assets/previews/map-rb-01/rift-basin-ground-flow.png` |
+| MAP-RB-01-DIA-08 | Economy and expansion overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-09 | Naval and coastal overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-10 | Airspace and domain interaction overlay | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-11 | Greybox review sheet | planned | `assets/diagrams/map-rb-01/` |
+| MAP-RB-01-DIA-12 | Route connectivity and tactical flow analysis | review | `website/public/assets/previews/map-rb-01/rift-basin-route-analysis.png` |
+| MAP-RB-01-CON-03 | Annotated top-down layout reference | planned | `assets/concepts/map-rb-01/` |
+| MAP-RB-01-CON-04 | Isometric gameplay-camera reference | planned | `assets/concepts/map-rb-01/` |
