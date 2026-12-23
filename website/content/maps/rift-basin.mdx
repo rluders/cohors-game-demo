@@ -93,3 +93,101 @@ Before environment modeling, produce:
 - Material and lighting reference sheet for the basin.
 
 The greybox is the source of truth for navigation and balance. The art pass must not silently change lane width, resource access, or sight lines.
+
+
+## Movement-domain extension: naval and airspace
+
+The expanded roster includes water-only vessels and aerial units. The original land greybox remains the baseline; the following domain layout is a **proposed extension for validation**, not a claim that naval navigation, flight altitude or cross-domain targeting is already implemented in Cohors.
+
+### Water layout proposal
+
+Add two broad, navigable water corridors along the northern and southern edges of the basin. Both should connect the western and eastern halves of the map, allowing naval forces to maneuver between faction coastlines without crossing land-only routes.
+
+| Water feature | Normalized guide | Gameplay purpose |
+| --- | ---: | --- |
+| Northern water corridor | (50, 8), broad east-west band | Primary naval route and northern flanking approach |
+| Southern water corridor | (50, 92), broad east-west band | Alternate naval route; prevents one mandatory sea lane |
+| Dominion north coast | (12, 15) | Candidate Coastal Shipyard frontage |
+| Clan north coast | (88, 15) | Candidate Tide Forge frontage |
+| Dominion south coast | (12, 85) | Alternate coastal production/launch frontage |
+| Clan south coast | (88, 85) | Alternate coastal production/launch frontage |
+| Northern landing coves | (32, 12), (68, 12) | Readable shore landmarks; not automatic amphibious access |
+| Southern landing coves | (32, 88), (68, 88) | Mirrored secondary shore landmarks |
+
+Coordinates are approximate layout anchors, not exact footprints. Final water geometry must preserve mirrored travel distance, navigable width and turning clearance. Shipyard placement rules should accept authored coastal build pads only; do not allow a shipyard to be placed on arbitrary inland terrain.
+
+The water corridors must:
+- Be continuous for the full length of each route and wide enough for the Reefbreaker War Barge to turn and pass other vessels.
+- Include broad bends rather than tight corners that trap large hulls.
+- Have clearly authored shallow-water exclusions, deep-water navigation surfaces and shoreline collision.
+- Avoid decorative islands or wrecks that create accidental single-file chokepoints.
+- Provide at least two approach directions to each side's coastal production frontage.
+- Keep naval routes distinct from land navigation; ground units must not cross deep water unless a separately designed bridge or transport mechanic is added later.
+- Avoid assuming amphibious transport, embarkation or disembarkation in this slice.
+
+The two corridors should have comparable route length and tactical value. Their cover and sight-line differences may vary locally, but neither should dominate through shorter travel, safer access or easier firing positions. Do not place a mandatory resource objective exclusively on water; the central Aether contest remains accessible to ground forces.
+
+### Coastal production and launch clearances
+
+Coastal production buildings need an authored placement and spawn contract:
+- A build pad has a land-side footprint and a water-facing launch edge.
+- The launch edge must connect directly to navigable water at the required depth.
+- The spawn area must fit the largest planned hull plus turning clearance.
+- Ships must not spawn inside cliffs, shallow water, other units or shoreline props.
+- A blocked launch must fail visibly and safely rather than placing the vessel on land or deleting it.
+- The production UI should communicate invalid coastal placement before construction begins.
+
+The Coastal Shipyard and Tide Forge are faction-specific visual assets, but their water access requirements should be functionally equivalent. The map must support at least one viable coastal production location per starting area without forcing an early contested expansion.
+
+### Airspace and altitude proposal
+
+Air units use the same overall map footprint but occupy a distinct movement layer. The map should not create artificial overhead corridors that constrain flight like ground lanes. Instead, define consistent altitude and visibility rules for testing:
+
+- A low-flight band for approach and strike behavior, if required by the movement implementation.
+- A standard cruise band for traversal.
+- A clear maximum operational altitude and map boundary behavior.
+- Explicit rules for whether terrain, structures and weather block direct-fire line of sight at each altitude.
+- Clear target eligibility: the Vanguard Interceptor is air-to-air; the Storm Roc attacks ground and naval targets.
+- Ground-only obstacles must not silently block aircraft movement; anti-air target visibility must be evaluated by the game's domain-aware targeting policy.
+
+Altitude values, collision volumes and line-of-sight rules are engine/game integration decisions and remain unspecified until tested. Do not encode arbitrary numeric heights into the art greybox.
+
+### Cross-domain encounter tests
+
+| Test | Expected map/layout result |
+| --- | --- |
+| Cutter vs. War Barge navigation | Both can traverse each water corridor and turn without persistent congestion. |
+| Shipyard launch | A ship spawns into valid navigable water with clear hull and turning space. |
+| Shoreline boundary | Ground units stop at the water boundary; ships remain in navigable water. |
+| Naval route choice | North and south routes are both viable and have comparable travel time. |
+| Aircraft traversal | Air units can cross the map without being forced through ground chokepoints. |
+| Aircraft vs. terrain | Altitude and line-of-sight behavior follow explicit game rules, not visual guesswork. |
+| Interceptor target filter | Vanguard Interceptor acquires eligible air targets only. |
+| Storm Roc target filter | Storm Roc can engage eligible ground and naval targets. |
+| Coastal combat | Shoreline geometry does not unintentionally prevent valid naval-to-land or land-to-naval attacks where the combat rules permit them. |
+
+These tests require working movement and targeting adapters. A successful visual greybox alone does not prove the framework supports the required domain behavior.
+
+### Revised greybox acceptance criteria
+
+Add the following checks to the original land-map criteria:
+
+- [ ] Northern and southern water corridors are continuous, navigable and comparable.
+- [ ] Each starting area has at least one valid coastal production frontage.
+- [ ] The largest planned vessel can spawn, turn and pass through both corridors.
+- [ ] Land and deep-water movement boundaries are explicit and collision-tested.
+- [ ] Shoreline props do not block shipyard launch edges or vessel turning space.
+- [ ] Air units can traverse the full map independently of ground-lane geometry.
+- [ ] Altitude, visibility and cross-domain target rules are documented by the game integration.
+- [ ] Naval and air tests do not reduce the fairness of the original ground routes or central Aether contest.
+
+### Additional production handoff
+
+Add to the original handoff package:
+- Top-down water-depth and navigable-area overlay.
+- Coastal build-pad and ship launch-clearance overlay.
+- Vessel turning-radius and largest-hull clearance visualization.
+- Airspace/altitude test overlay, clearly marked as gameplay metadata rather than physical terrain.
+- Isometric screenshots showing both water corridors and each coastal production frontage.
+
+The map's authored collision/navigation data and automated domain tests are authoritative. Concept art and decorative shoreline detail must not override them.
