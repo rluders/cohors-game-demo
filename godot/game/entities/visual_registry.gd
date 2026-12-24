@@ -39,11 +39,11 @@ static func has_model(asset_id: String) -> bool:
 
 ## Head or overview of a unit or building for the interface; null when there is none yet.
 static func portrait(asset_id: String) -> Texture2D:
-	return _texture_or_null("portraits/%s.png" % asset_id.to_lower())
+	return _texture_or_null("portraits/%s.webp" % asset_id.to_lower())
 
 
 static func picture(name: String) -> Texture2D:
-	return _texture_or_null("pictures/%s.png" % name)
+	return _texture_or_null("pictures/%s.webp" % name)
 
 
 static func _texture_or_null(relative: String) -> Texture2D:
@@ -64,7 +64,7 @@ static func mipmapped(path: String) -> Texture2D:
 
 ## A repeating texture of TEXTURE_COLORS.
 static func texture(name: StringName) -> Texture2D:
-	var found := _texture_or_null("textures/%s.png" % name)
+	var found := _texture_or_null("textures/%s.webp" % name)
 	if found != null:
 		return found
 	if not _flat_textures.has(name):
@@ -95,14 +95,14 @@ static func preload_paths(catalog: ContentCatalog) -> PackedStringArray:
 	for faction in GameIds.FACTIONS:
 		for data in catalog.buildings_of(faction):
 			paths.append(model_path(data.asset_id))
-			paths.append(find("portraits/%s.png" % data.asset_id.to_lower()))
+			paths.append(find("portraits/%s.webp" % data.asset_id.to_lower()))
 			for id in data.produces:
 				var asset_id := catalog.unit(id).asset_id
 				paths.append(model_path(asset_id))
-				paths.append(find("portraits/%s.png" % asset_id.to_lower()))
-				paths.append(find("sprites/%s.png" % asset_id.to_lower()))
+				paths.append(find("portraits/%s.webp" % asset_id.to_lower()))
+				paths.append(find("sprites/%s.webp" % asset_id.to_lower()))
 	for name: StringName in TEXTURE_COLORS:
-		paths.append(find("textures/%s.png" % name))
+		paths.append(find("textures/%s.webp" % name))
 	return PackedStringArray(Array(paths).filter(func(path: String) -> bool: return not path.is_empty()))
 
 
@@ -110,7 +110,7 @@ static func unit(data: UnitData) -> Node3D:
 	if has_model(data.asset_id):
 		return load(model_path(data.asset_id)).instantiate()
 	var root := Node3D.new()
-	var picture_path := find("sprites/%s.png" % data.asset_id.to_lower())
+	var picture_path := find("sprites/%s.webp" % data.asset_id.to_lower())
 	if not picture_path.is_empty():
 		root.add_child(SpriteStandIn.create(mipmapped(picture_path), data))
 		return root
@@ -137,7 +137,7 @@ static func unit(data: UnitData) -> Node3D:
 
 ## How high the shown unit reaches above its own position, for what floats above it.
 static func unit_height(data: UnitData) -> float:
-	var path := "" if has_model(data.asset_id) else find("sprites/%s.png" % data.asset_id.to_lower())
+	var path := "" if has_model(data.asset_id) else find("sprites/%s.webp" % data.asset_id.to_lower())
 	return data.height if path.is_empty() else maxf(data.height, SpriteStandIn.height_of(load(path), data) * 0.95)
 
 

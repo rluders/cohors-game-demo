@@ -18,11 +18,16 @@ Gameplay never waits for art. Every unit and building has a generated greybox of
 
 ## Previews
 
-`python3 tools/preview_assets.py` copies unapproved candidates into `godot/assets/preview/`, to judge them at game scale and camera before they are approved. The folder is ignored by Git. For every asset the game takes the first that exists:
+`python3 tools/preview_assets.py` copies unapproved models into `godot/assets/preview/`, to judge them at game scale and camera before they are approved. The folder is ignored by Git. For every asset the game takes the first that exists:
 
 1. the approved asset in `godot/assets/`
-2. the preview; for a unit without a model, its concept picture stands upright towards the camera and is mirrored to its facing
-3. the greybox or a plain icon
+2. the preview
+3. for a unit, its picture, standing upright towards the camera and mirrored to its facing
+4. the greybox or a plain icon
+
+## Pictures from the reference art
+
+`python3 tools/preview_assets.py --art` makes the portraits, unit pictures, ground textures and the menu and loading pictures from the approved hero and reference art, and writes them to `godot/assets/`, which is committed. Run it after a newer picture has been approved.
 
 ## Requirements
 

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Copy art candidates into assets/preview/, so the game can be looked at before the art is approved.
+"""Copy candidate models into assets/preview/, so the game can be looked at before they are approved.
 
 The folder is ignored by Git: nothing unapproved is ever committed through it. The game prefers an approved asset
 in assets/, then a preview, then the greybox. Run it again when art-production/ changes; --clear removes the folder.
+
+With --art it makes the pictures of the game (portraits, unit pictures, textures, menu and loading) from the hero and
+reference art instead and writes them to assets/, which is committed. Use it only when that art is approved.
 
 Needs Pillow and numpy.
 """
@@ -19,7 +22,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "art-production"
 WEB = ROOT / "website/public/assets"
-OUT = ROOT / "godot/assets/preview"
+ASSETS = ROOT / "godot/assets"
+OUT = ASSETS / "preview"
 
 FACTIONS = ("h-dom", "o-cln")
 TEXTURE_SIZE = 512
@@ -116,9 +120,9 @@ def portrait(figure: Image.Image, is_person: bool) -> Image.Image:
 
 
 def save(image: Image.Image, relative: str) -> None:
-    target = OUT / relative
+    target = ASSETS / relative
     target.parent.mkdir(parents=True, exist_ok=True)
-    image.save(target)
+    image.save(target, quality=90, method=6)
 
 
 def copy(source: Path, relative: str) -> None:
@@ -129,40 +133,37 @@ def copy(source: Path, relative: str) -> None:
         shutil.copyfile(source, target)
 
 
-def building(faction: str, number: int) -> list[str]:
-    name, missing = f"{faction}-bld-{number:02}", []
-    model = WEB / f"models/{name}/ai.glb"
-    if model.exists():
-        copy(model, f"models/{name}/{name}.glb")
-    else:
-        missing.append(f"{name}: model")
-    hero = newest(ART / "buildings" / name, "hero01") or WEB / f"previews/{name}/hero01.webp"
-    if hero.exists():
-        save(portrait(cut_out(hero), False), f"portraits/{name}.png")
-    else:
-        missing.append(f"{name}: portrait")
-    return missing
-
-
-def unit(faction: str, number: int) -> list[str]:
-    name, is_person = f"{faction}-unit-{number:02}", number <= 3
+def model(kind: str, faction: str, number: int) -> list[str]:
+    name = f"{faction}-{kind}-{number:02}"
     # The current pipeline writes ai.glb; lowpoly.glb is from the one before it.
-    models = [WEB / f"models/{name}/{kind}.glb" for kind in ("ai", "lowpoly")]
-    model = next((path for path in models if path.exists()), models[0])
-    if model.exists():
-        copy(model, f"models/{name}/{name}.glb")
+    for source in ("ai", "lowpoly"):
+        path = WEB / f"models/{name}/{source}.glb"
+        if path.exists():
+            copy(path, f"models/{name}/{name}.glb")
+            return []
+    return [f"{name}: model"]
+
+
+def building_art(faction: str, number: int) -> list[str]:
+    name = f"{faction}-bld-{number:02}"
+    hero = newest(ART / "buildings" / name, "hero01") or WEB / f"previews/{name}/hero01.webp"
+    if not hero.exists():
+        return [f"{name}: portrait"]
+    save(portrait(cut_out(hero), False), f"portraits/{name}.webp")
+    return []
+
+
+def unit_art(faction: str, number: int) -> list[str]:
+    name, is_person = f"{faction}-unit-{number:02}", number <= 3
     hero = newest(ART / ("characters" if is_person else "vehicles") / name, "hero01")
     if hero is None:
-        return [f"{name}: portrait"]
+        return [f"{name}: portrait and picture"]
     figure = cut_out(hero)
-    save(portrait(figure, is_person), f"portraits/{name}.png")
-    if model.exists():
-        # A picture from before the model existed is not needed any more.
-        (OUT / f"sprites/{name}.png").unlink(missing_ok=True)
-        return []
+    save(portrait(figure, is_person), f"portraits/{name}.webp")
+    # Stands in for the model until there is one.
     figure.thumbnail((SPRITE_HEIGHT * 2, SPRITE_HEIGHT), Image.LANCZOS)
-    save(figure, f"sprites/{name}.png")
-    return [f"{name}: model, its picture stands in"]
+    save(figure, f"sprites/{name}.webp")
+    return []
 
 
 def texture(name: str) -> list[str]:
@@ -172,7 +173,7 @@ def texture(name: str) -> list[str]:
         return [f"{name}: texture"]
     x, y = BOARD_X[column], BOARD_Y[row]
     tile = tileable(Image.open(board).crop((x, y, x + TILE, y + TILE)))
-    save(tile.resize((TEXTURE_SIZE, TEXTURE_SIZE), Image.LANCZOS), f"textures/{name}.png")
+    save(tile.resize((TEXTURE_SIZE, TEXTURE_SIZE), Image.LANCZOS), f"textures/{name}.webp")
     return []
 
 
@@ -181,7 +182,7 @@ def picture(name: str) -> list[str]:
     source = newest(ART / "ui" / brief, "con01")
     if source is None:
         return [f"{name}: picture"]
-    save(Image.open(source).convert("RGB").crop(box), f"pictures/{name}.png")
+    save(Image.open(source).convert("RGB").crop(box), f"pictures/{name}.webp")
     return []
 
 
@@ -192,16 +193,21 @@ def run(job: tuple) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--clear", action="store_true", help="remove the previews and stop")
-    if parser.parse_args().clear:
+    parser.add_argument("--art", action="store_true", help="write the approved 2D art to assets/ instead")
+    options = parser.parse_args()
+    if options.clear:
         shutil.rmtree(OUT, ignore_errors=True)
         return 0
-    jobs = [(asset, faction, number) for asset in (building, unit) for faction in FACTIONS for number in range(1, 7)]
-    jobs += [(texture, name) for name in TEXTURES] + [(picture, name) for name in PICTURES]
+    if options.art:
+        jobs = [(make, faction, number) for make in (building_art, unit_art) for faction in FACTIONS for number in range(1, 7)]
+        jobs += [(texture, name) for name in TEXTURES] + [(picture, name) for name in PICTURES]
+    else:
+        jobs = [(model, kind, faction, number) for kind in ("bld", "unit") for faction in FACTIONS for number in range(1, 7)]
     with ProcessPoolExecutor(max_workers=max(1, min(6, (os.cpu_count() or 2) // 2))) as pool:
         missing = [entry for entries in pool.map(run, jobs) for entry in entries]
     for entry in missing:
         print(f"missing  {entry}")
-    print(f"{sum(1 for f in OUT.rglob('*') if f.suffix in ('.glb', '.png'))} files in {OUT.relative_to(ROOT)}")
+    print(f"{len(jobs) - len(missing)} of {len(jobs)} done, in {(ASSETS if options.art else OUT).relative_to(ROOT)}")
     return 0
 
 

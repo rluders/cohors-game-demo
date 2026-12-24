@@ -126,7 +126,7 @@ In each step the game tells the Cohors `ControlPointsBridge` which units stand i
 
 `BattleEffects` listens to the match and draws; it never changes anything. Shots and impacts come from the Cohors `CombatFx3D`. Explosions, fire, lightning and wind come from free packs that are [installed by a script](/docs/asset-production/effects#where-effects-come-from), and each has a simpler version for when its pack is missing. Nothing is drawn where the player has no sight.
 
-Models work the same way: the approved model, else a preview, else a [greybox](/docs/game-design/implementation/asset-integration).
+Models work the same way: the approved model, else a preview, else a flat picture for units and a [greybox](/docs/game-design/implementation/asset-integration).
 
 **Code:** `game/entities/battle_effects.gd`, `game/entities/visual_registry.gd`
 

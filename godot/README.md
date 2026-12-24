@@ -25,14 +25,14 @@ godot --headless --path . --import
 
 These free packs may be used in a game but not redistributed, so Git ignores them. Without them the game draws simpler effects.
 
-## See the art in progress
+## See the 3D models in progress
 
 ```bash
 python3 tools/preview_assets.py       # needs Pillow and numpy
 godot --headless --path . --import
 ```
 
-This copies unapproved models, textures and pictures from `art-production/` and the website into `assets/preview/`, which Git ignores. Without it the game shows greyboxes and plain icons. Run it again after the art changes; `--clear` removes it.
+This copies unapproved models from the website folder into `assets/preview/`, which Git ignores. Without it buildings are plain shapes and units are flat pictures. With `--art` it remakes the committed pictures from the approved reference art instead. Run it again after the art changes; `--clear` removes it.
 
 ## Work
 

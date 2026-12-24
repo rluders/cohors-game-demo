@@ -1,7 +1,7 @@
 # Game assets
 
 Only approved assets are committed here. Candidates and sources stay in `art-production/`; `tools/preview_assets.py`
-copies them into `preview/`, which Git ignores, to look at them in the game. An approved asset wins over its preview; the approval steps are in the
+copies candidate models into `preview/`, which Git ignores, to look at them in the game. An approved asset wins over its preview; the approval steps are in the
 [asset production docs](../../website/content/asset-production/index.mdx).
 
 ## Add a model
@@ -34,7 +34,9 @@ greybox. Gameplay, collision and selection do not change.
 | `models/<asset-id>/` | Units and buildings |
 | `materials/` | Materials shared by several assets |
 | `environment/` | Terrain, props and resource nodes, named after their environment brief |
-| `portraits/` | Pictures of units and buildings for the interface, `<asset-id>.png`, square, on transparency |
+| `portraits/` | Pictures of units and buildings for the interface, `<asset-id>.webp`, square, on transparency |
+| `sprites/` | Pictures of units that stand in for a missing model, `<asset-id>.webp` |
+| `pictures/` | Menu and loading paintings |
 | `textures/` | Repeating ground and rock textures, named as in `VisualRegistry.TEXTURE_COLORS` |
 | `ui/` | `icons/icon_<id>.svg`, `cursors/`, `fonts/` (Cinzel and Inter, SIL Open Font License), `brand/` |
 | `vfx/` | Effect textures and scenes; sources in `vfx/SOURCES.md` |
