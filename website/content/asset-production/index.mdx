@@ -1,32 +1,31 @@
 ---
 title: Asset Production
-description: Production briefs, asset registry, delivery standards and workflows for the project's visual and audio content.
+description: How the pictures, models, effects and sounds of the game are specified, made, approved and stored.
 ---
 
-# Asset Production
+| Page | Use it to |
+|---|---|
+| [Workflow](/docs/asset-production/workflow) | Take an asset from the brief to the game |
+| [Asset Library](/docs/asset-production/asset-library) | Find or choose the ID, folder, status and manifest of an asset |
+| [Asset Integration](/docs/asset-production/asset-integration) | Bring an approved model into the game |
+| [ComfyUI](/docs/asset-production/comfyui) | Generate concept art and 3D starting meshes locally |
+| [Store Assets](/docs/asset-production/store-assets) | See which free assets were evaluated, and the license rules |
 
-Asset production should be repeatable, reviewable, and aligned with the game's visual direction. The written brief defines what must be made, including its asset-specific generation prompt; the asset library defines where deliverables go and how they are tracked.
+## Where the briefs are
 
-## Production guides
+| Asset | Brief, reference art and prompt |
+|---|---|
+| Units, vehicles, ships, aircraft | The page of each [unit](/docs/game-design/units) |
+| Buildings | The page of each [building](/docs/game-design/buildings) |
+| Terrain and landmarks | [Rift Basin Environment](/docs/maps/rift-basin/environment) |
+| Interface | [Interface Art](/docs/asset-production/ui) |
+| Effects | [Effects](/docs/asset-production/effects) |
+| Sound | [Audio](/docs/game-design/audio) |
 
-- [Asset Workflow](/docs/asset-production/workflow)
-- [Asset Brief Template](/docs/asset-production/asset-brief-template)
-- [Asset Library](/docs/asset-production/asset-library) — canonical paths, typed placeholders, status vocabulary and AI handoff.
-- [Units and vehicles](/docs/game-design/units) and [buildings](/docs/game-design/buildings): one page each with the brief, the reference art and the prompt
-- [Environment Asset Briefs](/docs/asset-production/environments)
-- [UI and In-Game Presentation Briefs](/docs/asset-production/ui)
-- [ComfyUI Image-to-3D](/docs/asset-production/comfyui)
+## Principles
 
-## Working principles
-
-- Establish each asset's gameplay purpose, silhouette, scale, and faction identity before production.
-- Organize production briefs by asset category, then by faction; use individual asset pages only when complexity warrants them.
-- Create one complete master concept sheet for production-critical assets, supplemented by isolated reference images where useful.
-- Keep the written production brief on the website as the authority for gameplay, scale, materials, animation, technical constraints, and the asset-specific generation prompt.
-- Store each generation prompt beside the asset it describes. Keep reusable global style, faction identity, workflow and negative-prompt guidance centralized in the shared ComfyUI prompt standard.
-- Use the [Asset Library](/docs/asset-production/asset-library) for stable slot IDs, canonical paths, preview embedding, provenance and status.
-- Prefer reusable modular parts, shared materials, consistent dimensions, and repeatable workflows.
-- Validate readability, material response, scale, and performance in the intended game camera.
-- Keep working concepts and production references in `art-production/`; place approved game-ready deliverables in `assets/`.
-
-AI-assisted image-to-3D workflows may accelerate blockout and exploration, but every generated mesh must be reviewed and brought to production standards before entering the game.
+- Purpose, outline, scale and faction are settled before production starts.
+- The written brief is the authority. Pictures explain it.
+- Reusable parts, shared materials and repeatable steps come before one-off work.
+- Everything is judged in the game camera.
+- Candidates stay in `art-production/`; only approved work goes to `assets/` and into the game.

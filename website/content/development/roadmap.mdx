@@ -1,0 +1,68 @@
+---
+title: Roadmap
+description: What the demo contains, its state, and the next tasks.
+---
+
+The goal is one complete, understandable match against the computer that shows Cohors at work, not the maximum number of features. The match can be played from start to end today. Missing are human playtests, approved 3D models, audio and upgrades.
+
+## Scope
+
+**Included:** two factions with six units and six buildings each, on land, water and in the air; one map; gathering, construction and production; selection, orders and formations; combat, fog of war and the Rift Site; an opponent that gathers, builds and attacks; victory and defeat.
+
+**Not included:** multiplayer, a campaign, heroes, large technology trees, further factions and large catalogues of content. Something new is added only when it improves the match or removes a proven blocker. Contributors are welcome to go further.
+
+## Milestones
+
+State on 24 December 2026. The state of each system is on the [Traceability](/docs/development/traceability) page.
+
+| Milestone | State |
+|---|---|
+| M1 Design and visual baseline | Design complete; visual references in progress |
+| M2 Greybox skirmish | Built and tested by machine; needs a human playtest |
+| M3 Complete match loop | Built with one AI difficulty; needs a human playtest |
+| M4 Art and presentation | Interface style, terrain and pictures done; no approved 3D models yet |
+| M5 Balance and demonstration | Not started |
+
+## Next tasks
+
+Order matters: a playtest may change what follows it.
+
+| # | Task | Specification | Done when |
+|---|---|---|---|
+| 1 | Playtest ten matches, five with each faction | [What to measure](/docs/game-design/systems/combat-model#what-to-measure-in-playtests), [open questions](#open-questions) | Notes exist and the values are adjusted |
+| 2 | Run `tools/check.sh` in continuous integration | [Architecture](/docs/development/godot-architecture) | A pull request that breaks a test turns red |
+| 3 | First approved model in the game | [Asset Integration](/docs/asset-production/asset-integration) | One building per faction replaces its greybox |
+| 4 | An impact for each damage type, deflections | [Feedback](/docs/game-design/interface/feedback-and-accessibility), [Effects](/docs/asset-production/effects) | Every row of the feedback table is implemented |
+| 5 | Second tier of abilities | [Abilities](/docs/game-design/systems/abilities-and-effects) | Tier 2 meets the acceptance criteria |
+| 6 | Audio buses, alerts and weapon sounds | [Audio](/docs/game-design/audio) | The two listening tests pass |
+| 7 | Upgrades | [Upgrades](/docs/game-design/systems/upgrades) | All six meet the acceptance criteria |
+| 8 | AI scouting, retreat, expansion, air and sea; Easy and Hard | [AI Opponent](/docs/game-design/systems/ai-opponent) | The limits table is empty |
+| 9 | Settings screen | [Interface](/docs/game-design/interface), [UI briefs](/docs/asset-production/ui) | Text sizes and key binding meet the accessibility table |
+| 10 | Animation driver, team colour shader, environment models | [Asset Integration](/docs/asset-production/asset-integration#not-connected-yet) | No greybox is left in a normal match |
+| 11 | Remove the framework workarounds as Cohors resolves their issues | [Workarounds](/docs/development/framework-capability-map#workarounds) | The table is empty |
+| 12 | Move to Cohors 0.1.0 | [Migration](/docs/development/cohors-dependency#migrate-to-010) | The lock names the release and all checks pass |
+
+## Open questions
+
+These need a human playtest, not more writing:
+
+- Does Infantry hold against Warriors at equal cost?
+- Are two units at the Rift Site too few to need for a capture?
+- Does it confuse players that buildings they have seen are hidden again?
+- Are the lanes wide enough for large groups?
+
+## The demo is ready when
+
+1. A match can be started with either faction and end in victory and in defeat.
+2. The player can gather both resources, expand the base and produce the complete roster.
+3. Units take orders, find their way and fight.
+4. The opponent runs the same loop from economy to combat.
+5. Fog of war makes scouting matter without hiding what the interface must show.
+6. The factions are told apart at normal zoom.
+7. No match needs manual intervention or gets stuck.
+
+## Definition of done for a task
+
+1. Its acceptance criteria are met, by a test wherever a machine can check them.
+2. `tools/check.sh` passes.
+3. The specification describes what was built, and the traceability page shows the new state.

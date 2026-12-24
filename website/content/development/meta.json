@@ -1,0 +1,13 @@
+{
+  "title": "Development",
+  "pages": [
+    "index",
+    "roadmap",
+    "traceability",
+    "how-it-works",
+    "godot-architecture",
+    "cohors-dependency",
+    "framework-capability-map",
+    "decisions"
+  ]
+}

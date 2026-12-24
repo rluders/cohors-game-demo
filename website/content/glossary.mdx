@@ -1,0 +1,60 @@
+---
+title: Glossary
+description: The words of the game, of the Cohors Framework and of asset production, each with the page that explains it.
+---
+
+## The game
+
+| Term | Meaning |
+|---|---|
+| **Aether** | The energy the factions fight over. Also the second resource, for advanced units, buildings and abilities. [World](/docs/world#aether), [Economy](/docs/game-design/systems/economy) |
+| **Announcer** | The voice of a faction that speaks to the player. Never on the battlefield. [Commanders](/docs/game-design/factions/commanders) |
+| **Armor class** | Unarmored, Light, Medium, Heavy or Fortified. Decides, with the damage type, how much damage a hit does. [Combat](/docs/game-design/systems/combat-model#damage-matrix-game-data) |
+| **Attack-move** | Move to a place and fight whatever is met on the way. [Commands](/docs/game-design/systems/commands) |
+| **Coastal site** | One of the marked places on the shore where a Coastal Shipyard or a Tide Forge can stand. [Rift Basin](/docs/maps/rift-basin#water-and-coast) |
+| **Command card** | The buttons for what the selection can do. [Interface](/docs/game-design/interface) |
+| **Damage type** | Kinetic, Piercing, Explosive, Siege, Melee or Aether. [Combat](/docs/game-design/systems/combat-model#damage-matrix-game-data) |
+| **Domain** | Where a unit moves: ground, water or air. [Movement Domains](/docs/game-design/systems/movement-domains) |
+| **Drop-off** | A building where workers deliver resources. [Economy](/docs/game-design/systems/economy#harvest-cycle) |
+| **Fog of war** | What the player does not see at the moment, or has never seen. [Vision](/docs/game-design/systems/vision) |
+| **Footprint** | The ground a building covers, in cells of 1 m. [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline) |
+| **Headquarters** | The Command Center or the War Hall. Who loses it loses the match. [Match Flow](/docs/game-design/systems/match-flow) |
+| **Leash** | How far a unit chases an enemy on its own before it returns. [Combat](/docs/game-design/systems/combat-model#target-acquisition) |
+| **Line of fire** | Whether a weapon needs a clear way to its target. Ridges block direct fire, not indirect. [Combat](/docs/game-design/systems/combat-model#line-of-fire) |
+| **Materials** | The first resource, needed for everything. [Economy](/docs/game-design/systems/economy) |
+| **Rally point** | Where new units go when they leave their building. [Production](/docs/game-design/systems/production#rally-point) |
+| **Rift** | The event that awakened the ancient structures. [World](/docs/world#the-rift) |
+| **Rift Site** | The control point in the middle of the map. It gives Aether to the side that holds it. [Rift Site](/docs/game-design/systems/rift-site) |
+| **Storage** | How much of each resource a side can keep. [Economy](/docs/game-design/systems/economy#storage) |
+| **Supply** | How large an army can be. Units use it, some buildings add to it. [Economy](/docs/game-design/systems/economy#supply) |
+| **Target layer** | What a weapon can hit: ground, naval, air, structures. [Combat](/docs/game-design/systems/combat-model#target-layers) |
+| **Tier** | A step of the tech tree, opened by a building; or a step in the order in which abilities enter the game. [Tech Tree](/docs/game-design/systems/tech-tree), [Abilities](/docs/game-design/systems/abilities-and-effects) |
+
+## Project and framework
+
+| Term | Meaning |
+|---|---|
+| **Acceptance criteria** | What must be true for a system to count as done. Tests check them where a machine can |
+| **Capability map** | The list of what Cohors provides and what the game adds. [Framework Capability Map](/docs/development/framework-capability-map) |
+| **Cohors** | The open-source framework this game demonstrates. [Cohors Dependency](/docs/development/cohors-dependency) |
+| **Game data** | A table in these pages from which a tool generates the values in the game. [Godot Architecture](/docs/development/godot-architecture#from-design-table-to-game) |
+| **Pin** | The exact version of Cohors the game uses. [Cohors Dependency](/docs/development/cohors-dependency#current-pin) |
+| **Provisional, established, implemented, specified** | How certain and how finished something is. [Status words](/docs/game-design#status-words) |
+| **Stat baseline** | The pages that own all unit and building values. [Units](/docs/game-design/units/unit-stat-baseline), [buildings](/docs/game-design/buildings/building-stat-baseline) |
+| **Step** | One advance of the simulation, 30 per second. [How It Works](/docs/development/how-it-works#the-match-step) |
+| **Workaround** | Game code that exists only until Cohors resolves an issue. [Workarounds](/docs/development/framework-capability-map#workarounds) |
+
+## Art and assets
+
+| Term | Meaning |
+|---|---|
+| **Asset ID** | The stable name of an asset, for example `H-DOM-UNIT-04`: faction, kind and number. It joins the page, the pictures, the model and the values. [Asset Library](/docs/asset-production/asset-library) |
+| **Brief** | The written specification of an asset. It outranks every picture. [Workflow](/docs/asset-production/workflow#1-brief) |
+| **Concept sheet** | One picture with all views of an asset. [Workflow](/docs/asset-production/workflow#2-concept-sheet) |
+| **Greybox** | A plain shape of the right size that stands in for a missing model. [Asset Integration](/docs/asset-production/asset-integration) |
+| **Hero view** | The three-quarter picture of a single asset on a neutral background |
+| **Image-to-3D** | Generating a rough mesh from a picture. A starting point, never a finished model. [ComfyUI](/docs/asset-production/comfyui#image-to-3d) |
+| **Manifest** | The file that records source, license and state of an asset. [Asset Library](/docs/asset-production/asset-library#manifest-contract) |
+| **Orthographic views** | Front, side, back and top without perspective, for modeling |
+| **PBR** | Physically based rendering: materials described by color, roughness and metal |
+| **Slot** | A planned deliverable of an asset, for example `H-DOM-UNIT-04-CON-01`. [Asset Library](/docs/asset-production/asset-library#slot-format) |

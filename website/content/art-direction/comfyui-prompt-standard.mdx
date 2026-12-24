@@ -3,8 +3,6 @@ title: ComfyUI Prompt Standard
 description: Reusable prompt architecture and output constraints for Cohors asset generation.
 ---
 
-# ComfyUI Prompt Standard
-
 This is the project's generation contract. The goal is repeatable, model-aware generation of assets that can be evaluated against gameplay and production constraints. Prompts are authored for image generation and image editing; image-to-3D workflows receive only approved, clean references.
 
 ## Global visual identity
@@ -19,11 +17,19 @@ Append the following style block to prompts unless the specific asset page overr
 
 **Human Dominion**
 
-`disciplined human expeditionary military engineering, modular symmetrical construction, standardized replaceable armor panels, precision-machined steel and titanium, ceramic composite armor, reinforced concrete, protected conduits and shielded Aether reactor housings, functional access panels, restrained white and cold steel palette, controlled blue and cyan Aether accents, practical markings and restrained insignia`
+`disciplined human expeditionary military engineering, modular symmetrical construction, standardized replaceable armor panels, precision-machined steel and titanium, ceramic composite armor, reinforced concrete, protected conduits and shielded Aether reactor housings, functional access panels, restrained white and cold steel palette, controlled blue and cyan Aether accents, practical markings and restrained insignia, Dominion emblem is a simple upward chevron above a short horizontal bar inside a squared shield, never a trident`
 
 **Orc Clans**
 
-`technologically sophisticated orc clan war engineering, powerful asymmetrical but balanced construction, reinforced dark iron, forged alloys, stone and dense leather, exposed yet protected Aether conduits, integrated crystal-mineral cores, brutalist industrial architecture, functional repairable machinery, restrained amber orange and green Aether accents, original clan markings`
+`savage, rustic orc clan war craft built on effective engineering, heavy hand-forged and salvaged steel lashed and riveted to massive bones, tusks, horns and skulls of Rift beasts, rough-hewn stone and dark timber, stretched hide, leather straps and rope bindings, powerful asymmetrical but balanced construction, crude-looking but functional machinery, Aether crystals bound in bone and iron cages, every bone, tusk and spike structural or protective rather than decorative clutter, restrained amber orange and green Aether accents, Clan emblem is three diagonal claw slashes across a curved tusk, painted roughly on hide banners and metal, never a trident`
+
+## Interface identity block
+
+Use this instead of the style and faction blocks for interface, icon, cursor and menu prompts (see [UI and In-Game Presentation Briefs](/docs/asset-production/ui)):
+
+**Cohors UI block**
+
+`original science-fantasy real-time strategy game interface, clean readable layout, dark Rift Ink blue-black panels, thin aged-gold and forged-bronze edge accents, ivory symbols, cyan Aether focus and highlight color, Dominion banner blue and Clan rift crimson used only as faction identifiers, machined metal frames with subtle bevels, restrained ornament, high contrast at small sizes, consistent lighting and stroke weight across all elements`
 
 ## Prompt recipe
 
@@ -78,6 +84,12 @@ Do not reinterpret, redesign, add accessories, remove functional parts or alter 
 cartoon, anime, chibi, toy-like proportions, fantasy illustration, generic medieval armor, generic sci-fi soldier, familiar copyrighted game design, recognizable franchise silhouette, copied logo, random spikes, decorative greebles, excessive exposed cables, arbitrary glowing strips, uncontrolled emissive bloom, magic runes, floating parts, impossible mechanical assembly, inconsistent orthographic views, mismatched proportions between panels, duplicate weapons, extra limbs, missing limbs, fused components, illegible micro-detail, heavy depth of field, motion blur, busy scenery, dramatic environment background, text, pseudo-labels, gibberish typography, watermark, border, UI overlay, cropped asset
 ```
 
+## UI negative prompt
+
+```text
+readable words, letters, numbers, pseudo-text, gibberish typography, logos of existing games, copied franchise interface, cluttered layout, oversized frames covering the battlefield, fantasy filigree, glossy plastic buttons, neon cyberpunk overload, inconsistent icon styles, mixed stroke weights, blurry icons, low contrast, watermark, photo of a monitor
+```
+
 ## ComfyUI generation presets
 
 These are starting ranges, not universal values. Always use the selected workflow's supported sampler/model settings and preserve its creator metadata.
@@ -105,12 +117,3 @@ Reject and regenerate or edit an output when:
 ## Image-to-3D handoff
 
 Only send an approved, isolated asset reference to image-to-3D. Prefer a clean three-quarter or front view with complete silhouette, neutral background and minimal occlusion. Do not feed a multi-panel sheet into a single-image 3D workflow unless the workflow explicitly supports multi-view reconstruction. Record the exact image file, workflow JSON, model revisions and any manual cleanup performed.
-
-
-## Shared negative prompt
-
-Use this reusable baseline, adding asset-specific exclusions in the owning brief when necessary:
-
-```text
-cartoon, anime, chibi, toy-like proportions, generic medieval fantasy, primitive orc caricature, generic sci-fi soldier, recognizable copyrighted franchise design, copied game unit silhouette, random spikes, decorative greebles, excessive exposed cables, arbitrary glowing strips, uncontrolled emissive bloom, impossible mechanical assembly, floating parts, inconsistent orthographic proportions, duplicate weapons, missing components, illegible micro-detail, busy scenery, dramatic cinematic background, text, pseudo-labels, gibberish typography, watermark, border, UI overlay, cropped asset
-```

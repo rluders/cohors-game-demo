@@ -1,20 +1,43 @@
 ---
 title: Maps
-description: Battlefield layouts, tactical routes and movement-domain requirements for the initial skirmish.
+description: The map of the demo, and how a map is designed and checked.
 ---
 
-# Maps
+## Maps
 
-The first vertical slice uses one deliberately designed battlefield. Its purpose is to validate the complete RTS loop: safe initial economy, meaningful expansion, contested Aether, scouting, route choice, and decisive engagements across ground, naval and air movement domains.
+| Map | Size | Players | Content |
+|---|---|---|---|
+| [Rift Basin](/docs/maps/rift-basin) | 192 × 192 m | 2 | Three lanes, two water corridors, a contested center |
 
-## Initial map
+A new map gets its own page here, with its layout, routes, resources and acceptance criteria, and an environment page when it needs new art.
 
-- [Rift Basin](/docs/maps/rift-basin) — the first skirmish map and environment production brief.
+## What makes a good map
 
-## Map design principles
+- Resources and travel times are fair for both starts.
+- There is more than one viable way between the bases, with different risk or timing.
+- A goal in the middle rewards scouting and gives space to fight.
+- Terrain supports decisions without getting in the way of movement.
+- Landmarks give orientation without being mistaken for gameplay objects.
 
-- Fair resource access and travel time for both starting positions.
-- More than one viable route between bases.
-- A central objective that rewards scouting and creates contestable space.
-- Readable terrain shapes that support tactical decisions without obstructing navigation.
-- Distinct environmental landmarks that reinforce the setting without confusing gameplay.
+## How a map is designed
+
+Solve the structure first and paint later. The sequence follows [RTS Level Design – The Layout (Part 1)](https://theussner.wordpress.com/2010/09/13/rts-level-design-the-layout-part-1/).
+
+1. **Idea:** one sentence about the decision that makes this map different.
+2. **Symbols:** starts, expansions, resources, goals, routes and chokepoints as simple shapes. Separate drawings answer separate questions: ground, economy, water, air.
+3. **Fairness:** compare travel times, exposure, resources and build space of both sides.
+4. **Sketch:** turn the symbols into terrain, water, heights and landmarks.
+5. **Greybox:** build it in the game. From here on, the map file is the authority for geometry.
+6. **Playtest:** measure, change, and record what changed and why.
+7. **Art:** dress the accepted geometry without changing it.
+
+## What to measure
+
+Compare both sides, along the path a unit walks and not in a straight line:
+
+- Travel time from each start to the center and to every resource site.
+- Length and narrowest width of each lane and water corridor.
+- Whether the coastal sites are valid and ships have room to launch and turn.
+- Number of ways into the center.
+- Build space and resources available before first contact.
+- Time under possible fire along each route.

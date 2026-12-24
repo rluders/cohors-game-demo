@@ -3,40 +3,33 @@ title: "Cohors: Age of the Rift"
 description: A playable tech demo and reference project for the Cohors Framework.
 ---
 
-# Cohors: Age of the Rift
-
-**A playable RTS tech demo for the [Cohors Framework](https://github.com/rluders/cohors).**
-
-Cohors: Age of the Rift is an open-source real-time strategy demonstration set in an original science-fantasy military universe shaped by the emergence of Aether.
+**A playable real-time strategy demo for the [Cohors Framework](https://github.com/rluders/cohors).** Two factions fight over a frontier where an ancient energy source has reawakened, each with a different idea of what to do with it.
 
 ![Two tanks and infantry fire at a group of orc warriors](/screenshots/combat.webp)
 
-The game is playable from start to victory. [A Match in Pictures](/docs/game-design/tour) shows the current build, and [How It Works](/docs/game-design/implementation/how-it-works) explains the systems behind it.
+The match can be played from the first worker to victory. [A Match in Pictures](/docs/game-design/tour) shows the current build.
 
-## Project purpose
+## Where to go
 
-This repository is first and foremost a **playable technology demonstration of the Cohors Framework**, not a complete or finished game. It brings framework capabilities together in a coherent RTS match so developers and contributors can explore how the systems behave in a practical game context.
+| You want to | Go to |
+|---|---|
+| Know how the game plays | [Game Design](/docs/game-design): rules, factions, interface |
+| Look up a unit or a building | [Units](/docs/game-design/units), [Buildings](/docs/game-design/buildings) |
+| See the battlefield | [Maps](/docs/maps) |
+| Know the story | [World](/docs/world) |
+| Make art for the game | [Art Direction](/docs/art-direction), [Asset Production](/docs/asset-production) |
+| Work on the code, or learn how Cohors is used | [Development](/docs/development) |
+| Understand a word | [Glossary](/docs/glossary) |
 
-The initial scope is intentionally focused: two factions, one map, a compact roster and a complete skirmish loop. It is not a commitment to build a full campaign, commercial-scale content catalogue or multiplayer game.
+## What this project is
 
-The project is open to community contributions and improvements. Anyone interested is welcome to extend the demo, add content or evolve it into a more complete game. That broader direction is community-driven and optional.
+A **technology demonstration, not a complete game**. It shows how the systems of Cohors work together in a real match: simulation, navigation, combat, economy, production, vision and formations. A small and coherent demo is worth more than an unfinished attempt at a full game, so the [scope](/docs/development/roadmap#scope) is limited on purpose.
 
-## The framework
+This project owns the rules, content, balance and look of the game. The framework owns its reusable systems and their contracts:
 
-- **[Cohors Framework — GitHub](https://github.com/rluders/cohors)**
-- **[Cohors Framework — Documentation](https://rluders.github.io/cohors/)**
+- [Cohors on GitHub](https://github.com/rluders/cohors)
+- [Cohors documentation](https://rluders.github.io/cohors/)
 
-The framework repository is the source for its reusable systems and technical contracts. This project documents the game-specific design, balance proposals, world, visual standards and ComfyUI production recipes.
+## Contributing
 
-## Explore
-
-- **Game Design** — gameplay rules, combat tables, unit/building stats and framework integration.
-- **World** — the setting, the Rift, Aether and the factions competing to control it.
-- **Art Direction** — visual language, faction identities and ComfyUI prompt standards.
-- **Asset Production** — asset briefs, generation workflows and production specifications.
-- **Maps** — battlefield layouts, tactical routes and resource placement.
-- **Roadmap** — the focused path toward a complete playable demonstration.
-
-## Initial demonstration target
-
-A single-player skirmish against AI: two factions, one map, resource gathering, construction, production, navigation, formations, fog of war, combat and clear victory/defeat conditions. Additional Cohors systems are used when they enrich the actual match.
+Improvements are welcome in design, balance, code, documentation, art, accessibility and testing. Contributions that take the demo further toward a full game are welcome too; discuss them first in the [repository](https://github.com/rluders/cohors-game-demo). The project may learn from established strategy games, but its setting, outlines, names and interface stay its own.

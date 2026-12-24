@@ -47,7 +47,7 @@ export default function HomePage() {
 
         <div className="mt-24 grid gap-px border border-fd-border bg-fd-border sm:grid-cols-3">
           <div className="bg-fd-background p-6 sm:p-8"><p className="font-serif text-4xl text-fd-primary">02</p><p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fd-muted-foreground">Playable factions</p></div>
-          <div className="bg-fd-background p-6 sm:p-8"><p className="font-serif text-4xl text-fd-primary">08</p><p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fd-muted-foreground">Initial units</p></div>
+          <div className="bg-fd-background p-6 sm:p-8"><p className="font-serif text-4xl text-fd-primary">12</p><p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fd-muted-foreground">Playable units</p></div>
           <div className="bg-fd-background p-6 sm:p-8"><p className="font-serif text-4xl text-fd-primary">01</p><p className="mt-2 font-mono text-[11px] uppercase tracking-[0.18em] text-fd-muted-foreground">Focused skirmish map</p></div>
         </div>
       </section>

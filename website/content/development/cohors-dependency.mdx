@@ -36,7 +36,7 @@ Set `COHORS_REPOSITORY` to install from a local clone or a mirror. The hashes st
 1. Read the Cohors changelog between the two commits.
 2. `python3 tools/sync_addons.py --update <ref>`
 3. `tools/check.sh`
-4. Go through *Workarounds* in the [capability map](/docs/game-design/implementation/framework-capability-map#workarounds) and remove what the new version makes unnecessary.
+4. Go through *Workarounds* in the [capability map](/docs/development/framework-capability-map#workarounds) and remove what the new version makes unnecessary.
 5. Commit the lock file with the changes it needed, and nothing else.
 
 Never edit files in `godot/addons/`. A fix belongs in Cohors.

@@ -1,20 +1,51 @@
 ---
-title: ComfyUI Image-to-3D
-description: Install and use Cohors' ComfyUI image-to-3D workflows.
+title: ComfyUI
+description: "Local generation with ComfyUI: concept art and image-to-3D, setup, workflows and credits."
 ---
 
-# ComfyUI Image-to-3D
+ComfyUI runs the generators on your own computer. The project includes workflows for two steps: concept art, and turning an approved image into a 3D starting mesh.
 
-Cohors integrates reusable ComfyUI workflows for turning concept images into textured 3D starting meshes. The original workflows are credited to [PixelArtistry](https://www.youtube.com/@PixelArtistry_); Cohors provides project-specific setup and production guidance.
+**Brief → text-to-image → choose a direction → image editing → master sheet and isolated references → approval → image-to-3D.**
 
-## Backends
+Generated images and meshes are explorations until a person has reviewed proportions, outline, faction identity and consistency.
+
+## Concept art
+
+A selection from the **Pixaroma All Workflows** collection:
+
+The original Pixaroma JSON workflow graphs are included in the repository:
+
+- [Flux 2 Klein 9B — Image Generation](https://github.com/rluders/cohors-game-demo/blob/main/art-production/comfyui/concept-art/workflows/flux-2-klein-9b-image-generation.json)
+- [Flux 2 Klein 9B — One Image Edit](https://github.com/rluders/cohors-game-demo/blob/main/art-production/comfyui/concept-art/workflows/flux-2-klein-9b-one-image-edit.json)
+
+Download the JSON files and load them in ComfyUI. The image-edit workflow expects you to select your own input image in its Load Image node; its original sample image is not included.
+
+### Optional workflows
+
+The archive also contains Qwen Image 2.1 sketch-edit and character-sheet workflows, plus a Z-Image Turbo ControlNet workflow. They are catalogued below as optional additions; these particular JSON files are not included in this initial package.
+
+| Purpose | Source workflow | Cohors use |
+| --- | --- | --- |
+| Sketch-to-concept | Ep36 · Qwen Image 2.1 · Image Edit - Sketch | Explore polished interpretations of hand sketches. Requires Pixaroma custom nodes. |
+| Character sheet | Ep36 · Qwen Image 2.1 · Character Sheet | Explore infantry/character presentation. Requires Pixaroma custom nodes. |
+| ControlNet generation | Ep01 · Z-Image Turbo FP8 AIO + ControlNet | Optional structure-guided generation with additional model and preprocessor dependencies. |
+
+### Compatibility
+
+Use the Flux 2 Klein workflows first. The supplied versions use core ComfyUI node types, but require the corresponding Flux 2 Klein model files and a recent compatible ComfyUI release. Follow the model filenames and paths in the original workflow notes.
+
+The Qwen Image 2.1 sketch and character-sheet graphs contain Pixaroma-specific nodes and are not core-only workflows. Install the creator's currently documented custom-node package and dependencies before loading them. The optional Z-Image ControlNet workflow also needs its dedicated preprocessor, ControlNet, and model assets.
+
+The included image-edit graph contains an original sample-image filename in its Load Image node. Select a local image of your own before running it; the archive's sample image is not redistributed here.
+
+## Image-to-3D
 
 - **TRELLIS.2:** recommended starting point; uses the int8 convrot diffusion model.
 - **Pixal3D:** alternate pipeline; supplied workflow uses the large BF16 diffusion model.
 
 Keep each workflow paired with its own diffusion model and image encoder.
 
-## Install
+### Install
 
 1. Install ComfyUI using the [official installation guide](https://docs.comfy.org/installation/overview).
 2. Update ComfyUI to a recent release that contains the native nodes used by the workflow.
@@ -28,7 +59,7 @@ Keep each workflow paired with its own diffusion model and image encoder.
 
 The model helper downloads from upstream Hugging Face repositories into ComfyUI's expected model folders. Model weights are not committed to Cohors. Some downloads may require accepting upstream terms and running `hf auth login`.
 
-## Production use
+### Use
 
 Use a clean image with the full subject visible, neutral background, and clear three-quarter view. The generated GLB is a blockout/reference asset only. Repair topology, create production UVs/materials, set dimensions and pivots, add collision/LODs, and validate in the Godot gameplay camera before approval.
 
@@ -36,6 +67,10 @@ For the complete setup guide, model list, image preparation advice, and troubles
 
 ## Credits
 
-Original workflow author: [PixelArtistry](https://www.youtube.com/@PixelArtistry_). Model ecosystems: [TRELLIS.2](https://huggingface.co/Comfy-Org/TRELLIS.2), [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D), [MoGe](https://huggingface.co/Comfy-Org/MoGe), and [BiRefNet](https://huggingface.co/fashn-ai/BiRefNet). Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI).
+**Concept art.** Original workflow collection and tutorials: [Pixaroma](https://www.youtube.com/@Pixaroma). Workflow archive: [workflows.pixaroma.com](https://workflows.pixaroma.com/). The project maintainer has authorized including the supplied workflow collection in Cohors. The original workflow graphs remain Pixaroma's work; preserve their attribution and metadata. This authorization does not change the licenses or terms of the underlying models, custom nodes, or ComfyUI.
+
+Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI). Model weights remain subject to their respective publishers' licenses.
+
+**Image-to-3D.** Original workflow author: [PixelArtistry](https://www.youtube.com/@PixelArtistry_). Model ecosystems: [TRELLIS.2](https://huggingface.co/Comfy-Org/TRELLIS.2), [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D), [MoGe](https://huggingface.co/Comfy-Org/MoGe), and [BiRefNet](https://huggingface.co/fashn-ai/BiRefNet). Runtime: [ComfyUI](https://github.com/Comfy-Org/ComfyUI).
 
 Cohors does not claim authorship of the upstream workflows or model weights. Preserve attribution and follow applicable licenses when redistributing modified workflows or generated assets.

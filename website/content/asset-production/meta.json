@@ -3,13 +3,13 @@
   "pages": [
     "index",
     "workflow",
-    "asset-brief-template",
     "asset-library",
-    "comfyui",
-    "comfyui-concept-art",
-    "environments",
+    "asset-integration",
+    "---Briefs---",
+    "ui",
     "effects",
-    "store-assets",
-    "ui"
+    "---Tools and sources---",
+    "comfyui",
+    "store-assets"
   ]
 }

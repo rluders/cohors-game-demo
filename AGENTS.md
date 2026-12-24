@@ -28,13 +28,15 @@ Manual-first is an encouragement and a learning strategy, not a restriction or a
 
 - `godot/` — the Godot 4.8 .NET game project. Start with `godot/README.md`.
 - `website/` — Fumadocs / Next.js project documentation website.
-- `website/content/game-design/` — the game design document: systems, stat tables, decisions, architecture and traceability.
+- `website/content/game-design/` — the game design document: systems, factions, stat tables, and one page for each unit and building.
+- `website/content/maps/` — one page for each map, with its environment briefs.
+- `website/content/development/` — roadmap, traceability, architecture, Cohors dependency and decisions.
 - `website/content/art-direction/` — visual identity and production standards.
 - `art-production/` — asset-production references, ComfyUI workflows and related scripts.
 - `assets/` — project assets and asset-specific notices.
 - `design/` — design source material and supporting references.
 
-The traceability page (`website/content/game-design/implementation/traceability.mdx`) shows which systems are implemented, specified or missing.
+The traceability page (`website/content/development/traceability.mdx`) shows which systems are implemented, specified or missing.
 
 ## Technical source of truth
 
@@ -107,7 +109,7 @@ tools/check.sh                    # everything that has to pass
 ```
 
 - Unit, building and rule values live in the design tables. `godot/content/` is generated from them, except `content/maps/`.
-- Folders, layers and conventions are described in `website/content/game-design/implementation/godot-architecture.mdx`.
+- Folders, layers and conventions are described in `website/content/development/godot-architecture.mdx`.
 - A rule change updates its design page, code and test together, and the traceability page when the state changes.
 
 ## Validation and pull requests

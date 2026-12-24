@@ -1,0 +1,85 @@
+---
+title: Rift Basin
+description: "The map of the demo: layout, routes, resources, water and what to check after a change."
+---
+
+Rift Basin is a frontier valley around an exposed ancient structure. The Human Dominion and the Orc Clans build opposing bases on either side and compete for the energy source in the center.
+
+**The idea in one sentence:** a contest around an exposed source of Aether, where the short way through the center is dangerous and wider ways by land and water give other timings and pressure.
+
+The map teaches the match without a tutorial: secure Materials nearby, start production, scout, and decide when to contest the center.
+
+![The middle of the map in the current build](/screenshots/rift-site.webp)
+
+## Layout
+
+The map is mirrored from west to east. Dressing may differ, but distances, resources, lane lengths and major cover are the same for both sides, and a test checks the mirror.
+
+**The game is the authority for geometry:** `godot/content/maps/rift_basin.tres`. The map measures 192 × 192 m. Positions are metres from the north-west corner, x to the east and y to the south.
+
+| Landmark | Position | Purpose |
+| --- | ---: | --- |
+| Player start | (23, 96) | Headquarters, west |
+| AI start | (169, 96) | Headquarters, east |
+| West home Materials | (16, 76), (30, 76) | Safe initial economy |
+| East home Materials | (176, 76), (162, 76) | Mirrored |
+| Home Aether seams | (23, 116), (169, 116) | Small, opens the tech tree |
+| North contested Materials | (92, 36), (100, 36) | Expansion |
+| South contested Materials | (92, 156), (100, 156) | Expansion |
+| Rift Site | (96, 96), radius 8 | [Control point](/docs/game-design/systems/rift-site), main objective and landmark |
+| Ridges | Four of 30 × 10 between the lanes, four of 5 × 5 around the centre; 4 m high | Block movement, sight and direct fire |
+| Water | Bands of 26 m along the north and south edges, with coves | Naval routes |
+| Coastal build sites | 7 × 7 at x 20 and 165, on both shores | The only places for a Shipyard or Tide Forge |
+
+## Routes
+
+- **Center:** the shortest way crosses open ground and the Rift Site. It is fast, offers little cover and shows an army to everyone.
+- **North and south:** two longer lanes lead past the ridges and the contested Materials. They allow flanking and hide movement from direct sight and fire.
+- **Water:** a corridor along the north edge and one along the south edge connect both halves. Their coves mark the shore; ground units cannot land or board.
+- **Air:** aircraft cross everything and see and shoot over ridges. There are no air corridors.
+
+No route is a single-file passage, and the center can be entered from several directions. The rules for each domain are in [Movement Domains](/docs/game-design/systems/movement-domains).
+
+## Water and coast
+
+- Both corridors are continuous, equally long, and wide enough for War Barges to turn and pass.
+- Bends are broad. Islands and wrecks never create accidental chokepoints.
+- Shipyards and Tide Forges stand only on the four authored coastal sites. Each start has one on either shore.
+- The launch side of a site opens directly onto navigable water, free of props.
+
+## What the art must not change
+
+- Lane widths, resource access and sight lines come from the game. Art never changes them silently.
+- Resource sites, build areas and lane entrances stay obvious. No prop stands in a required route or a base footprint.
+- Cliffs and ancient walls that block movement have clear outlines and consistent edges.
+- The structure in the center dominates the view and is not mistaken for a faction building. Its light never hides units or selection markers.
+- The side routes have landmarks of comparable weight, so that players find their way without the minimap.
+
+Direction, briefs and reference art of the terrain are in [Rift Basin Environment](/docs/maps/rift-basin/environment).
+
+## Acceptance criteria
+
+- [ ] Both starts have equal build space, safe resources and equal travel times to the center.
+- [ ] The north and south lanes connect both halves and carry the largest units without lasting jams.
+- [ ] The center can be approached from at least three directions.
+- [ ] Resource sites are recognizable at normal zoom.
+- [ ] Both factions can expand without being forced into an early fight.
+- [ ] Playtests show at least two viable ways to expand or attack.
+- [ ] The largest ship can launch, turn and pass through both water corridors.
+- [ ] Shore and ridges neither block nor allow shots against the [rules of fire](/docs/game-design/systems/combat-model#line-of-fire).
+
+## Layout studies
+
+Approved studies for the look and flow of the map. **They show the bases on a diagonal, which is not the arrangement in the game:** there they are in the west and the east, as in the [layout](#layout).
+
+### Symbolic macro-layout
+
+![Rift Basin macro-layout — bases, expansions, resources and movement domains](/assets/previews/map-rb-01/rift-basin-macro-layout.png)
+
+### Ground flow and chokepoints
+
+![Rift Basin ground flow — primary and alternate routes, flanks, bridges and blocked terrain](/assets/previews/map-rb-01/rift-basin-ground-flow.png)
+
+### Route connectivity analysis
+
+![Rift Basin route analysis — tactical paths, contested spaces and route relationships](/assets/previews/map-rb-01/rift-basin-route-analysis.png)

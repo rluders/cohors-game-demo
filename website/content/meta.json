@@ -2,11 +2,15 @@
   "title": "Cohors: Age of the Rift",
   "pages": [
     "index",
+    "glossary",
+    "---The game---",
     "game-design",
     "world",
+    "maps",
+    "---Art---",
     "art-direction",
     "asset-production",
-    "maps",
-    "roadmap"
+    "---Project---",
+    "development"
   ]
 }

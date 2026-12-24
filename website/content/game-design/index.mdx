@@ -1,9 +1,17 @@
 ---
 title: Game Design
-description: "The authoritative game design document: pillars, scope, chapters and the status of every system."
+description: "The authoritative game design document: pillars, player role, chapters and status words."
 ---
 
-Cohors: Age of the Rift is a playable tech demo for the Cohors Framework: one compact RTS skirmish about Aether and two opposing factions. These pages are the **single source of truth** for how the game works. If the game and a page disagree, one of them is a bug.
+These pages are the **single source of truth** for how the game works. If the game and a page disagree, one of them is a bug.
+
+## The player
+
+The player is the field commander of one faction, in a single match against the computer. They set up a base, secure resources, scout, and lead a combined force against the enemy headquarters. Decisions connect on three levels:
+
+- **Strategic:** where to expand, what to produce, which resources to secure.
+- **Tactical:** which units to commit, where to engage, when to retreat.
+- **Operational:** how to keep production running, workers safe and the army supplied.
 
 ## Design pillars
 
@@ -13,36 +21,30 @@ Cohors: Age of the Rift is a playable tech demo for the Cohors Framework: one co
 - **Complete skirmish loop:** gathering, building, producing, scouting, fighting, and winning or losing form one experience.
 - **Open-ended contribution:** the bounded demo can be extended by the community; a full game is not a required outcome.
 
-## Scope
+What is in the demo and what is out of scope is on the [Roadmap](/docs/development/roadmap#scope).
 
-Two factions, six units and six buildings each, one map, and a skirmish against an AI. Campaign, multiplayer, heroes, further factions and large content catalogues are **out of scope**, not missing. [Vertical Slice](/docs/roadmap/vertical-slice) holds the exact boundary.
+## Chapters
 
-## How the pages are organised
-
-Each chapter starts with an overview, continues with one page per system, and ends in the detailed values. A fact lives on one page; other pages link to it.
+A fact lives on one page; other pages link to it.
 
 | Chapter | Answers |
 |---|---|
-| [Game Overview](/docs/game-design/game-overview) | What the demo is and who the player is |
 | [Core Gameplay](/docs/game-design/gameplay) | How a match feels from start to end |
 | [A Match in Pictures](/docs/game-design/tour) | What the current build looks like |
 | [Systems](/docs/game-design/systems) | The rules: match, economy, construction, production, combat, vision, tech, AI |
-| [Factions](/docs/game-design/factions) | Identity, doctrine and voice of each side |
-| [Units](/docs/game-design/units) | Roster, roles and the [stat baseline](/docs/game-design/units/unit-stat-baseline) |
-| [Buildings](/docs/game-design/buildings) | Roster, roles and the [stat baseline](/docs/game-design/buildings/building-stat-baseline) |
+| [Factions](/docs/game-design/factions) | Identity, doctrine, look and voice of each side |
+| [Units](/docs/game-design/units) | One page for each unit, and all [values side by side](/docs/game-design/units/unit-stat-baseline) |
+| [Buildings](/docs/game-design/buildings) | One page for each building, and all [values side by side](/docs/game-design/buildings/building-stat-baseline) |
 | [Interface](/docs/game-design/interface) | HUD, controls, feedback and accessibility |
 | [Audio](/docs/game-design/audio) | Sound events, mix and announcers |
-| [Implementation](/docs/game-design/implementation) | Audit, decisions, traceability, Cohors dependency, project architecture |
-
-Setting, look and content live next door: [World](/docs/world), [Art Direction](/docs/art-direction), [Asset Production](/docs/asset-production) and [Maps](/docs/maps).
 
 ## Status words
 
 | Word | Meaning |
 |---|---|
-| **Established** | Decided. Changing it needs an entry in the [decision log](/docs/game-design/implementation/decisions) |
+| **Established** | Decided. Changing it needs an entry in the [decision log](/docs/development/decisions) |
 | **Provisional** | Our best estimate until a playtest confirms it. Every number is provisional |
 | **Implemented** | In the game and covered by an automated test |
 | **Specified** | Complete enough to build, not built yet |
 
-The [traceability page](/docs/game-design/implementation/traceability) shows the state of every system.
+The [traceability page](/docs/development/traceability) shows the state of every system.

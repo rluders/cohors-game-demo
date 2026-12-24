@@ -48,8 +48,8 @@ Set `GODOT` to the binary if `godot` is not on your `PATH`.
 
 ## Learn more
 
-- [How it works](../website/content/game-design/implementation/how-it-works.mdx): the main systems explained, with pictures
-- [Architecture](../website/content/game-design/implementation/godot-architecture.mdx): folders, layers, how to add things
-- [Cohors dependency](../website/content/game-design/implementation/cohors-dependency.mdx): pin, update, migrate to 0.1.0
+- [How it works](../website/content/development/how-it-works.mdx): the main systems explained, with pictures
+- [Architecture](../website/content/development/godot-architecture.mdx): folders, layers, how to add things
+- [Cohors dependency](../website/content/development/cohors-dependency.mdx): pin, update, migrate to 0.1.0
 - [Assets](assets/README.md): conventions for models and sounds
 - [Game design](../website/content/game-design/index.mdx): the rules the game implements

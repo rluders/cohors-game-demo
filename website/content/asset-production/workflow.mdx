@@ -1,48 +1,88 @@
 ---
-title: Asset Workflow
-description: A repeatable path from concept to approved in-game asset.
+title: Workflow
+description: From the brief over the concept sheet to an approved asset in the game.
 ---
 
-# Asset Workflow
+| Step | Result | Done when |
+|---|---|---|
+| 1. [Brief](#1-brief) | The page of the asset | Someone else could make the asset without inventing its purpose, faction, outline, format or destination |
+| 2. [Concept](#2-concept-sheet) | Master sheet and isolated references | The views agree with each other and with the brief |
+| 3. [Model](#3-model-and-materials) | Mesh, materials, animation | It matches the references at the right size |
+| 4. [Review](#4-review) | Decision with pictures from the game camera | Outline, faction and role are recognizable in the game |
+| 5. [Delivery](#5-delivery) | Files in `assets/` and in the game | The checks of [Asset Integration](/docs/asset-production/asset-integration) pass |
 
-## 1. Design brief
+Generators and scripts may speed up every step, but they do not replace the review.
 
-Before creating an asset, record its gameplay role, faction, approximate footprint, silhouette requirements, animation needs, and intended camera distance. The written brief is the authority for design decisions and technical values.
+## 1. Brief
 
-## 2. Concept exploration
+The written brief is the authority for design decisions and values. A unit or a building has it on [its own page](/docs/game-design/units#adding-or-changing-a-unit); terrain, interface and effects have it on the page of their group. It answers:
 
-Explore shape language and function, then select a direction based on role clarity and faction consistency rather than detail density.
+- **Identity:** asset ID, name, faction, category, and whether the demo needs it.
+- **Purpose:** the role for the player, the interactions, and what must be readable at gameplay zoom.
+- **Form and size:** the outline in one sentence, the main masses, dimensions or footprint, the front, and the clearance around it.
+- **Materials:** primary and secondary materials, faction accents, Aether and light, wear.
+- **Motion and feedback:** idle, movement, work or attack, selection, damage and destruction.
+- **Prompt:** only what is specific to the asset. Style and faction blocks come from the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
 
-For every production-critical asset, create **one complete master concept sheet** following the [3D Concept Sheet Standard](/docs/art-direction/concept-sheet-standard). It should contain the hero view, consistent orthographic views, important component details, silhouette, material cues, and production notes.
+Expected deliverables get stable slot IDs from the [Asset Library](/docs/asset-production/asset-library#slot-format).
 
-Add separate isolated reference images when a view or component needs more detail than the master sheet can show. These images must match the master sheet; they are not alternate designs.
+## 2. Concept sheet
 
-## 3. Modeling and materials
+A concept sheet is a handoff, not an illustration. A 3D artist must understand shape, proportions, construction and materials from it without inventing decisions.
 
-Build from reusable parts and shared material families where practical. Maintain consistent scale conventions and keep the silhouette readable before adding surface detail.
+Each production-critical asset has **one master sheet**, the reference for the approved design, and **isolated references** that enlarge a view. They supplement the master and never introduce a different design:
 
-Use PBR materials to communicate metal, ceramic, stone, leather, and Aether-affected surfaces. Emissive elements must have a clear in-world function.
+- isolated hero view, also the input for image-to-3D
+- orthographic modeling views
+- PBR material board, for buildings and environments
+- line drawing of the hero view
+- details of a weapon, engine, track or joint where they are complex
 
-## 4. Technical handoff
+### Master sheet layout
 
-The intended delivery path is Blender to glTF for use in the Godot project. The asset handoff should include:
-- Source project file.
-- Exported glTF and required textures.
-- Unit scale and dimensions.
-- Material assignments.
-- Collision and LOD notes where applicable.
-- Rig and animation notes for animated assets.
-- Master concept sheet and isolated reference images.
-- Preview images from the gameplay camera.
+Use a landscape canvas, preferably 3:2 or 16:10, with a clean, consistent panel grid. Keep the background neutral and low contrast. Use readable hand-drawn linework, grayscale/value shading, and restrained faction color accents.
 
-## 5. In-game review
+| Panel | Required content |
+| --- | --- |
+| Hero view | Large three-quarter view showing the complete asset and its primary silhouette. |
+| Orthographic views | Top, front, side, and rear views with consistent proportions and orientation. |
+| Secondary perspective | One additional angle that explains depth or a hidden structural relationship. |
+| Key components | Close-ups of the weapon/tool, locomotion, joints, power source, sensors, or other defining parts. |
+| Construction breakdown | Exploded or separated components when assembly order or part boundaries matter. |
+| Silhouette | Solid dark silhouette at gameplay scale; include meaningful variants only. |
+| Functional states | Movement, deployed state, attack pose, doors, articulation, or transformation only when the design actually supports them. |
+| Materials and color | Small material swatches with concise labels for primary, secondary, accent, emissive, and faction identifiers. |
+| Production notes | Dimensions, pivot/moving-part hints, material boundaries, and unresolved questions. |
 
-Review assets in the actual game camera and lighting. Check silhouette, faction recognition, material response, animation readability, visual noise, and performance cost.
+For simple props, omit irrelevant panels rather than filling them with decorative content. For characters, prioritize anatomy, equipment, face/helmet, gear separation, and pose range. For buildings, prioritize footprint, entrances, roof plan, structural modules, and construction stages.
 
-## 6. Approval and storage
+### Drawing rules
 
-Working concepts, references, and source studies belong in `art-production/`. Approved deliverables intended for the game belong in `assets/`. Keep the source and export associated so the asset can be revised reproducibly.
+- Keep all views of the same asset dimensionally consistent.
+- Mark front direction and distinguish left/right when asymmetry matters.
+- Use thin leaders that terminate at the exact component being described.
+- Use numbered callouts only when they map to a written parts list.
+- Use a small number of line weights: silhouette, structural edges, and internal detail.
+- Use grayscale for form; reserve faction colors and emissive accents for identity and functional signals.
+- Do not rely on AI-generated labels, measurements, or technical text. Put authoritative values in the website brief.
+- Do not invent mechanical internals that are hidden or not required for the gameplay asset.
 
-## Automation principle
+### When references disagree
 
-Procedural tools and AI-assisted workflows may accelerate exploration and repetitive tasks, but they do not replace review. Every delivered asset must meet the design brief and pass in-game validation.
+AI-assisted concept images are exploratory until reviewed. The text brief and approved design decisions take precedence over incidental details in generated artwork. If two views disagree, do not guess: resolve the conflict in the written brief and regenerate or annotate the reference set.
+
+Genre references may inform clarity and presentation, but all Cohors silhouettes, panel layouts, insignia, and mechanical designs must remain original.
+
+## 3. Model and materials
+
+- Build from reusable parts and shared materials, at one scale. Make the outline readable before adding detail.
+- Use PBR materials to tell metal, ceramic, stone, leather and Aether apart. Light on a model has a purpose in the world.
+- Hand over the source project, the exported GLB and its textures, the dimensions, notes on rig, animation, collision and levels of detail, and the references that were used.
+
+## 4. Review
+
+Judge assets in the game camera and light, not in a hero render: outline, faction, material response, animation, visual noise and cost.
+
+## 5. Delivery
+
+Work in progress and candidates belong in `art-production/`. Approved deliverables go to `assets/` with their source, prompt, license and [manifest](/docs/asset-production/asset-library#manifest-contract), so that they can be revised later.

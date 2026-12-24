@@ -1,4 +1,7 @@
 {
   "title": "Maps",
-  "pages": ["index", "rift-basin", "rts-layout-method"]
+  "pages": [
+    "index",
+    "rift-basin"
+  ]
 }

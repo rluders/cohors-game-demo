@@ -72,7 +72,7 @@ The [Cohors Framework](https://github.com/rluders/cohors) provides reusable syst
 
 - **Framework source:** [github.com/rluders/cohors](https://github.com/rluders/cohors)
 - **Framework documentation:** [rluders.github.io/cohors](https://rluders.github.io/cohors/)
-- **Game/framework integration map:** [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/framework-capability-map)
+- **Game/framework integration map:** [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/development/framework-capability-map)
 
 The project targets **Godot 4.8 .NET**. The game project and its setup steps are in [`godot/`](./godot/README.md).
 
@@ -82,12 +82,14 @@ The [project documentation site](https://rluders.github.io/cohors-game-demo/) is
 
 | Area | What you'll find |
 |---|---|
-| [Game Design](https://rluders.github.io/cohors-game-demo/docs/game-design) | Game overview, systems, combat, economy, progression and baseline data. |
-| [How It Works](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/how-it-works) | The main systems explained: what Cohors does and what the game adds. |
-| [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/framework-capability-map) | Framework systems, integration responsibilities and known capability gaps. |
+| [Game Design](https://rluders.github.io/cohors-game-demo/docs/game-design) | Systems, factions, interface, and one page for each unit and building. |
+| [How It Works](https://rluders.github.io/cohors-game-demo/docs/development/how-it-works) | The main systems explained: what Cohors does and what the game adds. |
+| [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/development/framework-capability-map) | Framework systems, integration responsibilities and known capability gaps. |
 | [Art Direction](https://rluders.github.io/cohors-game-demo/docs/art-direction) | Visual identity, style rules and art-production standards. |
 | [ComfyUI Prompt Standard](https://rluders.github.io/cohors-game-demo/docs/art-direction/comfyui-prompt-standard) | Prompt conventions, generation workflows and quality gates. |
-| [Asset Production](https://rluders.github.io/cohors-game-demo/docs/asset-production) | Asset briefs and production specifications. |
+| [Asset Production](https://rluders.github.io/cohors-game-demo/docs/asset-production) | Workflow, asset library, interface and effect briefs, and tools. |
+| [Development](https://rluders.github.io/cohors-game-demo/docs/development) | Roadmap, state of every system, architecture and decisions. |
+| [Glossary](https://rluders.github.io/cohors-game-demo/docs/glossary) | The words of the game, the framework and asset production. |
 
 ## Contributing
 

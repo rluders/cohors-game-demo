@@ -1,4 +1,17 @@
 {
   "title": "Game Design",
-  "pages": ["index", "game-overview", "gameplay", "tour", "systems", "factions", "units", "buildings", "interface", "audio", "implementation"]
+  "pages": [
+    "index",
+    "---The match---",
+    "gameplay",
+    "tour",
+    "systems",
+    "---Content---",
+    "factions",
+    "units",
+    "buildings",
+    "---Presentation---",
+    "interface",
+    "audio"
+  ]
 }

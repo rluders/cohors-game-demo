@@ -1,0 +1,24 @@
+---
+title: Development
+description: How the design becomes the Godot project, what is done and what comes next.
+---
+
+| Page | Use it to |
+|---|---|
+| [Roadmap](/docs/development/roadmap) | See what is in the demo, what is missing and what comes next |
+| [Traceability](/docs/development/traceability) | See, for every system, its spec, code, assets, tests and state |
+| [How It Works](/docs/development/how-it-works) | Follow orders, shots, workers and sight through the code |
+| [Godot Architecture](/docs/development/godot-architecture) | Find your way in `godot/` and know where new code goes |
+| [Cohors Dependency](/docs/development/cohors-dependency) | Install, pin, update and migrate the framework |
+| [Framework Capability Map](/docs/development/framework-capability-map) | Know what Cohors provides, what the game adds, and the gaps found |
+| [Decision Log](/docs/development/decisions) | Learn why something is the way it is |
+
+How a finished model enters the game is in [Asset Integration](/docs/asset-production/asset-integration).
+
+## Changing the design
+
+1. Change the page that owns the rule. Values live in tables marked *game data*.
+2. Run `python3 godot/tools/build_content.py` when a game data table changed. It updates the game and the stats on the unit and building pages.
+3. Change the code and its test together. The acceptance criteria of the page say what to test.
+4. Update the state on the traceability page.
+5. If an established rule changed, add an entry to the decision log.

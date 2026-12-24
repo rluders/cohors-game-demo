@@ -3,7 +3,7 @@ title: How It Works
 description: "The main systems from the inside: what happens in the code, what Cohors does and what the game adds."
 ---
 
-This page follows a few moments of a match through the code. Read it to learn how an RTS is put together with [Cohors](https://rluders.github.io/cohors/), or before you change a system. The rules themselves are in [Systems](/docs/game-design/systems); the folders are in [Godot Architecture](/docs/game-design/implementation/godot-architecture).
+This page follows a few moments of a match through the code. Read it to learn how an RTS is put together with [Cohors](https://rluders.github.io/cohors/), or before you change a system. The rules themselves are in [Systems](/docs/game-design/systems); the folders are in [Godot Architecture](/docs/development/godot-architecture).
 
 One pattern repeats everywhere: **Cohors runs the mechanism, a small service of the game holds the policy.** Cohors knows how to harvest; the game says which node, how much and where to bring it.
 
@@ -96,7 +96,7 @@ The map gives Cohors these heights in `MatchWorld._create_sight_geometry()`. The
 3. **Fire.** An instant weapon hurts its target at once. Others launch a projectile that `ProjectileSimulationBridge` moves in each step.
 4. **Hurt.** `DamageableComponent` multiplies the damage by the entry for damage type and armour in the matrix, and subtracts it.
 
-Buildings are the exception. Cohors measures range to the centre of a target, and a warrior with an axe never reaches the centre of a barracks. `CombatService` therefore attacks buildings by the distance to their edge. It is one of the [workarounds](/docs/game-design/implementation/framework-capability-map#workarounds) that became an issue for Cohors.
+Buildings are the exception. Cohors measures range to the centre of a target, and a warrior with an axe never reaches the centre of a barracks. `CombatService` therefore attacks buildings by the distance to their edge. It is one of the [workarounds](/docs/development/framework-capability-map#workarounds) that became an issue for Cohors.
 
 **Code:** `game/systems/combat/`
 
@@ -124,7 +124,7 @@ In each step the game tells the Cohors `ControlPointsBridge` which units stand i
 
 `BattleEffects` listens to the match and draws; it never changes anything. Shots and impacts come from the Cohors `CombatFx3D`. Explosions, fire, lightning and wind come from free packs that are [installed by a script](/docs/asset-production/effects#where-effects-come-from), and each has a simpler version for when its pack is missing. Nothing is drawn where the player has no sight.
 
-Models work the same way: the approved model, else a preview, else a flat picture for units and a [greybox](/docs/game-design/implementation/asset-integration).
+Models work the same way: the approved model, else a preview, else a flat picture for units and a [greybox](/docs/asset-production/asset-integration).
 
 **Code:** `game/entities/battle_effects.gd`, `game/entities/visual_registry.gd`
 
