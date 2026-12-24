@@ -1,8 +1,4 @@
 {
   "title": "Factions",
-  "pages": [
-    "index",
-    "human-dominion",
-    "orc-clans"
-  ]
+  "pages": ["index", "human-dominion", "orc-clans", "commanders"]
 }

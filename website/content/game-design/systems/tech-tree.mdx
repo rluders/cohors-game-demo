@@ -1,0 +1,56 @@
+---
+title: Tech Tree
+description: What unlocks what for each faction, and why the tree has only three tiers.
+---
+
+# Tech Tree
+
+**Purpose.** Make the first structure a strategic choice that the enemy can scout, without the content cost of a large tree.
+
+Three tiers. A tier opens when **one completed** building of the tier before it stands. Losing that building stops new placement but does not disable what is already built.
+
+## Dominion
+
+```text
+Command Center ─┬─ Farm
+                ├─ Depot
+                └─ Barracks ─┬─ Armored Hangar ── Heavy Tank, Interceptor
+                   Infantry  └─ Coastal Shipyard ─ Patrol Cutter
+                   Marksman
+```
+
+## Clans
+
+```text
+War Hall ─┬─ Warehouse
+          └─ War Forge ─┬─ War Engine Foundry ── Colossus
+             Warrior    ├─ Sky Roost ─────────── Storm Roc
+             Annihilator└─ Tide Forge ────────── War Barge
+```
+
+## What the asymmetry means
+
+| | Dominion | Clans |
+|---|---|---|
+| First tier | Infantry and Marksman, neither needs Aether | Warrior free of Aether; Annihilator already needs Aether |
+| Second tier | One Hangar opens ground **and** air | Each heavy asset needs its own structure |
+| Consequence | Flexible: the enemy cannot tell tank from aircraft by the building | Committed: each structure announces the plan but arrives with a stronger unit |
+
+## Aether needed to open each path
+
+| Path | Structure | First unit | Total |
+|---|---:|---:|---:|
+| Hangar, Heavy Tank | 30 | 50 | 80 |
+| Hangar, Interceptor | 30 | 50 | 80 |
+| Shipyard, Cutter | 20 | 40 | 60 |
+| Foundry, Colossus | 25 | 80 | 105 |
+| Sky Roost, Storm Roc | 35 | 55 | 90 |
+| Tide Forge, War Barge | 30 | 50 | 80 |
+
+The 400 Aether home seam covers one path and roughly five advanced units. Everything after that comes from the [Rift Site](/docs/game-design/systems/rift-site).
+
+## Acceptance criteria
+
+- A building whose requirement is missing appears in the build menu, disabled, naming what it needs.
+- An unfinished building never satisfies a requirement.
+- Each faction can reach every unit without owning the Rift Site.

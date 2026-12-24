@@ -1,0 +1,50 @@
+---
+title: Vision
+description: Sight, explored ground and what fog of war hides.
+---
+
+# Vision
+
+**Purpose.** Reward scouting and make surprise possible without hiding the map itself.
+
+**Status.** Established: three states, no shared knowledge beyond sight. Provisional: sight distances. Implemented.
+
+## Ground states
+
+| State | Terrain | Enemy units | Enemy buildings |
+|---|---|---|---|
+| Never seen | Dark | Hidden | Hidden |
+| Explored | Subdued | Hidden | Hidden |
+| Visible | Full | Shown | Shown |
+
+**Decision.** Buildings are hidden again when sight is lost. Remembering the last seen state needs ghost entities that the slice does not have. Revisit if playtesters lose track of enemy bases.
+
+## Rules
+
+- Units and completed buildings see a circle of their Sight value, in metres. An unfinished building sees 4 m.
+- Ridges block sight by their height. Units on the ground cannot see past them; aircraft can, because they fly above them. A strip of ground right behind the ridge stays hidden until the aircraft reaches the edge.
+- Sight is evaluated on a 2 m grid, ten times per second.
+- An enemy is visible if any unit or building of the team sees the cell it stands in.
+- Both players start with nothing explored. Start positions, resource nodes and the Rift Site are public knowledge, also for the AI.
+
+The same place without and with an aircraft above the ridge:
+
+![Marksmen in front of a ridge; behind it everything is dark](/screenshots/fog.webp)
+
+![The same place with an aircraft above the ridge, which reveals four orc warriors behind it](/screenshots/fog-air.webp)
+
+## What depends on sight
+
+| System | Rule |
+|---|---|
+| Target acquisition | Only visible targets |
+| Attack orders | Refused on hidden targets; a lost target is followed to where it was last seen |
+| Indirect fire | Needs any teammate that sees the target |
+| Construction | The whole footprint must be visible |
+| Minimap | Same three states; shows visible entities only |
+
+## Acceptance criteria
+
+- An enemy behind a ridge is not drawn, listed on the minimap, or attackable.
+- An aircraft over the ridge reveals it for the whole team.
+- The AI reads the same visibility as the player.

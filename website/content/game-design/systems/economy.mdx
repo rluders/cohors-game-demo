@@ -1,0 +1,100 @@
+---
+title: Economy
+description: Materials, Aether, harvesting, storage and supply rules.
+---
+
+# Economy
+
+**Purpose.** Turn map control and worker safety into military power. The player should always be choosing between more workers, more supply, and more army.
+
+**Status.** Established: two resources, worker delivery, finite nodes, supply. Provisional: every value.
+
+![A selected engineer carries Materials between two nodes, a depot and the Command Center](/screenshots/economy.webp)
+
+## Resources
+
+| Resource | Code | Used for | Sources |
+|---|---|---|---|
+| Materials | `materials` | Everything | Two home nodes per base, two contested expansions |
+| Aether | `aether` | Second-tier units and structures, abilities, upgrades | One small home seam per base; the [Rift Site](/docs/game-design/systems/rift-site) grant |
+
+The home seam is deliberately small. It pays for opening one advanced structure and a first advanced unit, so nobody is locked out of the tech tree, but sustained advanced production requires the Rift Site.
+
+## Rules (game data)
+
+| Rule | Key | Value | Notes |
+|---|---|---:|---|
+| Starting Materials | `start_materials` | 500 | A production building, a support building and a few units |
+| Starting Aether | `start_aether` | 0 | |
+| Starting workers | `start_workers` | 4 | |
+| Carry capacity | `worker_capacity` | 10 | One resource type per trip |
+| Amount per harvest step | `worker_harvest_amount` | 5 | |
+| Seconds per harvest step | `worker_harvest_seconds` | 1.5 | |
+| Interaction distance | `interaction_range` | 1.5 | From the worker to the edge of the node or building, in metres |
+| Materials in a node | `materials_node_amount` | 3000 | |
+| Aether in a home seam | `aether_node_amount` | 400 | |
+| Maximum supply | `supply_cap` | 60 | Per team |
+
+Unit and building costs live in the [Unit](/docs/game-design/units/unit-stat-baseline) and [Building](/docs/game-design/buildings/building-stat-baseline) stat baselines only.
+
+## Harvest cycle
+
+```text
+Idle ──gather order──▶ To node ──in range──▶ Harvesting ──full / node empty──▶ To drop-off ──in range──▶ Deliver
+  ▲                      ▲                                                                              │
+  │                      └──────────────────── node has more, or another node of the type is known ◀────┘
+  └── no node left · no drop-off · another order
+```
+
+1. A worker keeps the node it was sent to until that node is empty, then takes the nearest node of the same resource within 30 m of it.
+2. The load always goes to the nearest completed drop-off of the worker's team.
+3. A new order interrupts the cycle and the worker **keeps** its load. A later gather order for another resource delivers that load first.
+4. A worker that dies loses its load. Nothing is dropped.
+5. There is no limit on workers per node; crowding is the natural limit.
+
+## Storage
+
+- Each resource is capped at the sum of the Storage values of completed buildings.
+- A delivery is accepted up to the free space. A worker with no space waits at the drop-off and resumes by itself.
+- Losing a storage building lowers the cap. Resources above the new cap are lost.
+
+## Supply
+
+- Capacity is the sum of Supply of completed buildings, never above the maximum.
+- A unit reserves its supply when its production **starts**, not when it is queued.
+- If capacity falls below use, nothing dies. New production waits until it fits.
+
+## Pacing targets
+
+| Moment | Target |
+|---|---|
+| Worker round trip at a home node | 8–12 s |
+| Income per worker at a home node | 50–70 Materials per minute |
+| First production building completed | 45–75 s |
+| First combat unit | 60–95 s |
+| First meaningful fight | 3–5 min |
+| Match length | 12–20 min |
+
+These are what a playtest measures. If they miss, change node distance first, then harvest time, then costs.
+
+## Feedback
+
+| Event | Feedback |
+|---|---|
+| Resource change | Counter updates; the storage cap is shown beside it |
+| Storage full | Counter turns amber and one alert fires until space returns |
+| Supply full | Supply counter turns amber; blocked queues say why |
+| Node empty | The node visibly disappears |
+| Cannot afford | Button disabled, with the missing resource in the tooltip |
+
+## Failure conditions and recovery
+
+- **No workers and fewer Materials than a worker costs:** the player can no longer recover the economy but can still fight. The match goes on; Surrender is available.
+- **No drop-off:** impossible while the headquarters stands, and losing it ends the match.
+
+## Acceptance criteria
+
+- A gather order on a node runs until the node is empty without further input.
+- Interrupting and resuming never creates or destroys resources: total extracted equals delivered plus carried plus lost on death.
+- Storage never exceeds the cap.
+- Supply in use plus reserved never exceeds capacity at the moment production starts.

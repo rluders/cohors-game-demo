@@ -1,0 +1,56 @@
+---
+title: Commands
+description: Orders, order queues, control groups and what each unit does with them.
+---
+
+# Commands
+
+**Purpose.** The player states an intention once, and units carry it out without supervision.
+
+**Status.** Established. Implemented. Keys are in [Controls](/docs/game-design/interface/controls).
+
+## Contextual order
+
+One button means "do the obvious thing with that". What is obvious depends on who is selected and what is under the pointer:
+
+| Target | Worker | Combat unit | Production building |
+|---|---|---|---|
+| Ground | Move | Move | Set rally point |
+| Resource node | Gather | Move beside it | Rally: new workers gather |
+| Own unfinished building | Build | Move beside it | Rally beside it |
+| Own damaged building or vehicle | Repair | Move beside it | Rally beside it |
+| Other friendly entity | Move beside it | Move beside it | Rally beside it |
+| Visible enemy | Attack | Attack | Rally: new units attack-move there |
+
+## Explicit orders
+
+| Order | Behaviour | Ends when |
+|---|---|---|
+| Attack-move | Goes to the point, stops to fight what it acquires | It arrives and nothing is left to fight |
+| Hold position | Fires from where it stands, never moves | Another order |
+| Stop | Drops the current order and the queue | At once |
+
+How orders interact with target acquisition is in [Combat](/docs/game-design/systems/combat-model#combat-orders).
+
+## Queue
+
+- An order given with the queue modifier is added after the current one. Without it, the order replaces everything.
+- A queue entry whose target is gone is skipped.
+- An order that never ends by itself, such as Hold, blocks what is queued after it.
+
+## Groups
+
+- A group that is ordered to a point spreads into formation slots, so units do not fight for the same spot. Slots are assigned in a repeatable order.
+- Units move at their own speed. **Decision:** no speed matching in this slice; keeping an army together is part of the skill.
+- Ten control groups can be saved and recalled. Dead members leave their group.
+- Persistent squads are out of scope. Selection plus formation covers the need.
+
+## Refused orders
+
+An order is refused if the unit is dead or belongs to another team, or if its target is hidden by fog, on a layer the weapon cannot hit, or outside the map. A unit sent to a point its domain cannot reach goes to the nearest point it can.
+
+## Acceptance criteria
+
+- A queued move followed by attack-move is carried out in that order without further input.
+- An attack order never reveals or follows a target through fog.
+- A click on the interface or on a building ghost never changes the selection.

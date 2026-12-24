@@ -1,0 +1,143 @@
+---
+title: How It Works
+description: "The main systems from the inside: what happens in the code, what Cohors does and what the game adds."
+---
+
+# How It Works
+
+This page follows a few moments of a match through the code. Read it to learn how an RTS is put together with [Cohors](https://rluders.github.io/cohors/), or before you change a system. The rules themselves are in [Systems](/docs/game-design/systems); the folders are in [Godot Architecture](/docs/game-design/implementation/godot-architecture).
+
+One pattern repeats everywhere: **Cohors runs the mechanism, a small service of the game holds the policy.** Cohors knows how to harvest; the game says which node, how much and where to bring it.
+
+## The match step
+
+`MatchWorld` owns every unit and building. It calls `step()` 30 times per second and advances each system in a fixed order: sight, AI, unit orders, abilities, movement, combat, harvest, construction, production, Rift Site, result.
+
+The clocks that Cohors would run by itself are turned off, and `step()` advances them. This gives two things:
+
+- A match plays the same at any frame rate.
+- A test calls `step()` in a loop and plays minutes of a match in seconds, without a window.
+
+Nothing in the step knows about the interface. The interface and the effects listen to signals such as `unit_died`, and call the same services as the AI.
+
+## An order
+
+You right-click an enemy with ten soldiers selected.
+
+```text
+click ─▶ CommandManager ─▶ OrderValidator ─▶ UnitBrain of each unit
+         Cohors            game: is the       game: what does this
+         finds the target  target visible?    target mean for me?
+```
+
+1. The Cohors `CommandManager` finds what is under the pointer and creates a command.
+2. `OrderValidator` refuses targets that the fog hides. Without it, a click could find out what is there.
+3. `UnitBrain.order_for()` turns "this target" into an order. The same click means *attack* on an enemy, *gather* on a node and *repair* on a damaged tank, if the unit is a worker.
+4. In every step, `UnitBrain.tick()` carries the order out: walk closer, fire, or stop when it is done and take the next order from the queue.
+
+The AI skips the first two steps and gives orders to the same `UnitBrain`. It checks visibility itself, so it has no ability the player lacks.
+
+**Code:** `game/commands/`
+
+## A worker's trip
+
+![A selected engineer carries Materials between two nodes, a depot and the Command Center](/screenshots/economy.webp)
+
+`HarvestModel` from Cohors runs the cycle: walk, harvest, walk back, deliver, repeat. It asks `HarvestService` a question at each decision:
+
+| Cohors asks | The game answers |
+|---|---|
+| `select_node` | The nearest node of the same resource within 30 m of the last one |
+| `collect_amount` | 5 after every 1.5 s, otherwise 0 |
+| `capacity` | 10 |
+| `select_drop_off` | The nearest completed drop-off, or none when storage is full |
+| `move_to`, `in_range` | Walks the unit and measures to the edge of the building |
+
+Cohors also moves the amounts, so an interrupted trip can neither create nor lose resources. When storage is full, the service remembers the worker and sends it on as soon as there is space.
+
+**Code:** `game/systems/economy/`
+
+## A new building
+
+![Engineers build a barracks while the green ghost of a farm shows where the next building would stand](/screenshots/construction.webp)
+
+`ConstructionBridge` from Cohors keeps the sites and their progress. The game registers six checks with it: technology, cost, site, clearance, enemy units and sight. Each returns an empty text, or the reason that appears on the ghost.
+
+The ghost and the final click run the **same** checks, one as a preview and one as a commit. They cannot disagree.
+
+Placing pays the cost, reserves the ground and spawns the unfinished building. In each step, up to three workers beside it add work. Units that stood inside are sent out first; only then does the building block the way.
+
+**Code:** `game/systems/construction/`
+
+## A new unit
+
+![A selected barracks with a production queue and a line to its rally point](/screenshots/production.webp)
+
+`ProductionComponent` from Cohors holds the queue and the timer. `ProductionService` takes the payment when a unit is queued, looks for a free place around the building **in the unit's own domain**, and turns the rally point into a first order. If every exit is blocked, the finished unit waits and tries again twice a second.
+
+**Code:** `game/systems/production/`
+
+## Sight and fog
+
+![Marksmen in front of a ridge; behind it everything is dark](/screenshots/fog.webp)
+
+![The same place with an aircraft above the ridge, which reveals four orc warriors behind it](/screenshots/fog-air.webp)
+
+`VisionManager` from Cohors divides the map into cells of 2 m and works out, ten times per second, which cells each team sees. A sight line is blocked where a ridge is higher than the line. The eyes of a soldier are 1.6 m above the ground and a ridge is 4 m high, so the soldier sees only its near side. An aircraft flies at 8 m and looks over it. Just behind the ridge a strip stays hidden, because the line to it still passes through the rock.
+
+The map gives Cohors these heights in `MatchWorld._create_sight_geometry()`. The result feeds everything that depends on sight: the fog, the minimap, target acquisition, orders, placement and the AI.
+
+**Code:** `game/core/match_world.gd`
+
+## A shot
+
+![Two tanks and infantry fire at a group of orc warriors](/screenshots/combat.webp)
+
+1. **Acquire.** The Cohors `TargetAcquisitionFeed` gives each unit without a target the nearest enemy it may hit and can see.
+2. **Check.** `AttackComponent.check_target()` tests layer, range, line of fire and cooldown. The answer decides what `UnitBrain` does: fire, wait or move closer.
+3. **Fire.** An instant weapon hurts its target at once. Others launch a projectile that `ProjectileSimulationBridge` moves in each step.
+4. **Hurt.** `DamageableComponent` multiplies the damage by the entry for damage type and armour in the matrix, and subtracts it.
+
+Buildings are the exception. Cohors measures range to the centre of a target, and a warrior with an axe never reaches the centre of a barracks. `CombatService` therefore attacks buildings by the distance to their edge. It is one of the [workarounds](/docs/game-design/implementation/framework-capability-map#workarounds) that became an issue for Cohors.
+
+**Code:** `game/systems/combat/`
+
+## An ability
+
+![Six orc warriors; three have a red icon above them and a shape at their feet](/screenshots/abilities.webp)
+
+`AbilityRuntimeBridge` from Cohors checks the activation and keeps the cooldown. Paying happens in two parts: it asks the game to **reserve** the Aether, and to **commit** or **release** it once the outcome is known. A refused ability therefore costs nothing.
+
+`AbilityService` then starts the effect. Speed is a modifier in the Cohors `AttributeBridge`, which movement reads. For the attack rate, the service makes time run faster for that weapon. When the effect ends, the modifier is removed and the original values are back, because they were never changed.
+
+**Code:** `game/systems/abilities/`
+
+## The Rift Site
+
+![Five soldiers beside the Rift structure as a bright blue ring spreads around it](/screenshots/rift-site.webp)
+
+In each step the game tells the Cohors `ControlPointsBridge` which units stand inside the circle. Leaving out workers, ships and aircraft at this point is the whole rule that they do not count. Cohors calculates the progress and reports `captured` and `neutralized`; the game pays the Aether.
+
+**Code:** `game/systems/objectives/rift_site.gd`
+
+## What you see
+
+![A tank and a depot explode into debris while a barracks burns](/screenshots/destruction.webp)
+
+`BattleEffects` listens to the match and draws; it never changes anything. Shots and impacts come from the Cohors `CombatFx3D`. Explosions, fire, lightning and wind come from free packs that are [installed by a script](/docs/asset-production/effects#where-effects-come-from), and each has a simpler version for when its pack is missing. Nothing is drawn where the player has no sight.
+
+Models work the same way: the approved model, else a preview, else a [greybox](/docs/game-design/implementation/asset-integration).
+
+**Code:** `game/entities/battle_effects.gd`, `game/entities/visual_registry.gd`
+
+## The computer player
+
+![A complete Dominion base after seven minutes, built by the computer](/screenshots/ai-match.webp)
+
+`AiCommander` thinks once per second and works through a list: economy, construction, production, army, abilities. It is a set of plain rules rather than a planner, and short enough to read in one sitting. It uses only the services and orders described above, which makes it a good test too: two of them play a whole match in `test_full_match`.
+
+**Code:** `game/ai/ai_commander.gd`
+
+## Values
+
+Costs, health, damage, speeds and the other balance values are not written in the code. They come from the tables in the design pages, through `tools/build_content.py`. To change the balance, edit a table and run the tool.

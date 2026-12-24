@@ -1,0 +1,85 @@
+---
+title: Abilities and Effects
+description: Active abilities, status effects and the order in which they enter the game.
+---
+
+# Abilities and Effects
+
+**Purpose.** A few well-timed decisions inside a fight. An ability has to change what the best move is; it is never kept to raise a count.
+
+**Status.** Tier 1 is implemented; tiers 2 and 3 are specified. Every value is provisional.
+
+## Order of introduction
+
+One ability per faction proves the whole chain first. A tier starts only when the one before it is fun.
+
+### Tier 1 (game data)
+
+Both target the unit itself. The aftermath follows the effect at once.
+
+| Ability | ID | Unit | Effect | Seconds | Aftermath | Aftermath seconds | Aether | Cooldown |
+|---|---|---|---|---:|---|---:|---:|---:|
+| Overdrive | `overdrive` | `heavy_tank` | `overdrive` | 5 | `fatigued` | 2 | 25 | 55 |
+| Blood Surge | `blood_surge` | `warrior` | `blood_surge` | 4 | `fatigued` | 3 | 15 | 40 |
+
+### Tiers 2 and 3
+
+| Tier | Ability | ID | Owner | Target | Range | Effect | Aether | Cooldown |
+|---|---|---|---|---|---:|---|---:|---:|
+| 2 | Precision Mark | `precision_mark` | Marksman | Enemy unit | 14 | *Marked* for 5 s; the target stays revealed for 8 s | 10 | 40 s |
+| 2 | Harpoon Pin | `harpoon_pin` | Annihilator | Enemy vehicle | 10 | 35 Piercing damage and *Rooted* for 1.5 s; needs a direct line | 20 | 42 s |
+| 3 | Suppression Volley | `suppression_volley` | Infantry | Ground point | 9 | *Suppressed* for 3 s within 5 m | 15 | 45 s |
+| 3 | Rift Slam | `rift_slam` | Colossus | Ground point | 8 | Within 4 m: 100 Siege damage to buildings, 45 Explosive to units | 35 | 60 s |
+
+Repair is a standard worker order, not an ability; see [Construction](/docs/game-design/systems/construction#repair).
+
+## Rules
+
+1. Activation checks, in order: alive, not already casting, cooldown, target allowed, range, line, Aether. The first failure is shown and nothing is spent.
+2. Aether is spent and the cooldown starts when the effect happens, not when the order is given.
+3. An ability order moves the unit into range first, like an attack order.
+4. With several units selected, one activation uses **one** unit that is ready: the nearest to the target, or the first one selected when the ability has no target.
+5. No automatic casting for the player. The AI follows the same checks. It uses an ability when the unit has an enemy to shoot at and its first structure that costs Aether is already placed.
+
+## Status effects
+
+### In the game (game data)
+
+Factors on the values of the stat page.
+
+| Effect | ID | Speed | Attack cooldown |
+|---|---|---:|---:|
+| Overdrive | `overdrive` | 1.25 | 0.83 |
+| Blood Surge | `blood_surge` | 1.20 | 0.77 |
+| Fatigued | `fatigued` | 0.80 | 1 |
+
+### Specified
+
+| Effect | Speed | Attack cooldown | Other |
+|---|---:|---:|---|
+| Suppressed | ×0.75 | ×1.25 | |
+| Marked | | | Piercing damage taken ×1.15 |
+| Rooted | ×0 | | Can still turn and fire |
+
+- The same effect does not stack. Applying it again restarts its time.
+- Different effects multiply.
+- All effects end when the unit dies, and leave no trace on its values when they expire.
+- A 20 % lower attack speed is a cooldown of ×1.25. An earlier draft used ×1.20, which is wrong.
+
+```text
+Ready ──order──▶ Moving into range ──checks pass──▶ Effect ──▶ Cooldown ──▶ Ready
+                        │
+                        └── target lost, other order ──▶ Ready (nothing spent)
+```
+
+## Feedback
+
+An active effect shows a small icon above the health bar and a colour-independent shape at the unit's feet. A boost is a star and a weakness a broken ring. The button shows the cooldown as a sweep and the reason when it is disabled.
+
+![Six orc warriors; three have the Blood Surge icon above them and a star at their feet](/screenshots/abilities.webp)
+
+## Acceptance criteria
+
+- After any sequence of effects ends, the unit's values equal its stat page.
+- A refused activation changes no resource and no cooldown.
+- Ten selected Warriors and one key press spend the Aether of one Blood Surge.

@@ -1,0 +1,84 @@
+---
+title: Interface
+description: The in-match HUD, what each element shows and when it changes.
+---
+
+# Interface
+
+**Purpose.** Everything needed to decide is on screen; nothing covers the battlefield that does not have to.
+
+**Status.** Layout and content established and implemented, in the style of the [UI briefs](/docs/asset-production). Frames, icons and cursors are vector work made for the game; portraits and the menu and loading pictures are unapproved [previews](/docs/game-design/implementation/asset-integration#previews).
+
+- [Controls](/docs/game-design/interface/controls)
+- [Feedback and Accessibility](/docs/game-design/interface/feedback-and-accessibility)
+
+## Layout
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│              Time · Rift Site    Materials · Aether · Supply ≡│
+│                           Alert                              │
+│                                                              │
+│                        Battlefield                           │
+│                                                              │
+│ ┌─────────┐     ┌──────────────────────┐     ┌─────────────┐ │
+│ │ Minimap │     │ Selection and queue  │     │ Command card│ │
+│ └─────────┘     └──────────────────────┘     └─────────────┘ │
+└──────────────────────────────────────────────────────────────┘
+```
+
+The reference size is 1920×1080. The interface scales with the window and keeps its corners on wider screens.
+
+![The Dominion interface: top bar, minimap, selection panel with a production queue, and command card](/screenshots/production.webp)
+
+![The same interface in the style of the Clans](/screenshots/clans.webp)
+
+## Elements
+
+| Element | Shows | Interaction |
+|---|---|---|
+| Top bar | Match time and state of the Rift Site in the middle; each resource with its cap, and supply in use and capacity, on the right | The menu button pauses. A value turns amber when it is full |
+| Alert line | The latest alert, for 5 s. Warnings are amber with a sign, news is plain | None |
+| Minimap | Terrain, fog, visible entities in team colours, camera area | Left: move the camera. Right: send the selection there |
+| Selection, one entity | Portrait, name, health, weapon, armour, speed and sight values, and its state: weapon, load, construction progress, or why production is blocked | None |
+| Selection, several | A tile with portrait and health for each of the first 20, then the number of the rest | Click selects that one |
+| Production queue | Five slots with the units in order, progress of the first | Click cancels that entry |
+| Command card | 4 × 3 slots: what the selection can build or produce with cost and key in the first two rows, orders in the last | Click or key. Disabled with the reason in the tooltip |
+
+The selection panel is hidden when nothing is selected.
+
+## Command card contents
+
+| Selection | Card |
+|---|---|
+| Contains a worker | The faction's buildings, and the orders |
+| Completed production building | Its units |
+| Unfinished building | Cancel |
+| Combat units | Their abilities, one button for each unit type, and the orders |
+
+The orders are attack-move, stop and hold. Attack-move waits for a left click on its destination; right click or Esc cancels it. Move, gather, build and repair need no button: right click does what the target asks for.
+
+## Style
+
+| | Dominion | Clans | Menu |
+|---|---|---|---|
+| Metal | Cold steel | Dark forged steel, leather straps, tusks | Aged gold |
+| Cloth | Banner blue | Rift crimson | – |
+| Focus and progress | Cyan | Red | Cyan |
+
+The player sees the style of their own faction. Titles use Cinzel, everything else Inter. The mouse cursor shows what a click would do: select, attack, gather, or build and repair. It never reveals an enemy hidden by fog.
+
+## Screens
+
+| Screen | Contents |
+|---|---|
+| Main menu | One button per faction in its own style, Quit |
+| Loading | Faction, progress, one tip. Loads everything a match shows, so nothing stutters later |
+| Pause | Resume, Surrender, Main menu |
+| End | Result, match time, Play again, Main menu |
+
+## Acceptance criteria
+
+- Every refused action says why, in words.
+- A button never moves or is replaced while the selection stays the same.
+- Clicks on the interface never reach the battlefield.

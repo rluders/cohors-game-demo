@@ -1,0 +1,65 @@
+---
+title: Construction
+description: Placement, builder work, cancellation, destruction and repair.
+---
+
+# Construction
+
+**Purpose.** Make base layout and worker commitment real decisions. A structure takes space, time and workers that are not harvesting.
+
+## Rules (game data)
+
+| Rule | Key | Value | Notes |
+|---|---|---:|---|
+| Work per second per builder | `builder_work_per_second` | 5 | A Barracks (180) takes one builder 36 s |
+| Builders that count | `max_builders` | 3 | More may be assigned but add nothing |
+| Health when placed | `site_start_health_percent` | 10 | Rises with progress to 100 % |
+| Cancel refund | `construction_refund_percent` | 75 | Of the full cost, at any progress |
+| Clearance around a footprint | `placement_clearance` | 1 | Metres; keeps bases walkable |
+| Distance from resource nodes | `node_clearance` | 3 | Metres; protects harvest routes |
+| Repair speed | `repair_health_per_second` | 12 | One worker, no stacking |
+| Repair price | `repair_health_per_material` | 8 | Health restored for each Material |
+
+## Placement
+
+The footprint is axis-aligned and snaps to the 1 m grid. Placement is valid only when **all** checks pass, and the first failing reason is shown on the ghost:
+
+| Check | Reason shown |
+|---|---|
+| Prerequisite building completed | Requires *building* |
+| Cost available | Not enough *resource* |
+| Inside the map, on free buildable ground | Blocked ground |
+| Clearance to other buildings and nodes | Too close to *building* or a resource |
+| No enemy unit inside | Area occupied |
+| Whole footprint visible to the team | Not in sight |
+| Coastal buildings: on a free coastal build pad | Needs a coastal build site |
+
+Coastal buildings snap to the nearest authored pad; free placement on the shoreline is not allowed. The pads are part of [Rift Basin](/docs/maps/rift-basin).
+
+![Engineers build a barracks while the green ghost of a farm shows where the next building would stand](/screenshots/construction.webp)
+
+## Site states
+
+```text
+Ghost ──confirm, pay──▶ Placed ──first work──▶ Under construction ──work done──▶ Completed
+                          │                          │
+                          ├──── cancel, refund ──────┤
+                          └──── health 0 ────────────┴──▶ Destroyed (no refund)
+```
+
+- The full cost is paid on confirm. The footprint is reserved at once and blocks ground movement as soon as the units standing in it have stepped out.
+- Work needs a builder within interaction distance of the footprint edge. Without one, progress stops and is kept.
+- An unfinished site gives nothing: no supply, storage, production, prerequisite or drop-off. It sees 4 m around itself.
+- When a site completes, its builders harvest again if they were harvesting, otherwise they idle.
+
+## Repair
+
+Both workers can repair. Ordering a worker onto a damaged friendly building or vehicle repairs it until it is full, the worker is given another order, or Materials run out. Vehicles are Heavy Tank, Cutter, Interceptor, Colossus and War Barge; the Storm Roc and infantry are alive and cannot be repaired. Workers reach ships and aircraft only when these are within interaction distance, so naval repair happens at the shore.
+
+## Acceptance criteria
+
+- A preview and a commit of the same request always agree.
+- Two sites can never overlap, including two placed in the same tick.
+- Destroying or cancelling a site returns its ground to movement and placement.
+- A unit is never trapped inside a new building.
+- Paid cost, refund and repair spending always balance in the team stock.

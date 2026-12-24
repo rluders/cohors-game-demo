@@ -1,8 +1,4 @@
 {
   "title": "Units",
-  "pages": [
-    "index",
-    "human-units",
-    "orc-units"
-  ]
+  "pages": ["index", "human-units", "orc-units", "unit-stat-baseline"]
 }

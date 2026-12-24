@@ -1,0 +1,47 @@
+---
+title: Controls
+description: Mouse, keyboard and camera, with default keys.
+---
+
+# Controls
+
+**Status.** Established layout, implemented. Keys are bound by position, so they stay in place on other keyboard layouts. Rebinding inside the game is specified, not implemented; the actions are in `godot/project.godot`.
+
+## Mouse
+
+| Input | Action |
+|---|---|
+| Left click | Select |
+| Left drag | Select units in the box |
+| Right click | [Contextual order](/docs/game-design/systems/commands#contextual-order), or rally point for a building |
+| Wheel | Zoom |
+| Pointer at the screen edge | Scroll |
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| A held + right click | Attack-move. The button on the command card does the same with one left click |
+| Shift held | Queue the order |
+| S | Stop |
+| H | Hold position |
+| Q W E R T Y | Command card, first to sixth button |
+| 0–9 | Recall a control group |
+| Ctrl + 0–9 | Save a control group |
+| Arrow keys | Scroll |
+| Home | Go to the headquarters |
+| Esc | Leave placement, otherwise pause |
+
+## Placement
+
+Choosing a building shows its ghost on the grid. Green means it can be placed; red shows the reason above it. Left click places it and sends the selected workers. Right click or Esc cancels.
+
+## Camera
+
+| Rule | Value |
+|---|---|
+| Projection | Orthographic, isometric angle, fixed rotation |
+| Visible height | 18–60 m, starts at 38 m |
+| Limits | The centre stays inside the map |
+
+**Decision.** The view does not rotate. The minimap, art briefs and "north" stay consistent, and no building hides its door.

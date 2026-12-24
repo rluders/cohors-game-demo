@@ -1,0 +1,86 @@
+---
+title: A Match in Pictures
+description: The demo from the main menu to a battle, in screenshots of the current build.
+---
+
+# A Match in Pictures
+
+Screenshots of the game as it is in December 2026. Each scene is staged in the real match, with the real rules, interface and effects.
+
+**What is not final:** no unit or building model has been approved yet, so plain shapes and simple icons stand in for them, and the menu has no painting. The terrain, effects and interface are the real ones. The [Traceability](/docs/game-design/implementation/traceability) page says what is finished.
+
+## Choose a side
+
+![The main menu, with a button for each faction in its own style](/screenshots/menu.webp)
+
+The Human Dominion and the Orc Clans solve the same problems differently. You play one, the computer plays the other. See [Factions](/docs/game-design/factions).
+
+## Build a base
+
+![A Command Center in a small island of visible ground, with workers at a Materials node](/screenshots/opening.webp)
+
+You start with a headquarters, four workers that are already gathering, and 500 Materials. Everything beyond your sight is dark.
+
+![A selected engineer carries Materials between two nodes, a depot and the Command Center](/screenshots/economy.webp)
+
+Workers bring Materials and Aether to the nearest drop-off. A closer one, like the Depot on the right, shortens every trip. See [Economy](/docs/game-design/systems/economy).
+
+![Engineers build a barracks while the green ghost of a farm shows where the next building would stand](/screenshots/construction.webp)
+
+A ghost shows whether a building fits before you pay. On the command card, a lock marks what still needs another building. See [Construction](/docs/game-design/systems/construction).
+
+![A selected barracks with a production queue and a line to its rally point](/screenshots/production.webp)
+
+Units come out of a queue and walk to the rally point. See [Production](/docs/game-design/systems/production).
+
+## Play the other side
+
+![An Orc Clans base with the interface in dark steel, leather and tusks](/screenshots/clans.webp)
+
+The Clans have their own buildings, units, doctrine and interface.
+
+## Scout
+
+![Marksmen in front of a ridge; behind it everything is dark](/screenshots/fog.webp)
+
+![The same place with an aircraft above the ridge, which reveals four orc warriors behind it](/screenshots/fog-air.webp)
+
+The same place, one moment apart. Ridges block the sight of units on the ground, so four warriors wait unseen until an aircraft looks over it. See [Vision](/docs/game-design/systems/vision).
+
+## Fight
+
+![Two tanks and infantry fire at a group of orc warriors](/screenshots/combat.webp)
+
+Damage depends on the weapon and on the armour it hits. See [Combat](/docs/game-design/systems/combat-model).
+
+![Six orc warriors; three have a red icon above them and a shape at their feet](/screenshots/abilities.webp)
+
+Abilities cost Aether. Three of these Warriors use Blood Surge. See [Abilities and Effects](/docs/game-design/systems/abilities-and-effects).
+
+![A tank and a depot explode into debris while a barracks burns](/screenshots/destruction.webp)
+
+Vehicles and buildings explode into debris, and a badly damaged building burns until it is repaired. See [Effects](/docs/asset-production/effects).
+
+## Hold the centre
+
+![Five soldiers beside the Rift structure as a bright blue ring spreads around it](/screenshots/rift-site.webp)
+
+The [Rift Site](/docs/game-design/systems/rift-site) pays Aether to whoever holds it. Lightning and a ring in the owner's colour mark the capture.
+
+## Three ways to travel
+
+![A shipyard on the coast with three ships, two aircraft and a tank](/screenshots/domains.webp)
+
+Tanks, ships and aircraft cross the same map on different routes. See [Movement Domains](/docs/game-design/systems/movement-domains).
+
+## The computer plays too
+
+![A complete Dominion base after seven minutes, built by the computer](/screenshots/ai-match.webp)
+
+Nobody touched this base: the [AI](/docs/game-design/systems/ai-opponent) built it in the first seven minutes of a match against itself.
+
+## Next
+
+- [Core Gameplay](/docs/game-design/gameplay): the match loop and its phases
+- [How It Works](/docs/game-design/implementation/how-it-works): what happens in the code behind these pictures
+- [Set up and play](https://github.com/rluders/cohors-game-demo/tree/main/godot)

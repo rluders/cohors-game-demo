@@ -10,6 +10,8 @@
     "buildings",
     "comfyui",
     "comfyui-concept-art",
-    "environments"
+    "environments",
+    "effects",
+    "store-assets"
   ]
 }

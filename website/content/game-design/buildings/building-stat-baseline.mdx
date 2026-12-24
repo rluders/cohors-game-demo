@@ -1,61 +1,45 @@
 ---
 title: Building Stat Baseline
-description: Provisional structure health, footprints, costs, build work and production dependencies.
+description: The authoritative building values — health, footprints, costs, prerequisites and production — that the Godot project is generated from.
 ---
 
 # Building Stat Baseline
 
-All values are proposals for the first balance pass, not Cohors defaults. Construction uses authored footprints and integer work. Production queues use integer resource costs and durations; the game owns spawn placement and domain validation.
+**Status: provisional values, established structure.** This page is the only home of building numbers. The table marked *game data* is read by `godot/tools/build_content.py`, which writes `godot/content/buildings/`; a test fails when the two differ.
 
-## Human Dominion
+## Values (game data)
 
-| Building | HP | Armor | Footprint | Cost M/A | Work | Function |
-|---|---:|---|---:|---:|---:|---|
-| Command Center | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Engineer production. |
-| Barracks | 1,100 | Fortified | 6×6 | 180/0 | 180 | Infantry and Marksman production. |
-| Farm | 850 | Fortified | 5×5 | 120/0 | 140 | +10 supply capacity. |
-| Depot | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
-| Armored Hangar | 1,300 | Fortified | 7×7 | 240/30 | 260 | Heavy Tank and Vanguard Interceptor production. Requires a clear ground vehicle exit and an air takeoff zone. |
-| Coastal Shipyard | 1,200 | Fortified | 7×6 | 220/20 | 230 | Aegis Patrol Cutter production. Requires a valid water-edge footprint and launch lane. |
+| Building | ID | Asset | Faction | HP | Armor | Footprint | Cost M/A | Work | Supply | Storage | Drop-off | Sight | Site | Requires | Produces |
+|---|---|---|---|---:|---|---:|---:|---:|---:|---:|---|---:|---|---|---|
+| Command Center | `command_center` | H-DOM-BLD-01 | Dominion | 1800 | Fortified | 8×8 | 400/0 | 400 | 10 | 1000 | Yes | 20 | Land | — | `engineer` |
+| Barracks | `barracks` | H-DOM-BLD-02 | Dominion | 1100 | Fortified | 6×6 | 180/0 | 180 | 0 | 0 | No | 9 | Land | `command_center` | `infantry`, `marksman` |
+| Farm | `farm` | H-DOM-BLD-03 | Dominion | 850 | Fortified | 5×5 | 120/0 | 140 | 10 | 0 | No | 8 | Land | `command_center` | — |
+| Depot | `depot` | H-DOM-BLD-04 | Dominion | 900 | Fortified | 5×5 | 100/0 | 100 | 0 | 1000 | Yes | 8 | Land | `command_center` | — |
+| Armored Hangar | `armored_hangar` | H-DOM-BLD-05 | Dominion | 1300 | Fortified | 7×7 | 240/30 | 260 | 0 | 0 | No | 9 | Land | `barracks` | `heavy_tank`, `interceptor` |
+| Coastal Shipyard | `coastal_shipyard` | H-DOM-BLD-06 | Dominion | 1200 | Fortified | 7×6 | 220/20 | 230 | 0 | 0 | No | 10 | Coastal | `barracks` | `patrol_cutter` |
+| War Hall | `war_hall` | O-CLN-BLD-01 | Clans | 1800 | Fortified | 8×8 | 400/0 | 400 | 10 | 1000 | Yes | 20 | Land | — | `builder` |
+| War Forge | `war_forge` | O-CLN-BLD-02 | Clans | 1150 | Fortified | 6×6 | 180/0 | 180 | 0 | 0 | No | 9 | Land | `war_hall` | `warrior`, `annihilator` |
+| War Engine Foundry | `war_engine_foundry` | O-CLN-BLD-03 | Clans | 1400 | Fortified | 7×7 | 220/25 | 240 | 0 | 0 | No | 9 | Land | `war_forge` | `colossus` |
+| Warehouse | `warehouse` | O-CLN-BLD-04 | Clans | 900 | Fortified | 5×5 | 180/0 | 200 | 10 | 1000 | Yes | 8 | Land | `war_hall` | — |
+| Sky Roost | `sky_roost` | O-CLN-BLD-05 | Clans | 1000 | Fortified | 6×6 | 190/35 | 210 | 0 | 0 | No | 10 | Land | `war_forge` | `storm_roc` |
+| Tide Forge | `tide_forge` | O-CLN-BLD-06 | Clans | 1300 | Fortified | 7×7 | 230/30 | 250 | 0 | 0 | No | 10 | Coastal | `war_forge` | `war_barge` |
 
-## Orc Clans
+- **Work** is construction work; how fast builders supply it is in [Construction](/docs/game-design/systems/construction).
+- **Supply** and **Storage** are what a completed building adds. Storage is per resource.
+- **Requires** needs one completed building of that kind at the moment of placement. See the [Tech Tree](/docs/game-design/systems/tech-tree).
+- **Produces** lists the queueable units; time and cost are in the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline).
 
-| Building | HP | Armor | Footprint | Cost M/A | Work | Function |
-|---|---:|---|---:|---:|---:|---|
-| War Hall | 1,800 | Fortified | 8×8 | 400/0 | 400 | Headquarters, Builder production. |
-| War Forge | 1,150 | Fortified | 6×6 | 180/0 | 180 | Warrior and Annihilator production. |
-| Warehouse | 900 | Fortified | 5×5 | 100/0 | 100 | Materials/Aether stock capacity +1,000. |
-| War Engine Foundry | 1,400 | Fortified | 7×7 | 220/25 | 240 | Colossus production. |
-| Sky Roost | 1,000 | Fortified | 6×6 | 190/35 | 210 | Storm Roc production; requires clear takeoff/landing airspace. |
-| Tide Forge | 1,300 | Fortified | 7×7 | 230/30 | 250 | Reefbreaker War Barge production; requires water-edge footprint and launch lane. |
+## Farm and Depot against Warehouse
 
-## Production assignment
+The Dominion splits supply (Farm) and storage (Depot). The Clans have one structure for both. The Warehouse therefore costs less than a Farm plus a Depot (180 against 220) and needs fewer worker trips, but losing one costs the Clans supply **and** storage at once. This is the factions' first economic asymmetry: the Dominion economy is modular, the Clan economy is concentrated.
 
-| Faction | Producer | Units |
-|---|---|---|
-| Dominion | Command Center | Engineer |
-| Dominion | Barracks | Infantry, Marksman |
-| Dominion | Armored Hangar | Heavy Tank, Vanguard Interceptor |
-| Dominion | Coastal Shipyard | Aegis Patrol Cutter |
-| Clans | War Hall | Builder |
-| Clans | War Forge | Warrior, Annihilator |
-| Clans | War Engine Foundry | Colossus |
-| Clans | Sky Roost | Storm Roc |
-| Clans | Tide Forge | Reefbreaker War Barge |
+## Footprint scale
 
-## Prerequisites and placement
-
-- Command Center / War Hall are the starting headquarters.
-- Barracks / War Forge, Farm / Warehouse and Depot are early expansion structures.
-- Armored Hangar and War Engine Foundry require the core production building.
-- Coastal Shipyard and Tide Forge require a valid coastal build zone; the footprint may include land and a water launch apron, but its occupancy rules must be explicit.
-- Sky Roost requires a clear airspace volume for takeoff and landing, not merely an unoccupied ground footprint.
-- Construction reservations must account for both ground footprint and any domain-specific launch/clearance volume.
-- Production completion must validate a domain-compatible exit. If blocked, the queue must wait or use a deterministic fallback; never spawn a ship on land or an aircraft inside solid geometry.
+Footprints are in grid cells, and **1 cell = 1 metre** of world space. This keeps footprints on the same scale as weapon ranges and sight radii, which are also in metres. Asset references and models use this scale; see [Building Asset Briefs](/docs/asset-production/buildings).
 
 ## Presentation requirements
 
-- Coastal buildings show a clear dock, slipway or launch cradle.
-- Air facilities show a takeoff/landing area and aircraft-scale clearance.
-- Production activity should make the output domain obvious before a unit appears.
-- Damage and destruction must not silently change the navigation domain or leave invalid reservations.
+- Coastal buildings show a clear dock, slipway or launch cradle on their water side.
+- Air facilities show a takeoff and landing area with aircraft-scale clearance.
+- Production activity makes the output domain obvious before a unit appears.
+- A destroyed building frees its footprint for movement and placement in the same moment it disappears.

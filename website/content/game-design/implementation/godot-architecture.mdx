@@ -1,0 +1,79 @@
+---
+title: Godot Architecture
+description: Folders, responsibilities, the match step and the rules for adding code.
+---
+
+# Godot Architecture
+
+Godot 4.8 .NET, .NET 10. The project is in `godot/`; the [README](https://github.com/rluders/cohors-game-demo/tree/main/godot) there has the commands.
+
+## Folders
+
+| Path | Holds |
+|---|---|
+| `game/core/` | Session, match scene, match world, shared names |
+| `game/data/` | Classes for unit, building and rule data; the catalogue that loads them |
+| `game/entities/` | Unit, building and resource node; choice of model, picture or greybox; health bar, effect marker, battle effects, debris, wind |
+| `game/commands/` | Orders, unit behaviour, order validation, building placement |
+| `game/systems/` | `abilities`, `combat`, `construction`, `economy`, `navigation`, `objectives`, `production` |
+| `game/ai/` | The computer opponent |
+| `game/maps/` | Map definition; ground, water, rocks and plants drawn from it |
+| `game/camera/`, `game/ui/` | Camera; HUD, order markers, menus, loading screen, cursor; `ui/style/` builds the theme of each faction |
+| `content/` | Generated units, buildings, abilities, effects, rules and damage matrix; hand-written maps |
+| `assets/` | Approved models, textures, interface art and sounds; `preview/` is local only |
+| `tests/` | `unit`, `integration`, the manual `sandbox` scene, and `screenshots`, which takes the pictures of this site |
+| `tools/` | Addon and effect pack install, content generator, test runner, full check |
+| `addons/` | Cohors and gdUnit4, installed, never edited |
+
+Audio has no folder yet. It gets `game/audio/` with its first sound.
+
+## Layers
+
+```text
+Interface, camera, input ──calls──▶ Services ──adapters──▶ Cohors
+        ▲                            ▲    │
+        └──────── signals ───────────┼────┘
+                              AI, unit behaviour
+```
+
+- `MatchWorld` owns the entities and services and knows nothing about the interface.
+- Services hold rules. Entities hold state and expose what services need.
+- The interface reads state and calls the same services as the AI. It keeps no game state.
+- Visuals never decide anything: removing every mesh would not change a match.
+
+## One step
+
+`MatchWorld.step()` runs 30 times per second:
+
+```text
+vision (every 3rd) → AI → unit orders → abilities → movement → combat
+                   → harvest → construction → production → Rift Site → match result
+```
+
+[How It Works](/docs/game-design/implementation/how-it-works) follows single systems through these steps. Tests call `step()` directly and play minutes of game time in a second.
+
+## From design table to game
+
+```text
+GDD table ──tools/build_content.py──▶ content/*.tres, *.tscn ──ContentCatalog──▶ services
+```
+
+Do not edit generated files. `build_content.py --check` fails when a page and the content differ.
+
+## Adding things
+
+| To add | Do |
+|---|---|
+| A unit or building | Add a row to the stat page, run the generator. It appears in the catalogue, the card and the AI's options |
+| A rule value | Add a row to the game data table of its page and a property to `rules_data.gd` |
+| A system | One service in `game/systems/<name>/`, created and stepped by `MatchWorld`, with a suite in `tests/integration/` |
+| A map | A `MapDefinition` in `content/maps/` |
+| An order | A type in `UnitOrder`, its behaviour in `UnitBrain`, a row in [Commands](/docs/game-design/systems/commands) |
+
+## Conventions
+
+- Static types everywhere. One class per file, named as the file.
+- Ground positions are `Vector2` in metres, x east and y south. Height is presentation, except for sight and lines of fire.
+- Sizes are cells of 1 m.
+- Teams are 0 (player) and 1 (enemy); -1 is neutral. Names of resources, factions and domains are in `GameIds`.
+- Physics layers: 1 terrain, 2 buildings, 3 units, 4 resources, 5 environment. They serve picking only.

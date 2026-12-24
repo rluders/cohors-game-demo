@@ -1,18 +1,4 @@
 {
   "title": "Game Design",
-  "pages": [
-    "index",
-    "game-overview",
-    "gameplay",
-    "framework-capability-map",
-    "movement-domains-and-test-matrix",
-    "economy-and-progression",
-    "combat-model",
-    "systems-and-abilities",
-    "factions",
-    "units",
-    "units/unit-stat-baseline",
-    "buildings",
-    "buildings/building-stat-baseline"
-  ]
+  "pages": ["index", "game-overview", "gameplay", "tour", "systems", "factions", "units", "buildings", "interface", "audio", "implementation"]
 }

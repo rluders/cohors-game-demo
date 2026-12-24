@@ -1,0 +1,110 @@
+---
+title: Combat
+description: Damage, armor, target layers, line of fire, target acquisition and combat orders.
+---
+
+# Combat
+
+**Purpose.** Fights are decided by who engages whom, from where. Every rule here should make positioning and composition matter more than clicking speed.
+
+**Status.** Established: damage types, armor classes, one multiplier per hit, target layers, line-of-fire policy. Provisional: every multiplier. Unit values are in the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline).
+
+![Two tanks and infantry fire at a group of orc warriors](/screenshots/combat.webp)
+
+## Damage resolution
+
+```text
+raw damage × matrix[damage type][armor class] ─▶ round half up ─▶ at least 1 ─▶ subtract from health
+```
+
+1. The multiplier applies once. There is no second rounding, no critical hit and no miss chance.
+2. Overkill is not carried over. Death happens once, in the tick health reaches zero.
+3. Friendly fire is off, including blasts.
+
+### Damage matrix (game data)
+
+| Damage \ Armor | Unarmored | Light | Medium | Heavy | Fortified |
+|---|---:|---:|---:|---:|---:|
+| Kinetic | 1.00 | 1.00 | 0.85 | 0.55 | 0.35 |
+| Explosive | 1.25 | 1.10 | 1.00 | 0.90 | 1.25 |
+| Piercing | 0.85 | 1.00 | 1.20 | 1.50 | 1.00 |
+| Aether | 1.00 | 0.90 | 1.00 | 1.10 | 0.90 |
+| Melee | 1.20 | 1.10 | 0.90 | 0.65 | 0.35 |
+| Siege | 0.50 | 0.65 | 0.90 | 1.10 | 1.75 |
+
+| Armor | Who wears it |
+|---|---|
+| Unarmored | Workers |
+| Light | Infantry, Marksman, both aircraft |
+| Medium | Warrior, Annihilator, Patrol Cutter |
+| Heavy | Heavy Tank, Colossus, War Barge |
+| Fortified | Every building |
+
+An *Aether-shielded* class is reserved for later content. No unit in this roster uses it, so it is not in the game data.
+
+## Target layers
+
+Ground, Naval, Air and Structure. A weapon lists the layers it may hit. Three systems obey the same list: acquisition (never picks the target), orders (an attack order on it is refused), and impact (a projectile or blast does not hurt it).
+
+## Weapon delivery
+
+| Delivery | Behaviour |
+|---|---|
+| Instant | Damage in the tick of the shot. A tracer is presentation only. |
+| Travelling | A projectile homes on its target and damages it on arrival. If the target dies first, the shot is lost. |
+| Arcing | As Travelling, on a high arc, over terrain. |
+
+A blast hurts every enemy on the weapon's layers within its radius, falling linearly to zero at the edge.
+
+## Line of fire
+
+| Policy | Rule |
+|---|---|
+| Direct | A straight line from shooter to target must not cross opaque terrain. Heights count, so aircraft are shot at over a ridge and shoot over it. |
+| Contact | No check. |
+| Indirect | No line needed; the target must be visible to the team. |
+
+**Decision:** ridges, ancient walls and wreckage block direct fire. Player-built structures do **not** in this slice. A building would otherwise block shots at itself, and bases would become accidental fortresses before that has been designed. Revisit after the first playtest.
+
+## Target acquisition
+
+An idle unit takes the nearest valid target inside its acquisition distance and may chase up to its leash, then returns. Priority:
+
+1. The unit that is attacking it, if it has no target.
+2. The nearest enemy unit on an allowed layer.
+3. The nearest enemy structure, only when no unit qualifies.
+
+A target must be visible to the team. Nothing, for either player or the AI, is acquired through fog. Workers never acquire; they only return to work.
+
+## Combat orders
+
+| Order | Movement | Fires at |
+|---|---|---|
+| Move | Goes to the point | Nothing until it arrives |
+| Attack target | Chases without a leash while the target is visible | That target only |
+| Attack-move | Goes to the point, stops to fight, continues | Anything acquired |
+| Hold position | None | Anything in weapon range |
+| Stop / idle | Leashed chase, then returns | Anything acquired |
+
+If an attacked target disappears in fog, the unit goes to where it was last seen and then idles.
+
+## Feedback
+
+Health bars, tracers, projectiles, impacts and explosions are implemented. An impact for each damage type and deflections are specified.
+
+- Health bars appear on selected and damaged entities.
+- Each damage type has its own impact; hits that the armor reduces below 60 % use a visible deflection.
+- Aether impacts are cyan, the colour of Aether everywhere else, with a shape of their own because the Dominion is blue.
+- No floating damage numbers.
+- "Your units are under attack" fires at most once every 10 s.
+
+## Acceptance criteria
+
+- The game reproduces every row of the time-to-kill table on the stat page.
+- A Marksman behind a ridge does not fire; a Colossus in the same place does if a teammate sees the target.
+- An Interceptor never damages ground; a Heavy Tank never damages aircraft.
+- Blasts never hurt the shooter's team.
+
+## What to measure in playtests
+
+Time to kill per pairing, damage per cost, health lost while closing distance, overkill waste, and building kill time with and without siege units. No multiplier is final because a spreadsheet says so.

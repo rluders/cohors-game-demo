@@ -1,0 +1,48 @@
+---
+title: Decision Log
+description: Design and technical decisions with their reasons and what would change them.
+---
+
+# Decision Log
+
+Newest rules win. To change one, add an entry that names the one it replaces. All entries below are from December 2026.
+
+## Design
+
+| ID | Decision | Why | Revisit when |
+|---|---|---|---|
+| D-01 | The Rift Site is a control point that grants Aether, not a deposit | One clear rule for the centre, readable from a ring on the ground; it uses Cohors ownership | Holding it decides nearly every match |
+| D-02 | Each base has a 400 Aether seam | Nobody is locked out of the tech tree by losing the centre | Players skip the centre |
+| D-03 | The Clan Warehouse gives storage and supply, for more Materials | Closes the supply gap without a seventh building and adds a weakness worth raiding | Clans are supply blocked more often than the Dominion |
+| D-04 | One Hangar opens tank and aircraft; the Clans need one structure for each | Asymmetry through information, not through numbers | Clan players never build air or sea |
+| D-05 | Units are paid when queued, supply is taken when production starts | A queue can never fail later for money; long queues do not block supply | – |
+| D-06 | Buildings do not block line of fire | Bases would become fortresses before that is designed | After the first playtests |
+| D-07 | Buildings seen before are hidden again without sight | Remembering them needs ghosts of entities | Playtesters lose track of enemy bases |
+| D-08 | No commanders on the battlefield; one announcer per faction | Heroes need levelling, respawn and counterplay | The demo grows beyond one skirmish |
+| D-09 | No time limit; surrender exists | Finite resources already end a match | Matches pass 25 minutes |
+| D-10 | One flight height | Two aircraft do not justify altitude orders | The air roster grows |
+| D-11 | Repair is a worker order, not an ability | Every RTS player expects it; it costs Materials, not Aether | – |
+| D-12 | Overdrive and Blood Surge come first | Both target the caster, so they prove the ability chain with the fewest parts | – |
+| D-13 | The camera does not rotate | Minimap, art briefs and orientation stay consistent | – |
+| D-14 | Materials nodes hold 3,000; headquarters see 20 m | Results of AI matches, see the [audit](/docs/game-design/implementation/audit#found-by-playing-the-numbers) | Playtest data |
+| D-15 | Attack-move, stop and hold have buttons, in the last row of the command card | The game can be played with the mouse alone; building, production and abilities keep the first two rows | – |
+| D-16 | The player's units never use abilities by themselves; the AI does so once it no longer saves Aether for its first structure | Timing is the player's decision; an AI that spends early never reaches its tech | Playtest data |
+| D-17 | Dead soldiers leave one small, dark splat; no gore beyond that | The battle leaves traces, in line with *stylized military realism* | An age rating or a player asks for none |
+
+## Technical
+
+| ID | Decision | Why | Revisit when |
+|---|---|---|---|
+| T-01 | Units are Godot nodes with Cohors components, not simulation-only entities | At most 120 units; nodes are the easier path to debug and the one Cohors documents for games of this size | A match exceeds several hundred units |
+| T-02 | Game code is GDScript; C# only where a profile asks for it | Cohors exposes everything needed to GDScript; one language is easier for contributors | A game system takes over 2 ms per step |
+| T-03 | Design tables are the source of values; a tool generates the resources | Documents and game cannot drift apart unnoticed | Designers need to tune inside the editor |
+| T-04 | Cohors is pinned by commit in a lock file and installed by a script; it is not in this repository | Reproducible, and no copy to maintain | 0.1.0 is released |
+| T-05 | The game advances everything from one place at 30 steps per second | One visible order of systems; the same result at any frame rate | – |
+| T-06 | Attacks on buildings are resolved by the game, on units by Cohors | Cohors measures range to the centre of a target, which a building's size makes wrong | Cohors supports target footprints |
+| T-07 | Greybox shapes are generated in code until a model exists | No fake assets in the repository; art needs no code change | – |
+| T-08 | Tests run without a window, one process per suite | Fast, and close to what a build server does | – |
+| T-09 | Unapproved art is shown from a folder that Git ignores | Candidates can be judged in the game without entering the repository | All assets are approved |
+| T-11 | Status effects are timed by the game; Cohors holds the modifiers, cooldowns and costs | Cohors' effect system has no GDScript access | It has |
+| T-12 | Weapon effects scale the time a weapon counts, not its cooldown value | Setting the value restarts the cooldown | Cohors keeps the cooldown |
+| T-13 | Effect packs that may not be redistributed are downloaded by a script with pinned hashes, and the game runs without them | Good effects at no cost, and a public repository that respects their licenses | A pack disappears from the store |
+| T-10 | Interface frames are drawn as vectors by one class with a palette per faction | Sharp at any size, no texture per size and state; the mockups stay direction, as the UI briefs require | An artist delivers a frame set |

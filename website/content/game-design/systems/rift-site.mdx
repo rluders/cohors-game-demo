@@ -1,0 +1,51 @@
+---
+title: Rift Site
+description: The central control point, its capture rules and its Aether grant.
+---
+
+# Rift Site
+
+**Purpose.** A reason to fight in the middle of the map from minute three, without making the match unwinnable for the side that loses it once.
+
+**Decision.** The centre is a control point that **grants** Aether to its owner. It cannot be harvested. Earlier drafts allowed either model; a grant keeps workers out of the hottest fight and makes ownership, not worker count, the thing that matters.
+
+## Rules (game data)
+
+| Rule | Key | Value | Notes |
+|---|---|---:|---|
+| Radius | `rift_radius` | 8 | Metres |
+| Units needed | `rift_min_presence` | 2 | Ground units, workers excluded |
+| Capture threshold | `rift_capture_threshold` | 1200 | Progress points |
+| Capture rate | `rift_capture_rate` | 2 | Points per simulation tick with the minimum units |
+| Extra rate per unit | `rift_rate_per_extra_unit` | 1 | Points per tick |
+| Units that count | `rift_max_counted_units` | 5 | |
+| Neutralize rate | `rift_neutralize_rate` | 4 | Points per tick against an owner |
+| Decay | `rift_decay_rate` | 1 | Points per tick when nobody is present |
+| Aether per grant | `rift_grant_amount` | 10 | Subject to the storage cap |
+| Seconds between grants | `rift_grant_seconds` | 10 | |
+
+At 30 ticks per second, two units capture a neutral site in 20 s and five units in 8 s. Taking it from an owner adds 10 s to neutralize with two units.
+
+## States
+
+| State | Condition | Progress |
+|---|---|---|
+| Neutral | No owner | Rises for the only team present |
+| Contested | Both teams have the minimum presence | Frozen; the owner keeps receiving grants |
+| Owned | Threshold reached | Enemy presence alone lowers it; at zero the site is neutral again |
+
+Ownership never flips directly from one team to the other. Ships and aircraft do not count: the middle must be held on the ground.
+
+## Feedback
+
+- The Rift structure, its ground ring and its minimap marker take the owner's team colour.
+- The ring fills with capture progress in the capturing team's colour and pulses when contested.
+- Both players hear and read "Rift Site captured" and "Rift Site lost".
+
+![Five soldiers beside the Rift structure as a bright blue ring spreads around it](/screenshots/rift-site.webp)
+
+## Acceptance criteria
+
+- Capture times match the table within one tick.
+- One unit or a group of workers never captures.
+- The grant stops in the tick the site is neutralized and never exceeds the storage cap.

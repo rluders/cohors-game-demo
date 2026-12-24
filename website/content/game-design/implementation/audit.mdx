@@ -1,0 +1,64 @@
+---
+title: Design Audit
+description: What the review of the design documents found in December 2026 and how each finding was resolved.
+---
+
+# Design Audit
+
+Reviewed on 23–24 December 2026: every page under Game Design, World, Maps, Roadmap and Art Direction, and the asset briefs where they state rules. Checked against each other and against Cohors at the pinned commit.
+
+## Conflicts
+
+| # | Finding | Resolution |
+|---|---|---|
+| 1 | The capability map said Cohors had no armor, damage types, target acquisition or water and air domains. It has all of them | [Map](/docs/game-design/implementation/framework-capability-map) rewritten from the source |
+| 2 | Roadmap and faction rosters said four units and buildings, other pages six | Six everywhere |
+| 3 | Rift Site capture numbers would have finished a capture in about a second | Redefined for 30 steps per second: 20 s with two units, 8 s with five |
+| 4 | The centre was both a deposit to harvest and a control point with a grant | Control point with a grant. Each base has a small seam of its own |
+| 5 | Upgrade lists differed between two pages | [Upgrades](/docs/game-design/systems/upgrades) is the only list |
+| 6 | Armor classes and the Storm Roc's damage type differed between pages | The stat page is the authority |
+| 7 | "−20 % attack speed" was given as cooldown ×1.20 | ×1.25 |
+| 8 | The UI brief said there is no supply | Supply exists; brief corrected |
+| 9 | Unit and building costs were repeated on four pages | One stat page each; others link |
+| 10 | Rift Basin diagrams show a diagonal layout, the text an east–west one | The written layout wins; noted on the page |
+
+## Gaps
+
+| # | Finding | Resolution |
+|---|---|---|
+| 11 | The Clans had no building that gives supply | The Warehouse gives supply and storage |
+| 12 | No weapon of the Clans' ground army could hit aircraft; basic infantry could not hurt buildings | Target layers completed on the stat page |
+| 13 | Heavy Tank had no sight value | Added |
+| 14 | No tech tree | [Specified](/docs/game-design/systems/tech-tree), three tiers |
+| 15 | No page for match flow, commands, vision, production, construction, AI, controls, HUD, feedback or audio | Written |
+| 16 | No commanders | Announcer personas instead of hero units |
+| 17 | No rule for blocked exits, full storage, lost drop-offs, cancelled sites | Defined on the page of each system |
+| 18 | Upgrades had no research building, time or cancel rule | Defined |
+| 19 | Seven abilities with no order of introduction | Three tiers, one ability per faction first |
+| 20 | Four units and four buildings had no description | Added |
+
+## Structure
+
+| # | Finding | Resolution |
+|---|---|---|
+| 21 | System pages sat beside chapters, some missing from navigation | Chapters → systems → values |
+| 22 | A map page was not in the navigation | Added |
+| 23 | No link between design, code and tests | [Traceability](/docs/game-design/implementation/traceability) |
+
+## Found by playing the numbers
+
+Running AI matches exposed two problems that reading did not:
+
+| # | Finding | Resolution |
+|---|---|---|
+| 24 | With 1,500 Materials per node, both bases ran dry after 10 minutes and the match stalled past 30 | 3,000 per node. The recorded AI match now ends after about 12 minutes |
+| 25 | A headquarters with 12 m of sight could not see enough ground to place a second building beside it | 20 m |
+
+## Still open
+
+These need a human playtest, not more writing:
+
+- Whether Infantry holds against Warriors at equal cost.
+- Whether two units at the Rift Site are too few to need.
+- Whether hiding buildings that were already seen confuses players.
+- Lane width for large groups, and the final map geometry.

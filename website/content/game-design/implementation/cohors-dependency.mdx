@@ -1,0 +1,75 @@
+---
+title: Cohors Dependency
+description: How the framework is acquired, pinned, updated and migrated to 0.1.0.
+---
+
+# Cohors Dependency
+
+Cohors is a dependency, not part of this repository. `godot/cohors.lock.json` names the exact version; `godot/tools/sync_addons.py` installs it into `godot/addons/`, which Git ignores.
+
+## Install
+
+```bash
+cd godot
+python3 tools/sync_addons.py
+```
+
+This needs Git, Python 3 and network access. It fetches the locked commit, checks that the content has the locked hash, and installs `addons/cohors` and `addons/gdUnit4` (the test framework Cohors ships with). Running it again does nothing.
+
+| Command | Does |
+|---|---|
+| `sync_addons.py --check` | Fails if the installed files are not exactly the locked ones |
+| `sync_addons.py --update <commit, tag or branch>` | Moves the lock and installs it |
+| `sync_addons.py --force` | Installs again and discards local edits in `addons/` |
+
+Set `COHORS_REPOSITORY` to install from a local clone or a mirror. The hashes still have to match.
+
+## Current pin
+
+| | |
+|---|---|
+| Version | 0.1.0-dev |
+| Commit | `7ce6b71fce7eff8aa7d13ae6b6bda96622ce8753` |
+| Why a commit | Cohors has no release yet, and its `dev` build is replaced in place, so it cannot be pinned |
+| Native libraries | Not in the Git source. Cohors falls back to its C# implementation, which is enough for this game |
+
+## Update
+
+1. Read the Cohors changelog between the two commits.
+2. `python3 tools/sync_addons.py --update <ref>`
+3. `tools/check.sh`
+4. Go through *Workarounds* in the [capability map](/docs/game-design/implementation/framework-capability-map#workarounds) and remove what the new version makes unnecessary.
+5. Commit the lock file with the changes it needed, and nothing else.
+
+Never edit files in `godot/addons/`. A fix belongs in Cohors.
+
+## Migrate to 0.1.0
+
+A release archive replaces the Git source. The script already supports it:
+
+```json
+{
+  "source": "package",
+  "version": "0.1.0",
+  "url": "<address of the release archive>",
+  "sha256": "<its checksum>"
+}
+```
+
+Then follow *Update* from step 3. Expect work in these places, which touch Cohors most:
+
+| Area | File |
+|---|---|
+| Combat, projectiles, acquisition | `game/systems/combat/combat_service.gd` |
+| Harvest callbacks | `game/systems/economy/harvest_service.gd` |
+| Placement and construction | `game/systems/construction/` |
+| Navigation domains | `game/systems/navigation/navigation_service.gd` |
+| Stock and supply | `game/systems/economy/team_ledger.gd` |
+| Camera and selection | `game/camera/`, `game/core/match.gd` |
+
+The package path has been written against the planned archive but could not be tried with a real release.
+
+## Boundaries
+
+- Only the services above call Cohors systems. The interface, the AI and the unit logic call the services.
+- The game uses public classes, methods and signals. The one exception is `SelectionManager._process`, listed under *Workarounds*.

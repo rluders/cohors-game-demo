@@ -39,8 +39,12 @@ Every unit must define:
 - Strengths, vulnerabilities, intended counters, cost, production source and supply.
 - Silhouette, faction materials, animation and VFX requirements.
 
-## Implementation caution
+## Implementation state
 
-The roster is a **game-design target**, not a claim that Cohors currently ships complete naval and flight controllers. The inspected framework provides generic movement/navigation and combat contracts, but water-surface locomotion, air navigation/altitude, domain transitions and cross-layer targeting require explicit capability verification and potentially game-authored adapters or framework work. See [Movement Domains and Engine Test Matrix](/docs/game-design/movement-domains-and-test-matrix) and the [Framework Capability Map](/docs/game-design/framework-capability-map).
+All twelve units are in the game, on three separate navigation domains. How the domains work is in [Movement Domains](/docs/game-design/systems/movement-domains); what comes from Cohors is in the [Framework Capability Map](/docs/game-design/implementation/framework-capability-map).
 
-All statistics remain provisional until validated in a playable match.
+- [Human units](/docs/game-design/units/human-units)
+- [Orc units](/docs/game-design/units/orc-units)
+- [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline)
+
+All statistics remain provisional until validated in playtests.

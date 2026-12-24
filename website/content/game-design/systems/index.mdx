@@ -1,0 +1,41 @@
+---
+title: Systems
+description: Every gameplay system, in the order a match uses them.
+---
+
+# Systems
+
+Each page states the purpose, the rules, the states, the feedback, the failure cases and the acceptance criteria of one system. Tables marked **game data** are read by a tool and become the values in the game.
+
+| System | Purpose |
+|---|---|
+| [Match Flow](/docs/game-design/systems/match-flow) | Start, victory, defeat, pause and surrender |
+| [Commands](/docs/game-design/systems/commands) | What a player can order and what units do about it |
+| [Economy](/docs/game-design/systems/economy) | Materials, Aether, storage and supply |
+| [Construction](/docs/game-design/systems/construction) | Placement, builders, repair |
+| [Production](/docs/game-design/systems/production) | Queues, spawning, rally points |
+| [Tech Tree](/docs/game-design/systems/tech-tree) | What unlocks what |
+| [Upgrades](/docs/game-design/systems/upgrades) | Permanent improvements |
+| [Movement Domains](/docs/game-design/systems/movement-domains) | Ground, water and air |
+| [Vision](/docs/game-design/systems/vision) | Sight and fog of war |
+| [Combat](/docs/game-design/systems/combat-model) | Damage, armor, lines of fire |
+| [Abilities and Effects](/docs/game-design/systems/abilities-and-effects) | Active abilities and status effects |
+| [Rift Site](/docs/game-design/systems/rift-site) | The contested centre |
+| [AI Opponent](/docs/game-design/systems/ai-opponent) | How the computer plays |
+
+[How It Works](/docs/game-design/implementation/how-it-works) explains the code behind them. Screenshots on these pages show the current build. Plain shapes stand in for units and buildings until their models are approved.
+
+## How they depend on each other
+
+```text
+Vision ───────────┐
+Commands ─▶ Movement ─▶ Combat ─▶ Match Flow
+   │                      ▲
+   └▶ Economy ─▶ Construction ─▶ Tech Tree ─▶ Production
+         ▲                                        │
+         └──────────── Rift Site ◀── army ◀───────┘
+```
+
+## Simulation
+
+The match advances in fixed steps, 30 per second, always in this order: sight, AI decisions, unit orders, abilities, movement, combat, harvesting, construction, production, Rift Site, match result. Rendering interpolates between steps and never changes the result. **Established.**

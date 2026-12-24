@@ -1,0 +1,50 @@
+---
+title: Production
+description: Unit queues, payment, spawning and rally points.
+---
+
+# Production
+
+**Purpose.** Turn resources into army over time, so the enemy can scout and answer what is being built.
+
+## Rules (game data)
+
+| Rule | Key | Value | Notes |
+|---|---|---:|---|
+| Queue length | `production_queue_size` | 5 | Per building, including the unit in progress |
+| Cancel refund | `production_refund_percent` | 100 | Any position, any progress |
+| Exit search distance | `production_exit_rings` | 6 | Metres around the footprint |
+
+## Queue
+
+1. The full cost is paid when the unit is **queued**. A queue entry can therefore never fail for lack of resources later.
+2. One unit is in progress per building. Supply is reserved when it starts; if it does not fit, the queue waits and says "Supply blocked".
+3. Cancelling refunds the full cost and releases reserved supply.
+4. When the building dies, queued units are lost without refund. This makes raiding production worthwhile.
+
+![A selected barracks with a production queue and a line to its rally point](/screenshots/production.webp)
+
+## Spawning
+
+- The unit appears at the nearest free position around the footprint **in its own domain**: ground units on walkable ground, ships on navigable water, aircraft at their altitude above the building's surroundings.
+- The search prefers the side facing the rally point.
+- If no position is free, the finished unit waits and retries twice a second; the building shows "Exit blocked". The unit is never deleted and never placed in the wrong domain.
+
+## Rally point
+
+Right-click with a production building selected:
+
+| Target | New units |
+|---|---|
+| Ground or water | Move there |
+| Resource node | Workers gather from it; other units move next to it |
+| Friendly unit | Follow it to where it stands now |
+| Enemy | Attack-move to where it stands now |
+
+A rally point that the unit's domain cannot reach is refused when the unit spawns: the unit stays at the exit.
+
+## Acceptance criteria
+
+- Queue, cancel and completion leave stock and supply balanced.
+- A blocked exit or blocked supply resumes without player input.
+- A ship is never on land and a ground unit never in water, whatever the rally point.

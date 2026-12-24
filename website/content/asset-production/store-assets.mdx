@@ -1,0 +1,78 @@
+---
+title: Store Assets
+description: Free assets and addons from the Godot Asset Store that were evaluated for the game, with the decision for each.
+---
+
+# Store Assets
+
+The [Godot Asset Store](https://store.godotengine.org) is the first place to look for effects, sounds, props and tools. Checked on 24 December 2026 against the store page, the license in the download, and the needs of this game.
+
+## How an asset gets in
+
+| License | How it is used |
+|---|---|
+| CC0, MIT, CC BY | May be committed. Record source, author and license next to the file |
+| Free to use, no redistribution | Never committed, because this repository is public. Add it to `godot/vfx.lock.json`; `tools/sync_vfx.py` downloads it from the store, checks its hash and keeps only the files the game uses |
+
+The game must run without anything from the second group: `EffectPacks` returns nothing and a simpler effect is drawn.
+
+Before adding an addon, ask: does Cohors or the engine already do it, does it work with an orthographic camera, does the game need it now, and what happens when it is abandoned?
+
+## In use
+
+| Asset | License | Used for |
+|---|---|---|
+| [PYROLUX Lite](https://store.godotengine.org/asset/gennai/pyrolux-lite-fire-explosion-vfx/) | No redistribution | Explosions |
+| [Free Fire VFX](https://store.godotengine.org/asset/vefects/free-fire-vfx/) | No redistribution | Burning buildings |
+| [Zap VFX](https://store.godotengine.org/asset/vefects/zap-vfx/) | No redistribution | Capture of the Rift Site |
+| [Free Blood VFX](https://store.godotengine.org/asset/vefects/free-blood-vfx/) | No redistribution | Splats of dead soldiers |
+| [Wind VFX](https://store.godotengine.org/asset/vefects/wind-vfx/) | No redistribution | Wind and dust over the map |
+| [Forest Vegetation Sample Pack](https://store.godotengine.org/asset/renard-noir/forest-vegetation-sample-pack/) | MIT | The dead tree on the ridges. Its green plants do not suit Rift Basin |
+| [3D Particles demo](https://store.godotengine.org/asset/godot-foundation/particles-3d-demo/) | CC0 (texture) | Smoke texture of the effects drawn without a pack |
+
+## Planned
+
+| Asset | License | Why |
+|---|---|---|
+| [Universal Animation Library](https://store.godotengine.org/asset/quaternius/universal-animation-library/) | CC0 | Walk, run, aim, shoot and death for humanoids, ready for retargeting. Use it as soon as the first rigged soldier arrives |
+| [Cosmo Tree Gen](https://store.godotengine.org/asset/cosmonaut-frog/cosmo-tree-gen/) | MIT | Makes trees and exports them as GLB with LODs. A tool for the editor; only its output enters the game |
+| [Stylized Water Shader](https://store.godotengine.org/asset/emace-art/stylized-water-shader/) | No redistribution | Shore foam and depth colours. Needs a sea bed below the surface, which the map does not have yet, and a test with our orthographic camera |
+| [Low End Impacts](https://store.godotengine.org/asset/rohhsacom/low-end-impacts-volume-one/) | MIT | Distant explosions for the [audio](/docs/game-design/audio) task |
+| [Color Grading](https://store.godotengine.org/asset/rytelier/color-grading/) | MIT | Separate shadows, midtones and highlights. Decide when approved art is in the game; the look is not final before that |
+
+## Ideas for Cohors
+
+These are not used as they are, but showed what a framework should offer.
+
+| Asset | License | Idea | Issue |
+|---|---|---|---|
+| [Destroy Anything](https://store.godotengine.org/asset/blythe-rutherford/destroy-anything/), [Shard Shatter](https://store.godotengine.org/asset/joyless/shard-shatter/) | CC BY 4.0, MIT | Debris and ground marks, pooled and without physics | [#377](https://github.com/rluders/cohors/issues/377) |
+| Vefects and PYROLUX packs | No redistribution | Effect scenes supplied by the game | [#376](https://github.com/rluders/cohors/issues/376) |
+| Free Blood VFX, Energy Shield | No redistribution, MIT | Damage type in the damage events, so that hits can differ | [#375](https://github.com/rluders/cohors/issues/375) |
+| [Energy Shield](https://store.godotengine.org/asset/nojoule/energy-shield/) | MIT | Shields as a layer in front of health. Its shader is a candidate if the *Aether-shielded* class is ever used | [#378](https://github.com/rluders/cohors/issues/378) |
+| [ScatterShot](https://store.godotengine.org/asset/helvetica-scenario/scattershot/) | MIT | Ground cover over an area | [#379](https://github.com/rluders/cohors/issues/379) |
+
+## Open
+
+| Asset | Question |
+|---|---|
+| [Sound FX Starter Pack Vol. 1](https://store.godotengine.org/asset/ovani-sound/sound-fx-starter-pack-vol/) | Useful sounds for both factions (engines, steam, gun, bomb, interface). The license is proprietary and the download only links to it: read the terms before use. Treat as no redistribution |
+
+## Not used
+
+| Asset | Reason |
+|---|---|
+| [Easy Shockwaves](https://store.godotengine.org/asset/vefects/easy-shockwaves-vfx/) | Ground waves drew nothing in two tests with our camera; the ring of the Rift Site is our own |
+| [Wind Driven Falling Particles](https://store.godotengine.org/asset/profesor-shader/wind-driven-falling-particles/) | Leaves and petals; Rift Basin has no living trees. Good shader for a forest map |
+| [LiteTerrain](https://store.godotengine.org/asset/mrkrob/liteterrain/) | Endless terrain with height; our maps are flat, fixed and fair |
+| [Ocean3D Lite](https://store.godotengine.org/asset/ocean3d/ocean3d-lite/) | Waves with buoyancy for sailing; our water is a flat navigation area |
+| [Noise4D](https://store.godotengine.org/asset/jfulponi/godot4dnoise/) | A native library for something the engine's seamless noise covers here |
+| [VFX Player](https://store.godotengine.org/asset/vefects/vfx-player/) | An editor tool for scrubbing effects. Useful to install personally, not needed by the project |
+| [Ridiculous Coding](https://store.godotengine.org/asset/jotson/ridiculous-coding/) | A joke for the script editor |
+| [Modular Bridge](https://store.godotengine.org/asset/emace-art/roadside-tales-free-modular-bridge/) | Rift Basin has no crossing, and the look is a country road |
+| [Alone in the Dusk](https://store.godotengine.org/asset/emace-art/alone-in-the-dusk-psx-roadside-environment/) | Retro PSX look, against our art direction |
+| [Stylized Fire](https://store.godotengine.org/asset/vefects/stylized-fire-vfx/) | More cartoon than our art direction |
+| [Ballistic Solutions](https://store.godotengine.org/asset/neclor/ballistic-solutions/) | Good library, but Cohors guides projectiles to their target already |
+| [Molten Lava Field](https://store.godotengine.org/asset/chikinbits/molten-lava-field-01/) | Rift Basin has no lava, and the textures are 318 MB |
+| [Basic Credits Template](https://store.godotengine.org/asset/fletchi/basiccreditstemplate/) | A credits screen is worth having, but it should use our interface style and take less code than adapting this |
+| [Physical Liquids 2D](https://store.godotengine.org/asset/amradel/physical-liquids-2d/) | Only for 2D |

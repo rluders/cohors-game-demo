@@ -1,0 +1,89 @@
+---
+title: Effects
+description: Visual effects of the game, their briefs, sources and licenses.
+---
+
+# Effects
+
+Effects explain what happened; they never decide it. Order markers, ability shapes and small combat effects are drawn by code. An effect that needs a texture, a shader or a scene gets a brief here **before** it is made.
+
+## Where effects come from
+
+1. **Cohors.** `CombatFx3D` draws muzzle flashes, tracers, impacts and smoke on damaged entities.
+2. **A free asset.** Look in the Godot Asset Store first; [Store Assets](/docs/asset-production/store-assets) has the rules and what was evaluated.
+3. **Our own.** Write the brief, then make or request it.
+
+Packs that may not be redistributed are installed with `python3 tools/sync_vfx.py`. Every effect has a simpler version for when they are missing.
+
+## Briefs
+
+| ID | Effect | State |
+|---|---|---|
+| VFX-EXP-01 | Explosion | In the game |
+| VFX-FIR-01 | Fire on badly damaged buildings | In the game |
+| VFX-RFT-01 | Capture of the Rift Site | In the game |
+| VFX-DEB-01 | Debris | In the game |
+| VFX-BLD-01 | Blood splat | In the game |
+| VFX-WND-01 | Wind over the basin | In the game |
+
+### VFX-EXP-01 — Explosion
+
+| | |
+|---|---|
+| Used for | Blast weapons, destroyed vehicles and aircraft, destroyed buildings |
+| Look | Flash, sparks and a shock ring, an orange fireball that turns into dark smoke, a scorch mark on the ground. In the air: no scorch mark |
+| Size | Radius in metres: 0.5 × the blast radius, 1.1 × the unit radius, 0.45 × the building width |
+| Limits | One flash only. Not drawn where the player has no sight |
+| Source | PYROLUX Lite, `explosion_grenade` |
+| Without the pack | `game/entities/explosion.gd` with `assets/vfx/smoke.png`: light, fire and smoke, at most 30 particles |
+
+### VFX-FIR-01 — Building fire
+
+| | |
+|---|---|
+| Used for | Completed buildings below 35 % health, until repaired or destroyed |
+| Look | Fire on the roof with a column of dark smoke |
+| Limits | Light on four buildings at once. The pack's 1,600 sparks and its heat distortion are removed |
+| Source | Free Fire VFX, `VFX_Fire_01_Big_Smoke` |
+| Without the pack | A column of smoke |
+| Accept when | Damage is recognizable at the default zoom, and the building's silhouette is not lost |
+
+### VFX-RFT-01 — Rift Site captured
+
+| | |
+|---|---|
+| Used for | The moment the Rift Site gets a new owner |
+| Look | Lightning strikes the tip of the arches, and a ring in the colour of the owner runs out over the ground |
+| Limits | Once for each capture; seen through fog, like the owner's ring |
+| Source | Zap VFX, `VFX_Zap_02_Blue`; the ring is our own |
+| Without the pack | Only the ring |
+
+### VFX-DEB-01 — Debris
+
+| | |
+|---|---|
+| Used for | Destroyed vehicles, aircraft and buildings. Not ships: they sink |
+| Look | Plates in the materials of the faction fly out, bounce, lie on the ground and shrink away after about four seconds |
+| Limits | At most 48 chunks each. Blocks nothing and is not part of the simulation. Not drawn where the player has no sight |
+| Source | Our own, `game/entities/debris.gd`, GPU particles that collide with one box for the whole ground |
+| Later | [Cohors #377](https://github.com/rluders/cohors/issues/377) would replace it |
+
+### VFX-BLD-01 — Blood splat
+
+| | |
+|---|---|
+| Used for | Soldiers and workers that die |
+| Look | One small, dark splat on the ground for ten seconds. No spray, no body parts |
+| Limits | Below the visual priority of units. Must be possible to turn off once there is a settings screen |
+| Source | Free Blood VFX, `VFX_Splat_01_Floor_Rot_Once` |
+| Without the pack | Nothing |
+
+### VFX-WND-01 — Wind over the basin
+
+| | |
+|---|---|
+| Used for | Atmosphere, always |
+| Look | Faint streaks of wind and drifting specks of dust around the view, as [Environments](/docs/art-direction/environments#atmosphere) asks |
+| Limits | Must never be mistaken for a unit, a shot or fog |
+| Source | Wind VFX, `VFX_Wind_Flows_01` and `VFX_Wind_Dust_Specs_01` |
+| Without the pack | Nothing |

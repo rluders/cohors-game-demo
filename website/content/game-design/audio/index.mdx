@@ -1,0 +1,71 @@
+---
+title: Audio
+description: Sound events, priorities, mix and announcer lines.
+---
+
+# Audio
+
+**Purpose.** Tell the player what happens outside the view, and make weapons and factions recognisable with eyes closed.
+
+**Status.** Specified, not implemented. No audio asset exists. There are no placeholder sounds.
+
+## Rules
+
+1. Sound follows the simulation and never drives it.
+2. A sound from ground hidden by fog is not played.
+3. Every alert has text on screen; sound is the second channel.
+4. Groups answer with one voice, not one for each unit.
+
+## Buses
+
+| Bus | Content | Voices at once | Ducked by |
+|---|---|---:|---|
+| Announcer | Announcer lines | 1 | – |
+| Interface | Clicks, refusals, placement | 4 | – |
+| Responses | Unit answers to selection and orders | 1 | Announcer |
+| Combat | Weapons, impacts, deaths | 24 | Announcer, slightly |
+| World | Construction, harvesting, production, Rift Site | 12 | Announcer, slightly |
+| Ambience | Wind, water, Rift hum | 3 | – |
+| Music | One track per state | 1 | Announcer, slightly |
+
+When a bus is full, the quietest sound stops. Position decides volume: full at the centre of the view, silent 40 m beyond its edge.
+
+## Events
+
+File names are `<event>_<variant>.ogg`.
+
+| Event | Bus | Variants | Trigger |
+|---|---|---:|---|
+| `ui_click`, `ui_refused` | Interface | 1 | Button pressed; action refused |
+| `ui_place` | Interface | 1 | Building placed |
+| `voice_<unit>_select`, `voice_<unit>_order` | Responses | 3 | Unit selected; order given |
+| `weapon_<unit>_fire` | Combat | 3 | Attack fired |
+| `impact_<damage type>` | Combat | 3 | Hit. One per damage type, not per weapon |
+| `death_<unit>`, `collapse_<faction>` | Combat | 2 | Unit dies; building destroyed |
+| `harvest_materials`, `harvest_aether` | World | 3 | Each harvest step |
+| `build_loop_<faction>`, `build_done_<faction>` | World | 1 | Construction |
+| `produce_done_<faction>` | World | 1 | Unit leaves its building |
+| `rift_capture_loop`, `rift_captured` | World | 1 | Rift Site changes |
+| `announcer_<faction>_<alert>` | Announcer | 2 | Each alert in [Feedback](/docs/game-design/interface/feedback-and-accessibility#alerts), victory and defeat |
+| `ambience_basin`, `ambience_water`, `ambience_rift` | Ambience | 1 | Camera position |
+| `music_calm`, `music_battle`, `music_end` | Music | 1 | See below |
+
+## Music states
+
+`calm` becomes `battle` when a unit of the player deals or takes damage in view, and returns after 20 s without any. Changes cross-fade over 3 s.
+
+## Faction character
+
+| | Dominion | Clans |
+|---|---|---|
+| Material | Clean metal, servos, pressure valves | Struck iron, leather, bone, breath |
+| Aether | Contained hum, sharp discharge | Growl, crackle, unstable pitch |
+| Voice | Radio, clipped | Open air, chest voice |
+
+Announcers are described in [Commanders](/docs/game-design/factions/commanders).
+
+## Acceptance criteria
+
+- With eyes closed, a tester tells a Heavy Tank shot from a Colossus shot, and a Dominion alert from a Clan alert.
+- Thirty units fighting never drown an announcer line.
+- Every event in the table has a file with recorded origin and licence, or stays silent.

@@ -1,0 +1,48 @@
+---
+title: AI Opponent
+description: How the computer player gathers, builds, defends and attacks under the same rules as the player.
+---
+
+# AI Opponent
+
+**Purpose.** A fair opponent that exercises every system and puts pressure on a new player.
+
+**Status.** Established: fairness rules. Implemented: one difficulty on the ground. Provisional: every threshold.
+
+## Fairness
+
+- It uses the same orders, costs, times and supply as the player. No free resources.
+- It knows what its team sees, plus what is public: the map, resource nodes and start positions.
+- Difficulty may change reaction time, group sizes and risk. It never changes health, damage or income.
+
+## Decisions
+
+It thinks once per second, in this order:
+
+| Step | Rule |
+|---|---|
+| Economy | Every idle worker gathers. Two workers take Aether while the store is below 200 and a building that costs it is unlocked |
+| Construction | One structure at a time: first production building, then supply when fewer than 4 are free, then the building that opens its heaviest ground unit |
+| Workers | Produces up to 12 |
+| Army | Prefers the more expensive unit, less so the more of it exists. With at least 4 combat units it saves for heavy ones |
+| Defence | A visible enemy within 35 m of the headquarters calls everyone who is not attacking |
+| Rift Site | With 5 idle combat units, goes to capture and hold it |
+| Attack | At 8 idle combat units, attack-moves to the enemy base. Each attack waits for two more units than the last, up to 16 |
+
+![A complete Dominion base after seven minutes, built by the computer](/screenshots/ai-match.webp)
+
+## Known limits
+
+| Limit | Planned answer |
+|---|---|
+| Builds no ships or aircraft | Add once playtests show how players use them |
+| Does not scout or react to the enemy composition | Counter weights from units seen |
+| Does not retreat | Compare army value in sight before continuing |
+| Does not build a drop-off at outer nodes | Expansion when home Materials fall below 20 % |
+| One difficulty | Easy and Hard change thresholds only |
+
+## Acceptance criteria
+
+- Left alone, it reaches 12 workers, a supply building and an army within five minutes.
+- Two AIs finish a match without intervention.
+- It never targets an enemy that its team cannot see.

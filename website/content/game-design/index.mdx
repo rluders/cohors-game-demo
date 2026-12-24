@@ -1,39 +1,50 @@
 ---
 title: Game Design
-description: The core experience, framework integration, and playable demo scope.
+description: "The authoritative game design document: pillars, scope, chapters and the status of every system."
 ---
 
 # Game Design
 
-Cohors: Age of the Rift is a playable tech demo for the Cohors Framework, built as a compact RTS experience around Aether and two opposing factions.
+Cohors: Age of the Rift is a playable tech demo for the Cohors Framework: one compact RTS skirmish about Aether and two opposing factions. These pages are the **single source of truth** for how the game works. If the game and a page disagree, one of them is a bug.
 
 ## Design pillars
 
-- **Framework showcase:** demonstrate Cohors systems as connected mechanics in a playable match.
-- **Readable tactical decisions:** unit roles, battlefield states, and faction strengths are legible at RTS camera distance.
-- **Distinct faction expression:** the Human Dominion and Orc Clans solve strategic problems through different philosophies.
-- **Complete skirmish loop:** gathering, building, producing, exploring, fighting, and winning or losing form one coherent experience.
-- **Open-ended contribution:** the bounded initial demo can be extended by the community; a full game is not a required project outcome.
+- **Framework showcase:** Cohors systems appear as connected mechanics in a playable match.
+- **Readable tactical decisions:** unit roles, battlefield states and faction strengths are legible at RTS camera distance.
+- **Distinct faction expression:** the Human Dominion and the Orc Clans solve the same problems differently.
+- **Complete skirmish loop:** gathering, building, producing, scouting, fighting, and winning or losing form one experience.
+- **Open-ended contribution:** the bounded demo can be extended by the community; a full game is not a required outcome.
 
-## Demonstration scope
+## Scope
 
-The expanded target includes two factions, six units and six buildings per faction, one map, and a complete skirmish against AI. The deliberately small roster covers ground, naval and air movement, range, line of sight, vision, direct and indirect fire, formations, resource gathering, construction, production and victory/defeat.
+Two factions, six units and six buildings each, one map, and a skirmish against an AI. Campaign, multiplayer, heroes, further factions and large content catalogues are **out of scope**, not missing. [Vertical Slice](/docs/roadmap/vertical-slice) holds the exact boundary.
 
-Additional Cohors systems such as abilities, status effects, upgrades, unlocks, squads, capture points and task scheduling are used when they create meaningful gameplay and demonstrate useful framework integration.
+## How the pages are organised
 
-The project is not intended to be a complete game. Multiplayer, a campaign, broad content catalogs and commercial-scale production are outside the initial scope. Community contributions may expand the project beyond those boundaries.
+Each chapter starts with an overview, continues with one page per system, and ends in the detailed values. A fact lives on one page; other pages link to it.
 
-## Design chapters
+| Chapter | Answers |
+|---|---|
+| [Game Overview](/docs/game-design/game-overview) | What the demo is and who the player is |
+| [Core Gameplay](/docs/game-design/gameplay) | How a match feels from start to end |
+| [A Match in Pictures](/docs/game-design/tour) | What the current build looks like |
+| [Systems](/docs/game-design/systems) | The rules: match, economy, construction, production, combat, vision, tech, AI |
+| [Factions](/docs/game-design/factions) | Identity, doctrine and voice of each side |
+| [Units](/docs/game-design/units) | Roster, roles and the [stat baseline](/docs/game-design/units/unit-stat-baseline) |
+| [Buildings](/docs/game-design/buildings) | Roster, roles and the [stat baseline](/docs/game-design/buildings/building-stat-baseline) |
+| [Interface](/docs/game-design/interface) | HUD, controls, feedback and accessibility |
+| [Audio](/docs/game-design/audio) | Sound events, mix and announcers |
+| [Implementation](/docs/game-design/implementation) | Audit, decisions, traceability, Cohors dependency, project architecture |
 
-- [Game Overview](/docs/game-design/game-overview)
-- [Core Gameplay](/docs/game-design/gameplay)
-- [Framework Capability Map](/docs/game-design/framework-capability-map)
-- [Movement Domains and Engine Test Matrix](/docs/game-design/movement-domains-and-test-matrix)
-- [Economy and Progression](/docs/game-design/economy-and-progression)
-- [Combat Model](/docs/game-design/combat-model)
-- [Systems and Ability Design](/docs/game-design/systems-and-abilities)
-- [Factions](/docs/game-design/factions)
-- [Units](/docs/game-design/units)
-- [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline)
-- [Buildings](/docs/game-design/buildings)
-- [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline)
+Setting, look and content live next door: [World](/docs/world), [Art Direction](/docs/art-direction), [Asset Production](/docs/asset-production) and [Maps](/docs/maps).
+
+## Status words
+
+| Word | Meaning |
+|---|---|
+| **Established** | Decided. Changing it needs an entry in the [decision log](/docs/game-design/implementation/decisions) |
+| **Provisional** | Our best estimate until a playtest confirms it. Every number is provisional |
+| **Implemented** | In the game and covered by an automated test |
+| **Specified** | Complete enough to build, not built yet |
+
+The [traceability page](/docs/game-design/implementation/traceability) shows the state of every system.

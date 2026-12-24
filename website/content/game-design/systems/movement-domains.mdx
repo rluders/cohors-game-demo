@@ -1,0 +1,50 @@
+---
+title: Movement Domains
+description: How ground, water and air movement work and which boundaries they respect.
+---
+
+# Movement Domains
+
+**Purpose.** Three ways to cross the same map, each with its own routes, so that where an attack comes from is a question.
+
+**Status.** Established. Implemented.
+
+| Domain | Units | Moves over | Blocked by |
+|---|---|---|---|
+| `ground` | Workers, infantry, Heavy Tank, Colossus | Land | Water, ridges, buildings, resource nodes, the Rift structure |
+| `water` | Patrol Cutter, War Barge | Water | Land |
+| `air` | Interceptor, Storm Roc | Everything | The map edge |
+
+![A shipyard on the coast with three ships, two aircraft and a tank](/screenshots/domains.webp)
+
+## Rules
+
+- A unit belongs to one domain for its whole life. There is no transport, no amphibious movement and no landing.
+- Each domain has its own navigation grid of 1 m cells. An order to a point outside the domain leads to the nearest reachable point.
+- Units avoid others of their own domain. Aircraft and ground units pass each other freely.
+- Aircraft fly at a constant height above the map. The unit stat page gives it. Banking and bobbing are presentation.
+- A new building blocks the ground once the units inside its footprint have walked out.
+- Ships enter the game only at a coastal production building, on water.
+
+**Decision.** One flight height instead of altitude bands. Bands would need interface, orders and targeting rules for a roster of two aircraft.
+
+## Domains and target layers
+
+The domain of a unit decides its target layer: ground, naval or air. Which weapon reaches which layer is on the [stat page](/docs/game-design/units/unit-stat-baseline).
+
+## Test matrix
+
+| Case | Expected | Checked by |
+|---|---|---|
+| Ship leaves the shipyard with a rally point on land | Stays on water | Automated |
+| Direct fire across a ridge | Does not fire | Automated |
+| Indirect fire across a ridge with an aircraft spotting | Fires | Automated |
+| Interceptor ordered on a ground unit | Refused | Automated |
+| Heavy Tank ordered on an aircraft | Refused | Automated |
+| Large units through every lane of the map | No lasting jam | Playtest |
+| Two War Barges passing in a corridor | Both arrive | Playtest |
+
+## Failure conditions
+
+- **No path:** the unit goes as far as it can and becomes idle. It never teleports.
+- **Closed in by buildings:** construction keeps 1 m between buildings, so ground units of up to that width always find a way out. Vehicles can be walled in by their owner; selling is not available, so the way out is to destroy a building. Watch for it in playtests.

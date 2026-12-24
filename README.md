@@ -30,6 +30,10 @@
 
 ---
 
+![Two tanks and infantry fire at a group of orc warriors](./website/public/screenshots/combat.webp)
+
+The skirmish is playable from the first worker to victory or defeat. The art is not final and there is no sound yet. [See the match in pictures](https://rluders.github.io/cohors-game-demo/docs/game-design/tour).
+
 ## About the project
 
 **Cohors: Age of the Rift is an open-source, playable technology demonstration of the [Cohors Framework](https://github.com/rluders/cohors). It is not presented as a finished game or a commitment to produce a full commercial RTS.**
@@ -68,9 +72,9 @@ The [Cohors Framework](https://github.com/rluders/cohors) provides reusable syst
 
 - **Framework source:** [github.com/rluders/cohors](https://github.com/rluders/cohors)
 - **Framework documentation:** [rluders.github.io/cohors](https://rluders.github.io/cohors/)
-- **Game/framework integration map:** [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/framework-capability-map)
+- **Game/framework integration map:** [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/framework-capability-map)
 
-The project targets **Godot 4.8 .NET**. Consult the framework documentation and project setup instructions before attempting to build or run a local version.
+The project targets **Godot 4.8 .NET**. The game project and its setup steps are in [`godot/`](./godot/README.md).
 
 ## Documentation
 
@@ -79,7 +83,8 @@ The [project documentation site](https://rluders.github.io/cohors-game-demo/) is
 | Area | What you'll find |
 |---|---|
 | [Game Design](https://rluders.github.io/cohors-game-demo/docs/game-design) | Game overview, systems, combat, economy, progression and baseline data. |
-| [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/framework-capability-map) | Framework systems, integration responsibilities and known capability gaps. |
+| [How It Works](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/how-it-works) | The main systems explained: what Cohors does and what the game adds. |
+| [Framework Capability Map](https://rluders.github.io/cohors-game-demo/docs/game-design/implementation/framework-capability-map) | Framework systems, integration responsibilities and known capability gaps. |
 | [Art Direction](https://rluders.github.io/cohors-game-demo/docs/art-direction) | Visual identity, style rules and art-production standards. |
 | [ComfyUI Prompt Standard](https://rluders.github.io/cohors-game-demo/docs/art-direction/comfyui-prompt-standard) | Prompt conventions, generation workflows and quality gates. |
 | [Asset Production](https://rluders.github.io/cohors-game-demo/docs/asset-production) | Asset briefs and production specifications. |

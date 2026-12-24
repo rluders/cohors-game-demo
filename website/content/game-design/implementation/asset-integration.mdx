@@ -1,0 +1,50 @@
+---
+title: Asset Integration
+description: What a model needs to enter the game, and how the greybox gives way to it.
+---
+
+# Asset Integration
+
+Gameplay never waits for art. Every unit and building has a generated greybox of the right size until its model exists, and adding the model needs no code.
+
+## Steps
+
+1. The asset passes review as described in the [Production Workflow](/docs/asset-production/workflow).
+2. Export it as GLB following the table below.
+3. Save it as `godot/assets/models/<asset-id>/<asset-id>.glb`, in lower case.
+4. Run `python3 tools/run_tests.py assets` in `godot/`. It checks name, size and pivot.
+5. Look at it in `tests/sandbox/sandbox.tscn`, beside every other unit and building.
+6. Set the state of the asset in the [Asset Library](/docs/asset-production/asset-library).
+
+## Previews
+
+`python3 tools/preview_assets.py` copies unapproved candidates into `godot/assets/preview/`, to judge them at game scale and camera before they are approved. The folder is ignored by Git. For every asset the game takes the first that exists:
+
+1. the approved asset in `godot/assets/`
+2. the preview; for a unit without a model, its concept picture stands upright towards the camera and is mirrored to its facing
+3. the greybox or a plain icon
+
+## Requirements
+
+| Topic | Rule |
+|---|---|
+| Name | The asset ID of the stat page |
+| Scale | Metres. A building fills its footprint; overhang up to 1 m |
+| Axes | Front faces +Z in Godot, which is -Y in Blender. No corrective rotation |
+| Pivot | On the ground, at the centre |
+| Ground pad | Up to 5 cm thick |
+| Materials | One per kit asset: base colour, ORM, emission |
+| Collision | None in the file. Footprint and pick shape come from the game data |
+| Levels of detail | Generated on import |
+
+## Not connected yet
+
+| Need | Plan |
+|---|---|
+| Animations | People only bob as they walk. Clips `idle`, `move`, `attack`, `work`, `death`; an animation driver reads the unit's state |
+| Team colour | Mask in a texture channel, mixed in a shared shader |
+| Construction stages | A height cut driven by progress, instead of the greybox scale |
+| Muzzle and hit points | Empty nodes `muzzle` and `hit` in the model |
+| Terrain and props | `MapView` draws textured ground, water, rocks and plants from the map definition, with shapes made in code. Models of the environment briefs replace those shapes; the map definition stays the authority |
+
+These are tasks on the [Implementation Roadmap](/docs/roadmap/implementation).

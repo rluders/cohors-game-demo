@@ -1,0 +1,45 @@
+---
+title: Upgrades
+description: The six permanent upgrades, where they are researched and what they change.
+---
+
+# Upgrades
+
+**Purpose.** A late use for resources that strengthens a plan already chosen.
+
+**Status.** Specified, not implemented. This page is the only list of upgrades; every value is provisional.
+
+| Upgrade | ID | Faction | Researched at | Cost M/A | Time | Effect |
+|---|---|---|---|---:|---:|---|
+| Advanced Ballistics | `advanced_ballistics` | Dominion | Barracks | 120/30 | 40 s | Marksman damage +15 %, Infantry range +5 % |
+| Reinforced Chassis | `reinforced_chassis` | Dominion | Armored Hangar | 160/40 | 50 s | Heavy Tank health +12 % |
+| Stabilized Capacitors | `stabilized_capacitors` | Dominion | Depot | 100/60 | 45 s | Abilities cost 15 % less Aether, rounded up |
+| Tempered Aether Alloy | `tempered_alloy` | Clans | War Forge | 150/40 | 45 s | Warrior health +12 % |
+| Siege Resonance | `siege_resonance` | Clans | War Engine Foundry | 160/60 | 55 s | Colossus damage against buildings +15 % |
+| Brutal Momentum | `brutal_momentum` | Clans | War Forge | 100/30 | 35 s | Warrior speed +10 % |
+
+## Rules
+
+1. Research uses the production queue of its building, so it competes with units for time. It takes no supply.
+2. Cost is paid when queued and refunded in full when cancelled.
+3. Each upgrade is researched once per team and lasts for the match, even if the building is lost later.
+4. It applies at once to every living unit and to all future ones. A health upgrade raises maximum and current health by the same amount.
+5. If the building dies during research, the cost is lost.
+
+```text
+Locked ──building completed──▶ Available ──pay──▶ Queued ──▶ Researching ──▶ Owned
+                                   ▲                 │            │
+                                   └──── cancel, full refund ─────┘
+```
+
+**Decisions.** Stabilized Capacitors has nothing to change until [abilities](/docs/game-design/systems/abilities-and-effects) exist, so it ships with them. The first-hit bonus once proposed for Brutal Momentum was cut: it needs per-target memory for an effect nobody would notice.
+
+## Implementation notes
+
+Use Cohors attribute modifiers for the stat changes. Attack range changes must wait for the weapon to be idle, because changing it restarts the cooldown.
+
+## Acceptance criteria
+
+- A unit produced after research equals a unit that was alive during it.
+- Research, cancel and loss of the building leave the team stock balanced.
+- An owned upgrade cannot be bought twice, including from two buildings in the same step.

@@ -1,7 +1,4 @@
 {
   "title": "Roadmap",
-  "pages": [
-    "index",
-    "vertical-slice"
-  ]
+  "pages": ["index", "vertical-slice", "implementation"]
 }

@@ -1,68 +1,102 @@
 ---
 title: Unit Stat Baseline
-description: Provisional attributes, weapons, movement domains, counters and production data for the expanded roster.
+description: The authoritative unit values — health, weapons, movement, costs and counters — that the Godot project is generated from.
 ---
 
 # Unit Stat Baseline
 
-All values are **design proposals**, not Cohors defaults or playtested balance. They establish a coherent first data set for a playable technology demonstration. Simulation movement units and map scale must be confirmed before implementation.
+**Status: provisional values, established structure.** This page is the only home of unit numbers. Other pages explain intent and link here; they do not repeat values.
 
-## Attribute conventions
+The two tables marked *game data* are read by `godot/tools/build_content.py`, which writes `godot/content/units/`. A test fails when this page and the game data differ, so change a number here and run the tool. Column names and unit IDs are part of that contract.
 
-- Health and base damage are integer values.
-- Base damage is raw damage before the game-owned armor/damage resolver.
-- Attack cooldown is seconds; range is metres.
-- Movement speed is a relative starting proposal per domain, not a promise of a shared navigation implementation.
-- Sight radius is measured in world metres after map scale is fixed.
-- Costs are integer Materials/Aether.
-- Production time is queue duration; building work is separate.
-- Target layers are explicit: Ground, Naval, Air, Structure.
-- A weapon's LOS policy is Direct, Indirect, or Contact. Do not infer LOS from projectile visuals.
+## Conventions
 
-## Human Dominion
+- Health, damage and costs are integers. Damage is the raw value before the [damage matrix](/docs/game-design/systems/combat-model).
+- Range, sight, radius and altitude are metres. Speed is metres per second. Time and cooldown are seconds.
+- Range is measured on the ground plane from the attacker's centre to the target's centre, or to the nearest edge of a building footprint.
+- Targets lists every layer the weapon may hit. A layer that is not listed is never acquired and never damaged.
+- Asset IDs join a unit to its [asset brief](/docs/asset-production/units).
 
-| Unit | Domain | HP | Armor | Weapon / type | Damage | Targets | Range | Cooldown | Speed | Sight | Cost M/A | Time | Supply |
-|---|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| Engineer | Ground | 90 | Unarmored | Service carbine / Kinetic | 4 | Ground | 4.0 | 1.5 | 4.0 | 8 | 100/0 | 20s | 1 |
-| Infantry | Ground | 150 | Light | Assault rifle / Kinetic | 10 | Ground | 7.0 | 0.8 | 4.2 | 9 | 75/0 | 14s | 1 |
-| Marksman | Ground | 105 | Light | Precision rifle / Piercing | 32 | Ground, Structure | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 24s | 1 |
-| Heavy Tank | Ground | 720 | Heavy | Heavy cannon / Explosive | 95 | Ground, Structure | 9.0 | 3.0 | 2.8 | 250/50 | 45s | 3 |
-| Aegis Patrol Cutter | Naval | 480 | Medium | Stabilized deck cannon / Kinetic | 28 | Naval, Ground, Structure | 8.5 | 1.2 | 4.5 | 10 | 220/40 | 40s | 3 |
-| Vanguard Interceptor | Air | 220 | Light | Twin pulse cannons / Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34s | 2 |
+## Combat and production values (game data)
 
-## Orc Clans
+| Unit | ID | Asset | Faction | Domain | HP | Armor | Weapon | Damage type | Damage | Targets | Range | Cooldown | Speed | Sight | Cost M/A | Time | Supply |
+|---|---|---|---|---|---:|---|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| Engineer | `engineer` | H-DOM-UNIT-01 | Dominion | Ground | 90 | Unarmored | Service carbine | Kinetic | 4 | Ground | 4.0 | 1.5 | 4.0 | 8 | 100/0 | 20 | 1 |
+| Infantry | `infantry` | H-DOM-UNIT-02 | Dominion | Ground | 150 | Light | Assault rifle | Kinetic | 10 | Ground, Structure | 7.0 | 0.8 | 4.2 | 9 | 75/0 | 14 | 1 |
+| Marksman | `marksman` | H-DOM-UNIT-03 | Dominion | Ground | 105 | Light | Precision rifle | Piercing | 32 | Ground, Air, Structure | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 24 | 1 |
+| Heavy Tank | `heavy_tank` | H-DOM-UNIT-04 | Dominion | Ground | 720 | Heavy | Heavy cannon | Explosive | 95 | Ground, Naval, Structure | 9.0 | 3.0 | 2.8 | 9 | 250/50 | 45 | 3 |
+| Aegis Patrol Cutter | `patrol_cutter` | H-DOM-UNIT-05 | Dominion | Naval | 480 | Medium | Stabilized deck cannon | Kinetic | 28 | Ground, Naval, Structure | 8.5 | 1.2 | 4.5 | 10 | 220/40 | 40 | 3 |
+| Vanguard Interceptor | `interceptor` | H-DOM-UNIT-06 | Dominion | Air | 220 | Light | Twin pulse cannons | Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34 | 2 |
+| Builder | `builder` | O-CLN-UNIT-01 | Clans | Ground | 115 | Unarmored | Scrap launcher | Kinetic | 5 | Ground | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20 | 1 |
+| Warrior | `warrior` | O-CLN-UNIT-02 | Clans | Ground | 240 | Medium | Aether cleaver | Melee | 28 | Ground, Structure | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 | 1 |
+| Annihilator | `annihilator` | O-CLN-UNIT-03 | Clans | Ground | 260 | Medium | Siege harpoon | Piercing | 125 | Ground, Naval, Air, Structure | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32 | 2 |
+| Colossus | `colossus` | O-CLN-UNIT-04 | Clans | Ground | 980 | Heavy | Rift mortar | Siege | 180 | Ground, Structure | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55 | 5 |
+| Reefbreaker War Barge | `war_barge` | O-CLN-UNIT-05 | Clans | Naval | 650 | Heavy | Breach cannon | Siege | 75 | Ground, Naval, Structure | 7.0 | 3.2 | 3.2 | 9 | 260/50 | 48 | 4 |
+| Storm Roc | `storm_roc` | O-CLN-UNIT-06 | Clans | Air | 260 | Light | Aether javelin | Aether | 26 | Ground, Naval | 7.0 | 1.1 | 10.0 | 11 | 190/55 | 36 | 2 |
 
-| Unit | Domain | HP | Armor | Weapon / type | Damage | Targets | Range | Cooldown | Speed | Sight | Cost M/A | Time | Supply |
-|---|---|---:|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| Builder | Ground | 115 | Unarmored | Scrap launcher / Kinetic | 5 | Ground | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20s | 1 |
-| Warrior | Ground | 240 | Medium | Aether cleaver / Melee | 28 | Ground | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14s | 1 |
-| Annihilator | Ground | 260 | Medium | Siege harpoon / Piercing | 125 | Ground, Naval, Structure | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32s | 2 |
-| Colossus | Ground | 980 | Heavy | Rift mortar / Siege | 180 | Ground, Structure | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55s | 5 |
-| Reefbreaker War Barge | Naval | 650 | Heavy | Breach cannon / Siege | 75 | Naval, Ground, Structure | 7.0 | 3.2 | 3.2 | 9 | 260/50 | 48s | 4 |
-| Storm Roc | Air | 260 | Light | Aether javelin / Piercing | 26 | Ground, Naval | 7.0 | 1.1 | 10.0 | 11 | 190/55 | 36s | 2 |
+## Body and weapon delivery (game data)
 
-## Role and counter matrix
+| ID | Kind | Radius | Height | Altitude | Acceleration | Delivery | Projectile speed | Blast radius | Line of sight | Acquisition | Leash |
+|---|---|---:|---:|---:|---:|---|---:|---:|---|---:|---:|
+| `engineer` | Worker | 0.4 | 1.8 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 |
+| `infantry` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 9 | 8 |
+| `marksman` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 12 | 6 |
+| `heavy_tank` | Vehicle | 1.6 | 1.9 | 0 | 8 | Travelling | 28 | 1.2 | Direct | 10 | 10 |
+| `patrol_cutter` | Vehicle | 2.0 | 2.4 | 0 | 6 | Travelling | 30 | 0 | Direct | 10 | 12 |
+| `interceptor` | Vehicle | 1.8 | 1.6 | 8 | 18 | Travelling | 36 | 0 | Direct | 14 | 20 |
+| `builder` | Worker | 0.5 | 2.1 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 |
+| `warrior` | Soldier | 0.5 | 2.3 | 0 | 20 | Instant | 0 | 0 | Contact | 8 | 10 |
+| `annihilator` | Soldier | 0.6 | 2.4 | 0 | 14 | Travelling | 24 | 0 | Direct | 11 | 8 |
+| `colossus` | Vehicle | 2.0 | 4.5 | 0 | 6 | Arcing | 14 | 3.0 | Indirect | 12 | 8 |
+| `war_barge` | Vehicle | 2.4 | 2.8 | 0 | 5 | Travelling | 20 | 1.5 | Direct | 9 | 12 |
+| `storm_roc` | Creature | 1.8 | 1.6 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 |
 
-| Unit | Role | Strong against | Vulnerable to | Special rule |
-|---|---|---|---|---|
-| Engineer | Worker | Economy through construction and gathering | All combat roles | Minimal self-defense; avoid combat. |
-| Infantry | Frontline | Light ground units | Heavy armor, siege | Screens Marksmen. |
-| Marksman | Long-range direct fire | Exposed ground specialists | Flanks, melee, blocked LOS | Requires direct LOS. |
-| Heavy Tank | Armored breakthrough | Ground units, structures | Piercing anti-armor and siege | Ground vehicle with large footprint. |
-| Aegis Patrol Cutter | Naval patrol | Light ships, exposed coastal targets | Heavy naval siege and air attack | Water-only; direct-fire LOS. |
-| Vanguard Interceptor | Air superiority | Enemy aircraft | Ground anti-air (future), concentrated air fire | Air-only; cannot attack ground. |
-| Builder | Worker | Economy through construction and gathering | All combat roles | Minimal self-defense; avoid combat. |
-| Warrior | Close assault | Marksmen, exposed ranged ground units | Kiting, concentrated fire, area effects | Contact-range attack. |
-| Annihilator | Anti-armor direct fire | Heavy ground and naval targets | Flanks, fast disruption, air attack | Direct LOS; long range and slow cadence. |
-| Colossus | Ground siege | Structures and clustered ground forces | Fast flanks and focused anti-armor | Indirect arcing fire; requires target visibility, not direct LOS. |
-| Reefbreaker War Barge | Naval assault | Ships, coastal structures | Air superiority and focused naval fire | Water-only; slow, heavy siege profile. |
-| Storm Roc | Aerial strike | Ground and naval targets | Interceptors and concentrated anti-air | Air-only; cannot target aircraft. |
+- **Kind** decides who gathers and builds (Worker) and what can be repaired (Vehicle).
+- **Radius** is the collision and separation radius. **Height** sizes the greybox and matches the asset briefs.
+- **Acquisition** is how far an idle or attack-moving unit looks for a target. **Leash** is how far it may chase from where it stood.
+- **Direct** needs a clear line of fire. **Contact** is melee and ignores it. **Indirect** needs the target to be visible, not a clear line.
+- Blast damage falls off linearly to the edge, spares friends and respects the weapon's target layers.
 
-## Validation priorities
+## Counters
 
-1. Verify domain movement and collision before tuning speed.
-2. Marksman and Annihilator must stop firing through opaque blockers.
-3. Colossus indirect fire must obey target visibility, range and projectile collision rules.
-4. Interceptor must be able to engage aircraft while ground-only weapons reject air targets.
-5. Naval units must be unable to cross land and must have viable coastal production exits.
-6. Validate counters and time-to-kill with repeatable skirmish scenarios; all values remain provisional.
+| Unit | Role | Strong against | Countered by |
+|---|---|---|---|
+| Engineer, Builder | Economy and construction | — | Everything; protect them |
+| Infantry | Frontline, screens Marksmen | Light ground units | Heavy armor, siege blasts |
+| Marksman | Long-range precision, Dominion ground anti-air | Exposed specialists, Storm Rocs | Flanks, melee, broken line of sight |
+| Heavy Tank | Armored breakthrough | Grouped ground units, structures | Annihilators, Colossus blasts |
+| Aegis Patrol Cutter | Fast naval patrol | Units caught on the shore | Annihilators, Storm Roc, War Barge at close range |
+| Vanguard Interceptor | Air superiority; fast scout | Storm Roc | Annihilators, the only Clan anti-air |
+| Warrior | Close assault | Marksmen, any exposed ranged unit | Kiting, focused fire, blasts |
+| Annihilator | Anti-armor, Clan anti-air | Tanks, ships, aircraft | Infantry in numbers, flanks |
+| Colossus | Siege | Structures, clustered ground units | Fast flanks, Marksman focus fire |
+| Reefbreaker War Barge | Coastal siege | Ships, coastal structures | Heavy Tanks on the shore, Cutters that keep their range |
+| Storm Roc | Air strike | Workers, ships, isolated ground units | Interceptors, Marksmen |
+
+Every unit has at least one counter the enemy can build from its **first or second production tier**, so no unit forces a specific late structure.
+
+## Reading the numbers
+
+Time to kill at full accuracy, before chase time, after the damage matrix:
+
+| Attacker → target | Damage per hit | Hits | Seconds |
+|---|---:|---:|---:|
+| Infantry → Warrior | 9 | 27 | 20.8 |
+| Warrior → Infantry | 31 | 5 | 4.8 |
+| Annihilator → Heavy Tank | 188 | 4 | 10.8 |
+| Heavy Tank → Annihilator | 95 | 3 | 6.0 |
+| Marksman → Storm Roc | 32 | 9 | 19.2 |
+| Interceptor → Storm Roc | 18 | 15 | 9.1 |
+| Colossus → Barracks | 315 | 4 | 13.5 |
+| Warrior → Command Center | 10 | 180 | 214.8 |
+
+A Warrior beats Infantry one on one in contact. That is intended: Infantry win by firing while the Warrior closes 7 m (about 1.7 s) and by outnumbering it. Whether that is enough is the **first balance question to playtest**.
+
+## Validation order
+
+1. Domains, collision and speed.
+2. Line of fire for every Direct weapon.
+3. Colossus: visible target, range, blast.
+4. Target layers: ground-only weapons ignore aircraft, Interceptors ignore the ground.
+5. Ships stay in water and have usable coastal exits.
+6. Counters and time to kill in repeated skirmishes.

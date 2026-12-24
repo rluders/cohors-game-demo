@@ -1,0 +1,54 @@
+---
+title: Traceability
+description: Every system with its specification, code, assets, tests and state.
+---
+
+# Traceability
+
+Paths are relative to `godot/`. **Implemented** means the acceptance criteria that a machine can check are covered by a passing test.
+
+## Systems
+
+| System | Code | Test suite | State | Missing |
+|---|---|---|---|---|
+| [Match Flow](/docs/game-design/systems/match-flow) | `game/core/`, `game/ui/` | `test_match`, `test_full_match`, `test_player_input` | Implemented | – |
+| [Commands](/docs/game-design/systems/commands) | `game/commands/` | `test_match`, `test_player_input` | Implemented | – |
+| [Economy](/docs/game-design/systems/economy) | `game/systems/economy/` | `test_economy` | Implemented | – |
+| [Construction](/docs/game-design/systems/construction) | `game/systems/construction/`, `placement_controller.gd` | `test_construction`, `test_player_input` | Implemented | – |
+| [Production](/docs/game-design/systems/production) | `game/systems/production/` | `test_economy` | Implemented | – |
+| [Tech Tree](/docs/game-design/systems/tech-tree) | `construction_service.gd` | `test_content`, `test_construction` | Implemented | – |
+| [Movement Domains](/docs/game-design/systems/movement-domains) | `game/systems/navigation/` | `test_economy`, `test_combat` | Implemented | Playtest of lanes |
+| [Vision](/docs/game-design/systems/vision) | `match_world.gd` | `test_vision`, `test_combat` | Implemented | – |
+| [Combat](/docs/game-design/systems/combat-model) | `game/systems/combat/` | `test_combat` | Implemented | Impact for each damage type |
+| [Rift Site](/docs/game-design/systems/rift-site) | `game/systems/objectives/` | `test_match` | Implemented | – |
+| [AI Opponent](/docs/game-design/systems/ai-opponent) | `game/ai/` | `test_ai`, `test_full_match` | Experimental | Air, sea, scouting, retreat, difficulty |
+| [Interface](/docs/game-design/interface) | `game/ui/`, `game/camera/` | `test_player_input` | Functional | Approved pictures, settings screen |
+| [Upgrades](/docs/game-design/systems/upgrades) | – | – | Specified | All |
+| [Abilities and Effects](/docs/game-design/systems/abilities-and-effects) | `game/systems/abilities/` | `test_abilities` | Tier 1 implemented | Tiers 2 and 3 |
+| [Effects](/docs/asset-production/effects) | `game/entities/` | Checked by eye | In the game | Impact for each damage type |
+| [Audio](/docs/game-design/audio) | – | – | Specified | All |
+
+## Content
+
+| Specification | Generated content | Asset briefs | Models in the game |
+|---|---|---|---|
+| [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline) | `content/units/` | [Units](/docs/asset-production/units), [Vehicles](/docs/asset-production/vehicles) | 0 of 12 approved; preview: 2 models, 10 pictures |
+| [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline) | `content/buildings/` | [Buildings](/docs/asset-production/buildings) | 0 of 12 approved; preview: 12 models |
+| Rule tables of the system pages | `content/rules.tres` | – | – |
+| Damage matrix | `content/combat/damage_matrix.tres` | – | – |
+| [Rift Basin](/docs/maps/rift-basin) | `content/maps/rift_basin.tres`, written by hand | [Environments](/docs/asset-production/environments) | Shapes made in code; preview: 10 textures |
+| [Interface](/docs/game-design/interface) | – | [UI](/docs/asset-production) | Vector frames, icons, cursors; preview: portraits, menu and loading pictures |
+
+The asset ID in the stat table joins the four columns: the same ID names the brief, the model file and the game data.
+
+## Checks that keep this true
+
+| Check | Catches |
+|---|---|
+| `tools/build_content.py --check` | A design table and the game content differ |
+| `tools/sync_addons.py --check` | Cohors is not the pinned version |
+| `test_content` | A unit nobody can produce, a missing scene, an unfair map |
+| `test_assets` | A model with a wrong name, size or pivot |
+| `test_combat` | The published time-to-kill table no longer holds |
+
+`tools/check.sh` runs all of them.

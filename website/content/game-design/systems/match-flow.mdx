@@ -1,0 +1,52 @@
+---
+title: Match Flow
+description: Setup, victory and defeat, pause, surrender and the end screen.
+---
+
+# Match Flow
+
+**Purpose.** One clear goal, reachable in one sitting: destroy the enemy headquarters.
+
+**Status.** Established. Implemented.
+
+## States
+
+```text
+Main menu ──choose faction──▶ Playing ◀──Esc──▶ Paused ──main menu──▶ Main menu
+                                 │                 │
+                     headquarters destroyed    surrender
+                                 └────────┬────────┘
+                                          ▼
+                              Ended ──play again / main menu──▶
+```
+
+## Setup
+
+- The player picks a faction; the AI plays the other one.
+- The player starts in the west of [Rift Basin](/docs/maps/rift-basin), the AI in the east.
+- Each side has its headquarters, the starting workers already gathering, and the starting resources from [Economy](/docs/game-design/systems/economy).
+
+![The first seconds of a match: a Command Center and workers at a Materials node](/screenshots/opening.webp)
+
+## End
+
+| Event | Result |
+|---|---|
+| Enemy headquarters destroyed | Victory |
+| Own headquarters destroyed | Defeat |
+| Both destroyed in the same step | Draw |
+| Surrender | Defeat |
+
+The result is final in the step it happens. The simulation stops and the end screen shows the result and the match time.
+
+**Decisions.** There is no time limit: the outer nodes and the Rift Site already force an ending. Destroying every unit does not end a match, because the headquarters can rebuild. The headquarters cannot be built, so it cannot be replaced.
+
+## Pause
+
+The match can be paused at any time. Nothing advances and no orders are accepted while paused.
+
+## Acceptance criteria
+
+- A match starts with either faction and can end in victory, defeat and surrender.
+- No order, death or income happens after the match has ended.
+- *Play again* starts a clean match with the same faction.

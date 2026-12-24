@@ -1,0 +1,56 @@
+---
+title: Feedback and Accessibility
+description: How the game confirms, warns and stays readable for everyone.
+---
+
+# Feedback and Accessibility
+
+## Feedback rules
+
+1. Every order gives a visible or audible answer within 100 ms.
+2. What the player did, what the enemy did, and what needs attention look different from each other.
+3. An effect never hides the unit it belongs to.
+
+| Moment | On screen | State |
+|---|---|---|
+| Selected | Ring around the entity, health bar | Implemented |
+| Damaged | Health bar | Implemented |
+| Order given | Short marker at the target: a light ring for move, a red cross for attack and attack-move | Implemented |
+| Building with a rally point selected | Ring at the rally point and a line to it | Implemented |
+| Ability active | Icon above the unit and a shape at its feet: a star for a boost, a broken ring for a weakness | Implemented |
+| Placement | Green or red ghost with the reason | Implemented |
+| Under construction | The building rises with progress | Implemented |
+| Rift Site | Ring in the colour of the owner; blinks white when contested | Implemented |
+| Instant shot | Muzzle flash and tracer | Implemented |
+| Impact | Sparks | Implemented |
+| Blast, destroyed vehicle or building | [Explosion](/docs/asset-production/effects) | Implemented |
+| Destroyed vehicle or building | [Debris](/docs/asset-production/effects) in the materials of its faction | Implemented |
+| Dead soldier or worker | [Splat](/docs/asset-production/effects) for ten seconds | Implemented |
+| Building below 35 % health | [Fire and smoke](/docs/asset-production/effects) | Implemented |
+| Rift Site captured | Lightning and a ring in the owner's colour | Implemented |
+| Damage type | An impact of its own for each | Specified |
+
+## Alerts
+
+| Alert | Limit |
+|---|---|
+| Your units are under attack / Your base is under attack | Once every 10 s |
+| *Building* completed | Every time |
+| Storage full | Once until there is space again |
+| Rift Site captured, lost, held by the enemy | Every change |
+| Not enough *resource*, Queue full, placement reasons | On the refused action |
+
+One alert is shown at a time; a newer one replaces it.
+
+## Accessibility
+
+| Need | Rule | State |
+|---|---|---|
+| Colour vision | Team colours differ in brightness as well as hue. No state is told by colour alone: blocked actions carry text, health has a bar length | Partly implemented |
+| Reading | Text is 16 px or larger at 1920×1080 and scales with the window | Implemented |
+| Hearing | Every sound alert has a text alert | Implemented by design: text comes first |
+| Motor | Everything needed to play works with a mouse alone | Implemented: orders are on the command card |
+| Photosensitivity | No flash faster than 3 per second or covering a quarter of the screen | Implemented |
+| Pace | Pause at any time | Implemented |
+
+A settings screen (volume, interface scale, scroll speed, edge scrolling on or off, key binding) is specified as the next interface task.

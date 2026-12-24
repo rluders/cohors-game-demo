@@ -13,22 +13,25 @@ The map must teach the player the core match loop without a tutorial campaign: s
 
 ## Layout contract
 
-Use a mirrored east-west layout for the first balance pass. Environmental dressing may vary locally, but starting distances, resource access, lane lengths, and major cover opportunities must remain equivalent.
+The layout is mirrored east to west. Environmental dressing may vary locally, but starting distances, resource access, lane lengths and major cover must remain equivalent. A test checks the mirror.
 
-For the greybox, describe positions in normalized map coordinates: (0,0) is the top-left corner and (100,100) is the bottom-right corner. These coordinates describe layout relationships, not engine units or final world dimensions.
+**The implemented greybox is the authority for geometry:** `godot/content/maps/rift_basin.tres`. It measures 192 × 192 m. Positions below are metres from the north-west corner, x to the east and y to the south.
 
-| Landmark | Normalized position | Purpose |
+| Landmark | Position | Purpose |
 | --- | ---: | --- |
-| Dominion base anchor | (12, 50) | West starting area |
-| Clan base anchor | (88, 50) | East starting area |
-| Dominion starting Materials | (10, 34) | Safe initial economy |
-| Clan starting Materials | (90, 34) | Mirrored safe initial economy |
-| Central Aether deposit | (50, 50) | Main contested objective |
-| North contested Materials | (50, 16) | Optional expansion |
-| South contested Materials | (50, 84) | Optional expansion |
-| Ancient Rift structure | (50, 50) | Primary visual landmark |
+| Player start | (23, 96) | Headquarters, west |
+| AI start | (169, 96) | Headquarters, east |
+| West home Materials | (16, 76), (30, 76) | Safe initial economy |
+| East home Materials | (176, 76), (162, 76) | Mirrored |
+| Home Aether seams | (23, 116), (169, 116) | Small, opens the tech tree |
+| North contested Materials | (92, 36), (100, 36) | Expansion |
+| South contested Materials | (92, 156), (100, 156) | Expansion |
+| Rift Site | (96, 96), radius 8 | [Control point](/docs/game-design/systems/rift-site), main objective and landmark |
+| Ridges | Four of 30 × 10 between the lanes, four of 5 × 5 around the centre; 4 m high | Block movement, sight and direct fire |
+| Water | Bands of 26 m along the north and south edges, with coves | Naval routes |
+| Coastal build sites | 7 × 7 at x 20 and 165, on both shores | The only places for a Shipyard or Tide Forge |
 
-Resource node counts and yields must be identical by travel time and practical accessibility. The two side deposits should be mirrored in final placement even if the greybox uses simplified markers.
+Some passages below describe the original proposal in normalized coordinates from 0 to 100. Where they differ from this table, the table wins. In particular, the centre is a control point and not a deposit that workers harvest.
 
 ## Tactical routes
 
@@ -150,7 +153,7 @@ Air units use the same overall map footprint but occupy a distinct movement laye
 - Clear target eligibility: the Vanguard Interceptor is air-to-air; the Storm Roc attacks ground and naval targets.
 - Ground-only obstacles must not silently block aircraft movement; anti-air target visibility must be evaluated by the game's domain-aware targeting policy.
 
-Altitude values, collision volumes and line-of-sight rules are engine/game integration decisions and remain unspecified until tested. Do not encode arbitrary numeric heights into the art greybox.
+These questions are now answered in [Movement Domains](/docs/game-design/systems/movement-domains): one constant flight height, no airspace restrictions, and ridges that aircraft see and shoot over.
 
 ### Cross-domain encounter tests
 
@@ -215,7 +218,7 @@ The three current visual studies are published directly from `website/public/ass
 
 ## Visual layout studies
 
-These three diagrams are the current visual references for the Rift Basin layout. They are concept/design studies; the geometry, route widths and balance remain subject to greybox and playtest validation.
+These three diagrams are studies for the look and flow of Rift Basin. **They show a diagonal arrangement of the bases, which is not the one in the game:** the bases are in the west and the east, as in the [layout contract](#layout-contract). They are concept/design studies; the geometry, route widths and balance remain subject to greybox and playtest validation.
 
 ### Symbolic macro-layout
 

@@ -1,0 +1,4 @@
+{
+  "title": "Implementation",
+  "pages": ["index", "traceability", "how-it-works", "godot-architecture", "cohors-dependency", "framework-capability-map", "asset-integration", "decisions", "audit"]
+}

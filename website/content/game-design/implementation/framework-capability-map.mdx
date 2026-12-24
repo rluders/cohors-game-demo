@@ -1,0 +1,61 @@
+---
+title: Framework Capability Map
+description: What Cohors provides, what the game adds on top, and the gaps found while integrating it.
+---
+
+# Framework Capability Map
+
+Checked against the source of the [pinned commit](/docs/game-design/implementation/cohors-dependency#current-pin), and by using it. Cohors is before 0.1.0, so its API may still change.
+
+## Used by the game
+
+| Need | Cohors provides | The game adds |
+|---|---|---|
+| Identity, teams | `EntityRegistry`, `BaseEntity`, `EntityId` | Unit and building classes |
+| Selection, groups | `SelectionManager`, selection box, control groups | When a click belongs to the world |
+| Orders | `CommandManager`, validation, order policies | What each order means for a unit; hidden targets are refused |
+| Formations | `FormationLayout`, slot assignment | Spacing |
+| Movement | `MovementSystem`, profiles, domains | Three grids built from the map |
+| Vision | `VisionManager`, fog, minimap | Map size, ridges and their heights, minimap background |
+| Damage, armor | `DamageableComponent`, damage type matrix | The matrix values |
+| Weapons | `AttackComponent`, projectiles, blasts, target layers, acquisition, stances | Attacks on buildings |
+| Abilities | `AbilityRuntimeBridge`: validation, cooldowns, cost reservation | Payment, handlers, effect timing |
+| Speed changes | `AttributeBridge`, bound to `MovementSystem` | When a modifier starts and ends |
+| Combat effects | `CombatFx3D` | Particle size, explosions |
+| Resources | `EconomyModule`, `HarvestModel`, `TaskSchedulerModel` | Worker policy, walking, storage caps |
+| Supply | `PopulationModule` | Values |
+| Construction | `ConstructionBridge` | Placement world, rules, payment, repair |
+| Production | `ProductionComponent` | Payment, spawning, blocked exits, rally meaning |
+| Rift Site | `ControlPointsBridge`, `OwnershipService` | Presence rules, Aether grant |
+| Victory | `MatchRulesBridge` | Headquarters as key entity, surrender |
+
+## Available, not used yet
+
+| Capability | Waits for |
+|---|---|
+| Upgrades, unlocks | [Upgrades](/docs/game-design/systems/upgrades) |
+| Simulation-only entities, MultiMesh presentation | A need for several hundred units |
+| Squads, logistics graph, containers | Nothing in this slice |
+
+## Not provided, by design
+
+AI opponent, HUD, audio, menus and match setup are the game's work.
+
+## Workarounds
+
+What we had to go around, and the Cohors issue or pull request that removes the need. When one is merged, move the pin and delete the workaround.
+
+| # | Observation | Workaround | Would help | Cohors |
+|---|---|---|---|---|
+| 1 | Attack range is measured to the centre of the target, and `AttackTarget` accepts only units | `CombatService` resolves attacks on buildings against the footprint edge | Optional target footprint | [#380](https://github.com/rluders/cohors/issues/380) |
+| 2 | Edge scrolling compares the mouse position in interface units with the window size in pixels, so the camera drifts whenever the interface is scaled | `IsoCameraRig` replaces the movement code | Use the visible rectangle of the viewport | [#381](https://github.com/rluders/cohors/issues/381) |
+| 3 | `CameraController` supports perspective zoom only | Same class overrides the zoom | Orthographic option | [#382](https://github.com/rluders/cohors/issues/382) |
+| 4 | `SelectionManager` polls the mouse button, so clicks on the interface change the selection | The match scene runs it only for clicks that began on the world | Handle selection in `_unhandled_input` | [#383](https://github.com/rluders/cohors/issues/383) |
+| 5 | A stock has a fixed capacity | `TeamLedger` opens a new stock and moves the content when storage changes | A method to change the capacity | [#384](https://github.com/rluders/cohors/issues/384) |
+| 6 | Changing a weapon's values restarts its cooldown | Effects scale the time passed to `AttackComponent.tick`. Upgrades will need the same | Keep the cooldown | [#385](https://github.com/rluders/cohors/issues/385) |
+| 7 | The minimap background is a plain rectangle | The HUD draws the terrain into it | A background texture property | [#386](https://github.com/rluders/cohors/issues/386) |
+| 8 | Vision, production and weapon cooldowns advance by themselves | The match turns that off and advances them in its own order | One documented switch, as `MovementSystem.auto_step` | [#387](https://github.com/rluders/cohors/issues/387) |
+| 9 | `EconomyModule` and `PopulationModule` are not global classes | Loaded by path | Mark them as global classes | [#388](https://github.com/rluders/cohors/issues/388) |
+| 10 | The status effect system has no GDScript bridge | `AbilityService` times the effects and adds and removes the modifiers | A bridge like the one for abilities | [#389](https://github.com/rluders/cohors/issues/389) |
+| 11 | `CombatFx3D` draws every particle one metre wide: its billboard material ignores the particle scale | The match sets `billboard_keep_scale` on its materials and enlarges the emitters | Set it in `CombatFx3D`, and offer a size factor | [#373](https://github.com/rluders/cohors/pull/373), merged; size factor in [#376](https://github.com/rluders/cohors/issues/376) |
+| 12 | `VisionManager.height_aware` has no effect until `environment` is set, and nothing says so while the game runs: ridges blinded our aircraft | The match builds a second grid with the cells of the vision grid, only to carry the ridge heights | A warning, and a way to give heights to blocked cells directly | Not reported yet |
