@@ -1,0 +1,60 @@
+---
+title: Coastal Shipyard
+description: Naval production.
+---
+
+![Coastal Shipyard](/assets/previews/h-dom-bld-06/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · Coastal · H-DOM-BLD-06
+
+The Coastal Shipyard launches Patrol Cutters. It stands only on an authored coastal build site and must touch navigable water.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 1200 | Fortified | 7 × 6 m | 10 m | 220 Materials, 20 Aether | 230 | 0 | 0 | No |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| [Barracks](/docs/game-design/buildings/human-dominion/barracks) | [Aegis Patrol Cutter](/docs/game-design/units/human-dominion/aegis-patrol-cutter) | – |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** shore-integrated dry dock with a long water-facing slipway, compact fabrication hall and crane. The footprint deliberately straddles a land/water boundary. Signature: A tall open-frame gantry crane straddling a dry dock that opens onto the water edge of its pad, with a compact fabrication hall on the land side; reads as a crane-and-dock, not a building.
+
+**Forms/materials:** reinforced quay, dry-dock gate, launch rails, hull cradle, gantry crane, service gantries and protected Aether power. Concrete, steel, ceramic panels and blue/white maritime markings.
+
+**Activity/damage:** crane movement, water gate opening, hull assembly, launch sequence and flooding/damage state. The water exit must be visually obvious and large enough for the Cutter. Views: top footprint, waterline side, front, isometric, dock detail, launch state and damaged state.
+
+## H-DOM-BLD-06 — Reference art
+
+{/* ref-candidates:H-DOM-BLD-06:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-BLD-06 Coastal Shipyard — Master concept sheet](/assets/previews/h-dom-bld-06/con01.webp)
+
+*H-DOM-BLD-06-CON-01 · Master concept sheet*
+
+| H-DOM-BLD-06-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-BLD-06-CON-03 · Orthographic modeling views | H-DOM-BLD-06-CON-04 · PBR material board | H-DOM-BLD-06-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![H-DOM-BLD-06 Coastal Shipyard — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-bld-06/hero01.webp) | ![H-DOM-BLD-06 Coastal Shipyard — Orthographic modeling views](/assets/previews/h-dom-bld-06/ort01.webp) | ![H-DOM-BLD-06 Coastal Shipyard — PBR material board](/assets/previews/h-dom-bld-06/mat01.webp) | ![H-DOM-BLD-06 Coastal Shipyard — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-bld-06/wire01.webp) |
+{/* ref-candidates:H-DOM-BLD-06:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-BLD-06 — Coastal Shipyard
+
+```text
+Production concept sheet for a Human Dominion coastal shipyard integrated into a shoreline, with reinforced quay, water-facing dry dock, slipway, hull cradle, gantry crane and compact fabrication hall. Footprint visibly straddles land/water; launch channel connects to open water. Concrete, steel, ceramic panels and blue/white maritime markings. Signature silhouette: a tall open-frame gantry crane straddling a dry dock that opens onto the water edge of its pad, with a compact fabrication hall on the land side; reads as a crane-and-dock, not a building. Exterior details: dry dock gate at the water edge, slipway with hull cradle, gantry crane; show the waterline elevation.
+```

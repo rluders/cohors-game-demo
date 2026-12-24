@@ -1,0 +1,62 @@
+---
+title: Warehouse
+description: Resource storage and economy support.
+---
+
+![Warehouse](/assets/previews/o-cln-bld-04/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · Land · O-CLN-BLD-04
+
+The Warehouse stores gathered Materials and Aether and serves as the delivery point for Builders. It should feel like a reinforced industrial storehouse adapted to Clan construction methods.
+
+The Warehouse is also the Clans' supply building: one structure does the work of the Dominion's Farm and Depot, at a higher price and with more to lose.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 900 | Fortified | 5 × 5 m | 8 m | 180 Materials | 200 | 10 | 1000 | Yes |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| [War Hall](/docs/game-design/buildings/orc-clans/war-hall) | – | – |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** broad grounded storehouse with reinforced roof, loading face and coherent irregular storage masses. Signature: A low earth-sheltered storehouse half-buried behind stone berms, with a single cargo hoist arm and stacked sealed Aether casks outside; the lowest Clan building.
+
+**Forms/materials:** storage bays, braces, cargo hoist, material stacks and protected Aether containers. Dark iron, stone, heavy timber or engineered organic composites and amber indicators.
+
+**Activity/damage:** hoist, cargo handling, container status and controlled resource spill. Views: footprint, elevations, isometric, loading interaction and damaged state.
+
+## O-CLN-BLD-04 — Reference art
+
+{/* ref-candidates:O-CLN-BLD-04:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-BLD-04 Warehouse — Master concept sheet](/assets/previews/o-cln-bld-04/con01.webp)
+
+*O-CLN-BLD-04-CON-01 · Master concept sheet*
+
+| O-CLN-BLD-04-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-BLD-04-CON-03 · Orthographic modeling views | O-CLN-BLD-04-CON-04 · PBR material board | O-CLN-BLD-04-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![O-CLN-BLD-04 Warehouse — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-bld-04/hero01.webp) | ![O-CLN-BLD-04 Warehouse — Orthographic modeling views](/assets/previews/o-cln-bld-04/ort01.webp) | ![O-CLN-BLD-04 Warehouse — PBR material board](/assets/previews/o-cln-bld-04/mat01.webp) | ![O-CLN-BLD-04 Warehouse — 3D wireframe line drawing (hero angle)](/assets/previews/o-cln-bld-04/wire01.webp) |
+{/* ref-candidates:O-CLN-BLD-04:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-BLD-04 — Warehouse
+
+```text
+Production concept sheet for an Orc Clan resource warehouse, broad grounded storehouse with reinforced low roof, clear loading face, external braces, cargo hoist and protected Aether containers. Dark steel, rough stone, timber, bone props, hide and leather seals and amber indicators. Organized storage, readable footprint. Signature silhouette: a low earth-sheltered storehouse half-buried behind stone berms, with a single cargo hoist arm and stacked sealed Aether casks outside; the lowest Clan building. Exterior details: loading face with cargo hoist, sealed Aether casks, worker delivery point.
+```

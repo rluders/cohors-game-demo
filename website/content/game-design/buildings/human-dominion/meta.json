@@ -1,0 +1,11 @@
+{
+  "title": "Human Dominion",
+  "pages": [
+    "command-center",
+    "barracks",
+    "farm",
+    "depot",
+    "armored-hangar",
+    "coastal-shipyard"
+  ]
+}

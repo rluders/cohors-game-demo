@@ -48,6 +48,12 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
         run: npm run build
 
+      - name: Forward the addresses of moved pages
+        working-directory: website
+        env:
+          NEXT_PUBLIC_BASE_PATH: /cohors-game-demo
+        run: node scripts/redirects.mjs
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,64 @@
+---
+title: Armored Hangar
+description: Heavy ground and air production.
+---
+
+![Armored Hangar](/assets/previews/h-dom-bld-05/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · Land · H-DOM-BLD-05
+
+The Armored Hangar produces Heavy Tanks and Vanguard Interceptors. One structure opening two paths is the Dominion's flexibility: scouting the Hangar does not tell the enemy which one is coming.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 1300 | Fortified | 7 × 7 m | 9 m | 240 Materials, 30 Aether | 260 | 0 | 0 | No |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| [Barracks](/docs/game-design/buildings/human-dominion/barracks) | [Heavy Tank](/docs/game-design/units/human-dominion/heavy-tank), [Vanguard Interceptor](/docs/game-design/units/human-dominion/vanguard-interceptor) | – |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Upgrades
+
+- **Reinforced Chassis** (planned [upgrade](/docs/game-design/systems/upgrades)): researched here.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** wide-span modular hangar with two clearly distinct zones: a ground vehicle assembly bay and a vertical aircraft service/launch apron. It must not look like a generic warehouse. Signature: Two clearly separate zones on a square pad, a barrel-vaulted ground assembly bay with a full-width armored door and a raised circular VTOL pad on a pylon at one corner; the widest roof span in the faction.
+
+**Forms/materials:** reinforced vehicle doors, overhead gantry, VTOL service pad, aircraft lift/maintenance rig, protected power and safety markings. White/grey ceramic panels, steel trusses, blue/cyan landing guidance and concrete apron.
+
+**Activity/damage:** gantry movement, vehicle assembly lights, aircraft lift/VTOL checks, hangar door cycles and damaged roof sections. Show the vehicle exit and air takeoff area as separate, unobstructed paths. Views: top footprint, front, side, isometric, vehicle bay, aircraft pad and damaged state.
+
+## H-DOM-BLD-05 — Reference art
+
+{/* ref-candidates:H-DOM-BLD-05:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-BLD-05 Armored Hangar — Master concept sheet](/assets/previews/h-dom-bld-05/con01.webp)
+
+*H-DOM-BLD-05-CON-01 · Master concept sheet*
+
+| H-DOM-BLD-05-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-BLD-05-CON-03 · Orthographic modeling views | H-DOM-BLD-05-CON-04 · PBR material board | H-DOM-BLD-05-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![H-DOM-BLD-05 Armored Hangar — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-bld-05/hero01.webp) | ![H-DOM-BLD-05 Armored Hangar — Orthographic modeling views](/assets/previews/h-dom-bld-05/ort01.webp) | ![H-DOM-BLD-05 Armored Hangar — PBR material board](/assets/previews/h-dom-bld-05/mat01.webp) | ![H-DOM-BLD-05 Armored Hangar — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-bld-05/wire01.webp) |
+{/* ref-candidates:H-DOM-BLD-05:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-BLD-05 — Armored Hangar
+
+```text
+Production concept sheet for a Human Dominion combined armored vehicle and VTOL assembly hangar, wide-span modular facility with two separated zones: ground tank assembly bay and aircraft service/takeoff apron. Visible overhead gantry, reinforced doors, aircraft lift, marked clearance zone and protected power. White/grey ceramic panels, precision steel trusses, blue/cyan guidance lights. Signature silhouette: two clearly separate zones on a square pad, a barrel-vaulted ground assembly bay with a full-width armored door and a raised circular VTOL pad on a pylon at one corner; the widest roof span in the faction. Exterior details: armored vehicle door, VTOL pad with lift, overhead gantry.
+```

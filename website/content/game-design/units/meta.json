@@ -1,4 +1,9 @@
 {
   "title": "Units",
-  "pages": ["index", "human-units", "orc-units", "unit-stat-baseline"]
+  "pages": [
+    "index",
+    "human-dominion",
+    "orc-clans",
+    "unit-stat-baseline"
+  ]
 }

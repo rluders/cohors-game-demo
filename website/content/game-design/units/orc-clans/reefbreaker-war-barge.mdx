@@ -1,0 +1,63 @@
+---
+title: Reefbreaker War Barge
+description: Heavy naval assault and coastal siege.
+---
+
+![Reefbreaker War Barge](/assets/previews/o-cln-unit-05/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Naval](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-05
+
+The War Barge breaks ships and structures within reach of the shore. It is slow and outranged by the Cutter, so it needs to choose its approach or bring the Storm Roc.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 650 | Heavy | 3.2 m/s | 9 m | 4 | 260 Materials, 50 Aether | 48 s | [Tide Forge](/docs/game-design/buildings/orc-clans/tide-forge) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Breach cannon | 75 Siege | 7.0 m | 3.2 s | Ground, Naval, Structure | Direct | 1.5 m |
+
+**Strong against:** Ships, coastal structures  
+**Countered by:** Heavy Tanks on the shore, Cutters that keep their range
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** broad, low war barge with blunt reinforced prow, layered side armor and a raised forward breach cannon. The hull must be unmistakably waterborne and wider/heavier than the Dominion cutter.
+
+**Forms and materials:** sealed buoyant hull, armored prow, reinforced gun deck, protected engine/propulsion, visible waterline and integrated Aether core. Dark iron, stone-metal composite, scarred plates, leather/organic seals and amber/orange conduits. Avoid fantasy sailboat shapes.
+
+**Animation and feedback:** heavy wake, slow turning, hull bob, cannon traverse/recoil, impact splash, damaged flooding and sinking/destruction. Concept views: top, side waterline, front, rear, three-quarter, cannon detail and gameplay silhouette.
+
+## O-CLN-UNIT-05 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-05:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-05 Reefbreaker War Barge — Master concept sheet](/assets/previews/o-cln-unit-05/con01.webp)
+
+*O-CLN-UNIT-05-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-05-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-05-CON-03 · Orthographic modeling views |
+|---|---|
+| ![O-CLN-UNIT-05 Reefbreaker War Barge — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-05/hero01.webp) | ![O-CLN-UNIT-05 Reefbreaker War Barge — Orthographic modeling views](/assets/previews/o-cln-unit-05/ort01.webp) |
+{/* ref-candidates:O-CLN-UNIT-05:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-05 — Reefbreaker War Barge
+
+```text
+Production concept sheet for an Orc Clan heavy naval assault barge, broad low waterborne hull with blunt reinforced prow, layered side armor, raised breach cannon and visible waterline. Clearly wider/heavier than Dominion cutter; no land tracks, sails or pirate styling. Riveted dark steel over heavy timber and bone ribs, tusk ram on the prow, hide-covered decks, scarred plates, reinforced propulsion and protected amber Aether channels. Scale: about 6.5 m long and 3.5 m wide; include a 1.8 m human silhouette for scale on a faint 1 m grid. Show top plan, side waterline, bow, stern, three-quarter, cannon detail, wake and gameplay silhouette on neutral water.
+```

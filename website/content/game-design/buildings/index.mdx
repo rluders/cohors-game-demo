@@ -1,28 +1,66 @@
 ---
 title: Buildings
-description: Compact base roster supporting ground, naval and air production.
+description: The twelve buildings, six for each faction, and what they are for.
 ---
 
-# Buildings
+Each faction has **six buildings**: a headquarters, the production for land, water and air, and the support that keeps an army supplied.
 
-The expanded demonstration contains **six structures per faction**. The additions are limited to the facilities needed to produce and launch naval and air units, while preserving a compact base economy.
+### Human Dominion
 
-## Building roles
+| [Command Center](/docs/game-design/buildings/human-dominion/command-center) | [Barracks](/docs/game-design/buildings/human-dominion/barracks) | [Farm](/docs/game-design/buildings/human-dominion/farm) |
+|:---:|:---:|:---:|
+| ![Command Center](/assets/previews/h-dom-bld-01/hero01.webp) | ![Barracks](/assets/previews/h-dom-bld-02/hero01.webp) | ![Farm](/assets/previews/h-dom-bld-03/hero01.webp) |
+| Headquarters and worker production | Infantry production | Force capacity support |
 
-- **Headquarters:** worker production and starting-base anchor.
-- **Barracks / War Forge:** core infantry and ranged ground production.
-- **Support / storage:** supply capacity and resource storage.
-- **Heavy production:** armored or siege platforms.
-- **Coastal production:** naval unit construction and water launch.
-- **Air production:** aircraft assembly, staging and takeoff.
+| [Depot](/docs/game-design/buildings/human-dominion/depot) | [Armored Hangar](/docs/game-design/buildings/human-dominion/armored-hangar) | [Coastal Shipyard](/docs/game-design/buildings/human-dominion/coastal-shipyard) |
+|:---:|:---:|:---:|
+| ![Depot](/assets/previews/h-dom-bld-04/hero01.webp) | ![Armored Hangar](/assets/previews/h-dom-bld-05/hero01.webp) | ![Coastal Shipyard](/assets/previews/h-dom-bld-06/hero01.webp) |
+| Resource storage and economy support | Heavy ground and air production | Naval production |
 
-## Faction sets
+### Orc Clans
 
-The Dominion favors modular facilities, protected systems and standardized vehicle infrastructure. The Clans favor massive, reinforced structures, integrated Aether channels and a mix of engineered and biological production.
+| [War Hall](/docs/game-design/buildings/orc-clans/war-hall) | [War Forge](/docs/game-design/buildings/orc-clans/war-forge) | [War Engine Foundry](/docs/game-design/buildings/orc-clans/war-engine-foundry) |
+|:---:|:---:|:---:|
+| ![War Hall](/assets/previews/o-cln-bld-01/hero01.webp) | ![War Forge](/assets/previews/o-cln-bld-02/hero01.webp) | ![War Engine Foundry](/assets/previews/o-cln-bld-03/hero01.webp) |
+| Headquarters and worker production | Frontline and ranged unit production | Heavy-unit production |
 
-Each building must establish its function through footprint, roof silhouette, entrance, production exit and activity. Coastal and air production facilities need explicit placement/exit validation; a completed queue item must never spawn into blocked terrain or an invalid movement domain.
+| [Warehouse](/docs/game-design/buildings/orc-clans/warehouse) | [Sky Roost](/docs/game-design/buildings/orc-clans/sky-roost) | [Tide Forge](/docs/game-design/buildings/orc-clans/tide-forge) |
+|:---:|:---:|:---:|
+| ![Warehouse](/assets/previews/o-cln-bld-04/hero01.webp) | ![Sky Roost](/assets/previews/o-cln-bld-05/hero01.webp) | ![Tide Forge](/assets/previews/o-cln-bld-06/hero01.webp) |
+| Resource storage and economy support | Air production | Naval production |
 
-- [Human buildings](/docs/game-design/buildings/human-buildings)
-- [Orc buildings](/docs/game-design/buildings/orc-buildings)
-- [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline): costs, footprints and production
-- [Construction](/docs/game-design/systems/construction) and [Tech Tree](/docs/game-design/systems/tech-tree): the rules
+## Compare
+
+| Purpose | Human Dominion | Orc Clans |
+|---|---|---|
+| Headquarters, workers | Command Center | War Hall |
+| Core ground units | Barracks | War Forge |
+| Heavy ground units | Armored Hangar | War Engine Foundry |
+| Aircraft | Armored Hangar | Sky Roost |
+| Ships | Coastal Shipyard | Tide Forge |
+| Supply | Farm | Warehouse |
+| Storage and drop-off | Depot | Warehouse |
+
+The Dominion spreads supply and storage over two buildings but opens tank and aircraft with one. The Clans do the opposite. What this means for a match is in the [Tech Tree](/docs/game-design/systems/tech-tree).
+
+- [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline): all values side by side
+- [Construction](/docs/game-design/systems/construction): placing, building and repairing
+
+## Rules for every model
+
+- A building is recognized by its footprint and roof before the player reads a tooltip. The headquarters is the most recognizable of each base.
+- Production buildings show activity. Support buildings are identifiable without relying on color.
+- Entrances, loading areas, docks and pads stay readable from the gameplay camera. Exits, launch paths and takeoff areas are free of obstacles.
+- Damage and destruction keep the original identity.
+
+### Size
+
+Provisional until validated in the game.
+
+- **Grid:** 1 cell is 1 metre. The whole building, including aprons and yards, fits its footprint, from 5×5 to 8×8.
+- **Proportions:** compact, about as deep as wide. Identity comes from outline and roofline, not from length.
+- **Height:** the main mass reaches at most about 0.8 × the longest side; only a mast, chimney or spire rises higher.
+- **Human scale:** a 1.8 m figure appears in the hero view and the elevations. Weapon ranges of 7 to 12 m are about the width of a headquarters, the compressed proportion of classic RTS games.
+- **Exterior only:** sheets show the hero view on its pad, the roof plan, the elevations, details, a construction stage and a damaged state. No interiors.
+
+The generation tool reads each footprint from the stat baseline, so a change there changes the next sheet.

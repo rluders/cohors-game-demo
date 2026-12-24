@@ -1,0 +1,67 @@
+---
+title: Engineer
+description: Worker and field constructor.
+---
+
+![Engineer](/assets/previews/h-dom-unit-01/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · [Ground](/docs/game-design/systems/movement-domains) · H-DOM-UNIT-01
+
+The Engineer gathers Materials and Aether, constructs Dominion structures, and supports the economy. It is not a frontline combatant. Its silhouette should communicate a protected technical specialist through a compact work pack, utility tools, and modular field equipment.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 90 | Unarmored | 4.0 m/s | 8 m | 1 | 100 Materials | 20 s | [Command Center](/docs/game-design/buildings/human-dominion/command-center) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Service carbine | 4 Kinetic | 4.0 m | 1.5 s | Ground | Direct | – |
+
+**Strong against:** nothing  
+**Countered by:** Everything; protect them
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Tasks
+
+- [Gathers](/docs/game-design/systems/economy) Materials and Aether, [builds and repairs](/docs/game-design/systems/construction).
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** compact armored specialist with a clear utility pack and forward-facing tool arm. Practical and less bulky than frontline infantry.
+
+**Forms and materials:** reinforced torso shell, compact helmet with protected visor, utility backpack, tool harness and readable construction tool. Ceramic armor over a dark undersuit, brushed metal tools, muted white/grey with restrained blue/cyan identifiers. Aether containers are shielded and separate from ordinary equipment.
+
+**Animation:** purposeful walk, tool-use loops for gathering/construction, and visible delivery interaction. Concept views: front, side, back, tool close-up and gameplay silhouette.
+
+## H-DOM-UNIT-01 — Reference art
+
+{/* ref-candidates:H-DOM-UNIT-01:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-UNIT-01 Engineer — Master concept sheet](/assets/previews/h-dom-unit-01/con01.webp)
+
+*H-DOM-UNIT-01-CON-01 · Master concept sheet*
+
+| H-DOM-UNIT-01-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-UNIT-01-CON-03 · Orthographic modeling views | H-DOM-UNIT-01-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![H-DOM-UNIT-01 Engineer — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-unit-01/hero01.webp) | ![H-DOM-UNIT-01 Engineer — Orthographic modeling views](/assets/previews/h-dom-unit-01/ort01.webp) | ![H-DOM-UNIT-01 Engineer — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-unit-01/wire01.webp) |
+{/* ref-candidates:H-DOM-UNIT-01:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-UNIT-01 — Engineer
+
+```text
+Production concept sheet for a compact Human Dominion field engineer, a non-combat specialist for resource collection and construction. Practical silhouette, protected compact helmet, ceramic chest armor, utility backpack, tool harness and one readable powered construction tool; no oversized rifle or heavy combat plating. Modular white/cold-grey ceramic over dark undersuit, precision steel tools, restrained blue/cyan identifiers, shielded Aether canister. Scale: about 1.8 m tall (1 tile = 1 m); keep proportions realistic and draw a faint 1 m ground grid under the figure. Show front/side/back, tool close-up, working pose and gameplay-scale silhouette.
+```

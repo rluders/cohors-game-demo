@@ -1,0 +1,15 @@
+{
+  "asset-production/buildings": "game-design/buildings",
+  "asset-production/buildings/human-buildings": "game-design/buildings",
+  "asset-production/buildings/orc-buildings": "game-design/buildings",
+  "asset-production/units": "game-design/units",
+  "asset-production/units/human-units": "game-design/units",
+  "asset-production/units/orc-units": "game-design/units",
+  "asset-production/vehicles": "game-design/units",
+  "asset-production/vehicles/human-vehicles": "game-design/units",
+  "asset-production/vehicles/orc-vehicles": "game-design/units",
+  "game-design/buildings/human-buildings": "game-design/buildings",
+  "game-design/buildings/orc-buildings": "game-design/buildings",
+  "game-design/units/human-units": "game-design/units",
+  "game-design/units/orc-units": "game-design/units"
+}

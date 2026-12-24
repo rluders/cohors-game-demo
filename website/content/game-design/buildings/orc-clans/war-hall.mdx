@@ -1,0 +1,60 @@
+---
+title: War Hall
+description: Headquarters and worker production.
+---
+
+![War Hall](/assets/previews/o-cln-bld-01/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · Land · O-CLN-BLD-01
+
+The War Hall is the Clan's primary base anchor. It produces Builders and is the primary defeat condition when destroyed. Its mass and construction should communicate a place of command and assembly, not a simple hut.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 1800 | Fortified | 8 × 8 m | 20 m | 400 Materials | 400 | 10 | 1000 | Yes |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| – | [Builder](/docs/game-design/units/orc-clans/builder) | [War Forge](/docs/game-design/buildings/orc-clans/war-forge), [Warehouse](/docs/game-design/buildings/orc-clans/warehouse) |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** massive grounded command hall with broad central mass, reinforced buttresses and Aether-lit command crown. Signature: A broad stepped stone-and-iron ziggurat mass with leaning buttresses, an off-center command platform and a glowing amber crown; the most monumental Clan structure.
+
+**Forms/materials:** layered stone-metal foundation, heavy gate, command platform, protected exposed conduits and asymmetrical defensive towers. Dark iron, dense stone, scarred plates and amber/orange channels.
+
+**Activity/damage:** gate movement, forge-like internal light, pulsing core and Builder deployment. Views: footprint, elevations, isometric, core detail and damaged state.
+
+## O-CLN-BLD-01 — Reference art
+
+{/* ref-candidates:O-CLN-BLD-01:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-BLD-01 War Hall — Master concept sheet](/assets/previews/o-cln-bld-01/con01.webp)
+
+*O-CLN-BLD-01-CON-01 · Master concept sheet*
+
+| O-CLN-BLD-01-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-BLD-01-CON-03 · Orthographic modeling views | O-CLN-BLD-01-CON-04 · PBR material board | O-CLN-BLD-01-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![O-CLN-BLD-01 War Hall — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-bld-01/hero01.webp) | ![O-CLN-BLD-01 War Hall — Orthographic modeling views](/assets/previews/o-cln-bld-01/ort01.webp) | ![O-CLN-BLD-01 War Hall — PBR material board](/assets/previews/o-cln-bld-01/mat01.webp) | ![O-CLN-BLD-01 War Hall — 3D wireframe line drawing (hero angle)](/assets/previews/o-cln-bld-01/wire01.webp) |
+{/* ref-candidates:O-CLN-BLD-01:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-BLD-01 — War Hall
+
+```text
+Production concept sheet for an Orc Clan military command hall, massive grounded structure with broad central mass, reinforced stone-metal buttresses, heavy gate, command platform and protected Aether-lit crown. Savage and rustic but effective, asymmetrical but coherent. Dark steel, rough stone, massive tusk and bone buttresses, hide, scarred plates and amber/orange conduits. Signature silhouette: a broad stepped stone-and-iron ziggurat mass with leaning buttresses, an off-center command platform and a glowing amber crown; the most monumental Clan structure. Exterior details: heavy gate with Builder exit, command platform, amber crown.
+```

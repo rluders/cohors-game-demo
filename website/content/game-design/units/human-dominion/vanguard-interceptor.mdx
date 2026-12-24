@@ -1,0 +1,63 @@
+---
+title: Vanguard Interceptor
+description: Air superiority.
+---
+
+![Vanguard Interceptor](/assets/previews/h-dom-unit-06/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · [Air](/docs/game-design/systems/movement-domains) · H-DOM-UNIT-06
+
+The Interceptor hits aircraft only. It exists to deny the sky to the Storm Roc and to scout over ridges. It cannot win a ground fight, so building it is an answer, not a plan.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 220 | Light | 9.5 m/s | 12 m | 2 | 180 Materials, 50 Aether | 34 s | [Armored Hangar](/docs/game-design/buildings/human-dominion/armored-hangar) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Twin pulse cannons | 18 Piercing | 8.0 m | 0.65 s | Air | Direct | – |
+
+**Strong against:** Storm Roc  
+**Countered by:** Annihilators, the only Clan anti-air
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** compact twin-engine VTOL/interceptor with swept wings, short fuselage and clearly separated lift/propulsion units. It must read as an aircraft, not a hovering ground vehicle.
+
+**Forms and materials:** enclosed cockpit, twin vectoring engines, swept control surfaces, two compact pulse-cannon housings and protected avionics. Standardized ceramic armor and steel, white/grey surfaces, restrained blue/cyan engine accents. Avoid oversized missiles or a bomber silhouette.
+
+**Animation and feedback:** vertical takeoff/landing, hover transition, forward flight, banking turns, engine state, air-to-air firing and clear destruction in the air. Concept views: top, front, side, rear, deployed VTOL state, flight silhouette and engine detail.
+
+## H-DOM-UNIT-06 — Reference art
+
+{/* ref-candidates:H-DOM-UNIT-06:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-UNIT-06 Vanguard Interceptor — Master concept sheet](/assets/previews/h-dom-unit-06/con01.webp)
+
+*H-DOM-UNIT-06-CON-01 · Master concept sheet*
+
+| H-DOM-UNIT-06-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-UNIT-06-CON-03 · Orthographic modeling views |
+|---|---|
+| ![H-DOM-UNIT-06 Vanguard Interceptor — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-unit-06/hero01.webp) | ![H-DOM-UNIT-06 Vanguard Interceptor — Orthographic modeling views](/assets/previews/h-dom-unit-06/ort01.webp) |
+{/* ref-candidates:H-DOM-UNIT-06:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-UNIT-06 — Vanguard Interceptor
+
+```text
+Production concept sheet for a Human Dominion VTOL air-superiority interceptor, compact twin-engine aircraft with swept wings, short fuselage, enclosed cockpit and visible vectoring lift engines. Must read as an aircraft with a defined wingspan, not a ground hover tank. Two compact pulse-cannon housings, protected avionics, ceramic-steel construction, white/grey and restrained blue/cyan engine accents. Scale: about 4.5 m long with a 4.5 m wingspan; include a 1.8 m human silhouette for scale on a faint 1 m grid. Show top/front/side/rear, VTOL and forward-flight configurations, engine detail and gameplay silhouette.
+```

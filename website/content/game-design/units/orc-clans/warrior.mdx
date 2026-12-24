@@ -1,0 +1,69 @@
+---
+title: Warrior
+description: Durable close-range frontline fighter.
+---
+
+![Warrior](/assets/previews/o-cln-unit-02/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Ground](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-02
+
+The Warrior closes distance, protects heavy units, and pressures positions through sustained melee engagement. Its durability should be offset by the need to reach targets and its vulnerability to disciplined ranged focus.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 240 | Medium | 4.5 m/s | 8 m | 1 | 85 Materials | 14 s | [War Forge](/docs/game-design/buildings/orc-clans/war-forge) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Aether cleaver | 28 Melee | 1.6 m | 1.2 s | Ground, Structure | Contact | – |
+
+**Strong against:** Marksmen, any exposed ranged unit  
+**Countered by:** Kiting, focused fire, blasts
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Abilities and upgrades
+
+- **Blood Surge** ([ability](/docs/game-design/systems/abilities-and-effects), in the game): moves and strikes faster for a few seconds, then slows down.
+- **Tempered Aether Alloy** (planned [upgrade](/docs/game-design/systems/upgrades)): more health.
+- **Brutal Momentum** (planned [upgrade](/docs/game-design/systems/upgrades)): more speed.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** broad, forward-driving figure with heavy upper body, reinforced forearms and close-combat weapon.
+
+**Forms and materials:** layered asymmetrical plates, thick forearm protection, reinforced torso, compact head protection and visible melee weapon. Dark iron, scarred metal, leather, stone/ceramic reinforcement and limited organic integration; amber channels embedded in armor seams.
+
+**Animation:** heavy stride, readable attack anticipation, impact reaction and strong hit feedback. Concept views: front, side, back, weapon detail, attack pose and gameplay silhouette.
+
+## O-CLN-UNIT-02 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-02:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-02 Warrior — Master concept sheet](/assets/previews/o-cln-unit-02/con01.webp)
+
+*O-CLN-UNIT-02-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-02-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-02-CON-03 · Orthographic modeling views | O-CLN-UNIT-02-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![O-CLN-UNIT-02 Warrior — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-02/hero01.webp) | ![O-CLN-UNIT-02 Warrior — Orthographic modeling views](/assets/previews/o-cln-unit-02/ort01.webp) | ![O-CLN-UNIT-02 Warrior — 3D wireframe line drawing (hero angle)](/assets/previews/o-cln-unit-02/wire01.webp) |
+{/* ref-candidates:O-CLN-UNIT-02:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-02 — Warrior
+
+```text
+Production concept sheet for an Orc Clan close-assault ground warrior, broad forward-driving silhouette, reinforced forearms, layered asymmetrical torso armor, compact head protection and one unmistakable melee cleaver. Functional joints, hand-forged steel plates mixed with bone and tusk armor pieces, scarred metal, hide and leather; amber Aether embedded in armor seams; forged steel cleaver with a bone-bound haft. No random spikes or medieval costume. Scale: about 2.3 m tall, cleaver about 1.2 m long; include a 1.8 m human silhouette for scale on a faint 1 m ground grid. Show front/side/back, weapon detail, attack-ready pose and gameplay silhouette.
+```

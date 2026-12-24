@@ -1,50 +1,75 @@
 ---
 title: Units
-description: Compact unit roster designed to exercise land, naval, air, range and line-of-sight gameplay.
+description: The twelve units, six for each faction, on land, on water and in the air.
 ---
 
-# Units
+Each faction has **six units**. The roster is small on purpose: every unit exists to exercise a role or a capability that no other unit covers.
 
-The expanded demonstration roster contains **six units per faction**. This is intentionally a small roster, but it covers three movement domains and several combat behaviors so the game can validate Cohors integration beyond ground-only skirmishes.
+### Human Dominion
 
-## Roster overview
+| [Engineer](/docs/game-design/units/human-dominion/engineer) | [Infantry](/docs/game-design/units/human-dominion/infantry) | [Marksman](/docs/game-design/units/human-dominion/marksman) |
+|:---:|:---:|:---:|
+| ![Engineer](/assets/previews/h-dom-unit-01/hero01.webp) | ![Infantry](/assets/previews/h-dom-unit-02/hero01.webp) | ![Marksman](/assets/previews/h-dom-unit-03/hero01.webp) |
+| Worker and field constructor | General-purpose frontline soldier | Long-range precision pressure |
 
-| Domain | Human Dominion | Role | Orc Clans | Role |
-|---|---|---|---|---|
-| Ground | Engineer | Worker, gathering, construction | Builder | Worker, gathering, construction |
-| Ground | Infantry | General frontline | Warrior | Close-range frontline |
-| Ground | Marksman | Long-range precision, direct line of sight | Annihilator | Heavy ranged anti-armor, direct line of sight |
-| Ground | Heavy Tank | Armored breakthrough vehicle | Colossus | Heavy siege platform, indirect fire |
-| Naval | Aegis Patrol Cutter | Fast patrol and naval escort | Reefbreaker War Barge | Heavy naval assault and coastal siege |
-| Air | Vanguard Interceptor | Air superiority and interception | Storm Roc | Aether-powered strike flyer |
+| [Heavy Tank](/docs/game-design/units/human-dominion/heavy-tank) | [Aegis Patrol Cutter](/docs/game-design/units/human-dominion/aegis-patrol-cutter) | [Vanguard Interceptor](/docs/game-design/units/human-dominion/vanguard-interceptor) |
+|:---:|:---:|:---:|
+| ![Heavy Tank](/assets/previews/h-dom-unit-04/hero01.webp) | ![Aegis Patrol Cutter](/assets/previews/h-dom-unit-05/hero01.webp) | ![Vanguard Interceptor](/assets/previews/h-dom-unit-06/hero01.webp) |
+| Armored frontline and breakthrough support | Fast patrol craft and naval escort | Air superiority |
 
-## Why this roster
+### Orc Clans
 
-- **Land:** workers, infantry, precision fire, heavy armor and siege create a useful ground combat baseline.
-- **Water:** one naval unit per faction validates water-only navigation, shoreline access, naval collision, water targeting and coastal combat.
-- **Air:** one air unit per faction validates a separate movement layer, altitude-aware targeting, air-to-air combat and attacks across ground obstacles.
-- **Range and line of sight:** Marksman and Annihilator are direct-fire specialists; the Colossus uses indirect arcing fire; ships and aircraft add different engagement geometry.
-- **Faction identity:** the Dominion favors standardized engineered platforms; the Clans use integrated Aether biology and rugged, asymmetrical war machines.
+| [Builder](/docs/game-design/units/orc-clans/builder) | [Warrior](/docs/game-design/units/orc-clans/warrior) | [Annihilator](/docs/game-design/units/orc-clans/annihilator) |
+|:---:|:---:|:---:|
+| ![Builder](/assets/previews/o-cln-unit-01/hero01.webp) | ![Warrior](/assets/previews/o-cln-unit-02/hero01.webp) | ![Annihilator](/assets/previews/o-cln-unit-03/hero01.webp) |
+| Worker and field constructor | Durable close-range frontline fighter | Heavy ranged anti-armor shock unit |
 
-The roster deliberately does not add a large set of redundant light units, heroes or specialist variants. Each addition exists to exercise a distinct gameplay or engine capability.
+| [Colossus](/docs/game-design/units/orc-clans/colossus) | [Reefbreaker War Barge](/docs/game-design/units/orc-clans/reefbreaker-war-barge) | [Storm Roc](/docs/game-design/units/orc-clans/storm-roc) |
+|:---:|:---:|:---:|
+| ![Colossus](/assets/previews/o-cln-unit-04/hero01.webp) | ![Reefbreaker War Barge](/assets/previews/o-cln-unit-05/hero01.webp) | ![Storm Roc](/assets/previews/o-cln-unit-06/hero01.webp) |
+| Heavy assault and siege platform | Heavy naval assault and coastal siege | Aerial strike |
 
-## Shared unit specification requirements
+## Compare
 
-Every unit must define:
-- Movement domain and locomotion profile (ground, naval surface, or air).
-- Terrain and navigation constraints, including whether it can cross land/water boundaries.
-- Target layers it can acquire and attack (ground, naval, air, structures).
-- Weapon range, attack interval, line-of-sight policy and projectile behavior.
-- Height/altitude interaction, vision contribution and collision footprint.
-- Strengths, vulnerabilities, intended counters, cost, production source and supply.
-- Silhouette, faction materials, animation and VFX requirements.
+| Domain | Human Dominion | Orc Clans | Difference |
+|---|---|---|---|
+| Ground | Engineer | Builder | Same work; the Builder is tougher |
+| Ground | Infantry | Warrior | Rifles at range against blades in contact |
+| Ground | Marksman | Annihilator | Precision against people, power against armor; both can hit aircraft |
+| Ground | Heavy Tank | Colossus | Direct fire on the move against indirect siege fire |
+| Naval | Aegis Patrol Cutter | Reefbreaker War Barge | Fast and long-ranged against heavy and slow |
+| Air | Vanguard Interceptor | Storm Roc | Fights only aircraft against strikes only ground and ships |
 
-## Implementation state
+All values side by side, the counters and the time-to-kill table are in the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline). They are provisional until playtests confirm them. How land, water and air work is in [Movement Domains](/docs/game-design/systems/movement-domains).
 
-All twelve units are in the game, on three separate navigation domains. How the domains work is in [Movement Domains](/docs/game-design/systems/movement-domains); what comes from Cohors is in the [Framework Capability Map](/docs/game-design/implementation/framework-capability-map).
+## Adding or changing a unit
 
-- [Human units](/docs/game-design/units/human-units)
-- [Orc units](/docs/game-design/units/orc-units)
-- [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline)
+A unit page needs its role, strengths and counters, its silhouette and materials, its animation needs, the reference art and the prompt. Values go into the stat baseline; `godot/tools/build_content.py` writes them into the game and into the stats section of the page.
 
-All statistics remain provisional until validated in playtests.
+## Rules for every model
+
+- Every unit has a unique outline and a clear faction read. Weapon and tool shapes communicate the role.
+- Team color and selection outlines stay visible over both map and unit materials.
+- No thin protrusions that disappear at gameplay zoom or make collision shapes fragile.
+- Animation reinforces role and weight without delaying the response to a command.
+- Vehicles, ships and aircraft show their domain in the outline: tracks and suspension, waterline and wake, or wings and engines. Pivots, propulsion and weapon arcs are defined.
+- Scale and readability are judged in the gameplay camera.
+
+### Size
+
+Provisional sizes in metres, on the scale of the map. A vehicle must fit through the exit of the building that produces it. Generated sheets show a faint 1 m grid and a 1.8 m person.
+
+| Unit | Height | Other dimensions |
+|---|---:|---|
+| Engineer | 1.8 | construction tool about 0.8 |
+| Infantry | 1.85 | rifle about 0.9 |
+| Marksman | 1.85 | precision rifle about 1.3 |
+| Heavy Tank | 1.9 | 3.8 long, 2.6 wide |
+| Aegis Patrol Cutter | 2.5 | 6.0 long, 2.4 wide |
+| Vanguard Interceptor | 1.6 | 4.5 long, 4.5 span |
+| Builder | 2.1 | about 1.0 wide at the shoulders |
+| Warrior | 2.3 | cleaver about 1.2 |
+| Annihilator | 2.4 | harpoon launcher about 2.2 |
+| Colossus | 4.5 | 4.0 long, 3.6 wide |
+| Reefbreaker War Barge | 3.0 | 6.5 long, 3.5 wide |
+| Storm Roc | 2.0 | body 3.0 long, 6.0 span |

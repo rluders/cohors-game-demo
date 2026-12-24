@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generate godot/content/ from the "game data" tables of the GDD (website/content/game-design).
+"""Generate godot/content/ from the "game data" tables of the GDD (website/content/game-design),
+and the stats block of every unit and building page from the same tables.
 
-  build_content.py           write the resources
+  build_content.py           write the resources and the stats blocks
   build_content.py --check   exit 1 when a generated file differs from what the GDD says
 
 The GDD is the authority for balance values; the .tres files are never edited by hand.
@@ -203,7 +204,69 @@ def damage_matrix() -> dict:
         "Multipliers": Raw(f"PackedFloat32Array({cells})"), "MinimumDamage": 1})}
 
 
+FACTION_PAGES = {"Dominion": "human-dominion", "Clans": "orc-clans"}
+STATS_BLOCK = re.compile(r"(\{/\* stats:start \*/\}\n).*?(\{/\* stats:end \*/\})", re.S)
+
+
+def table(cells: dict) -> str:
+    return "\n".join(["| " + " | ".join(cells) + " |", "|" + "---|" * len(cells),
+                      "| " + " | ".join(cells.values()) + " |"])
+
+
+def cost(cell: str) -> str:
+    materials, aether = cell.split("/")
+    return f"{materials} Materials" + (f", {aether} Aether" if aether != "0" else "")
+
+
+def pages() -> dict:
+    """Unit and building pages with an up-to-date stats block."""
+    stats, bodies = tables("units/unit-stat-baseline.mdx")
+    (counters,) = tables("units/unit-stat-baseline.mdx", "Counters")
+    (houses,) = tables("buildings/building-stat-baseline.mdx")
+    body_of = {row["ID"]: row for row in bodies}
+    counter_of = {name: row for row in counters for name in row["Unit"].split(", ")}
+    page_of = {code(row["ID"]): (row[column], f"{folder}/{FACTION_PAGES[row['Faction']]}/"
+                                 + row[column].lower().replace(" ", "-"))
+               for folder, column, rows in (("units", "Unit", stats), ("buildings", "Building", houses)) for row in rows}
+    link = lambda key: "[{}](/docs/game-design/{})".format(*page_of[key])
+    links = lambda keys: ", ".join(map(link, keys)) or "–"
+    blocks = {}
+    for row in stats:
+        key, body, counter = code(row["ID"]), body_of[row["ID"]], counter_of[row["Unit"]]
+        blocks[key] = [
+            table({"Health": row["HP"], "Armor": row["Armor"], "Speed": f"{row['Speed']} m/s", "Sight": f"{row['Sight']} m",
+                   "Supply": row["Supply"], "Cost": cost(row["Cost M/A"]), "Time": f"{row['Time']} s",
+                   "Produced at": links(code(h["ID"]) for h in houses if key in codes(h["Produces"]))}),
+            table({"Weapon": row["Weapon"], "Damage": f"{row['Damage']} {row['Damage type']}", "Range": f"{row['Range']} m",
+                   "Cooldown": f"{row['Cooldown']} s", "Targets": row["Targets"], "Line of sight": body["Line of sight"],
+                   "Blast radius": "–" if body["Blast radius"] == "0" else f"{body['Blast radius']} m"}),
+            f"**Strong against:** {counter['Strong against'].replace('—', 'nothing')}  \n"
+            f"**Countered by:** {counter['Countered by']}",
+            "Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), "
+            "which also explains the terms."]
+    for row in houses:
+        key = code(row["ID"])
+        width, depth = row["Footprint"].split("×")
+        blocks[key] = [
+            table({"Health": row["HP"], "Armor": row["Armor"], "Footprint": f"{width} × {depth} m", "Sight": f"{row['Sight']} m",
+                   "Cost": cost(row["Cost M/A"]), "Work": row["Work"], "Supply": row["Supply"], "Storage": row["Storage"],
+                   "Drop-off": row["Drop-off"]}),
+            table({"Requires": links(codes(row["Requires"])), "Produces": links(codes(row["Produces"])),
+                   "Unlocks": links(code(h["ID"]) for h in houses if key in codes(h["Requires"]))}),
+            "Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), "
+            "which also explains the terms."]
+    files = {}
+    for key, block in blocks.items():
+        path = GDD / f"{page_of[key][1]}.mdx"
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+        if not STATS_BLOCK.search(text):
+            sys.exit(f"{path.relative_to(PROJECT.parent)} is missing or has no stats block")
+        files[path] = STATS_BLOCK.sub(lambda m: m[1] + "\n" + "\n\n".join(block) + "\n\n" + m[2], text)
+    return files
+
+
 def main() -> None:
+    stale_pages = {path: text for path, text in pages().items() if path.read_text(encoding="utf-8") != text}
     files = {**units(), **buildings(), **abilities(), **rules(), **damage_matrix()}
     stale = [name for name, text in files.items()
              if not (CONTENT / name).exists() or (CONTENT / name).read_text(encoding="utf-8") != text]
@@ -214,13 +277,17 @@ def main() -> None:
             print(f"content/{name} does not match the GDD")
         for path in orphans:
             print(f"{path.relative_to(PROJECT)} is not in the GDD")
-        sys.exit(1 if stale or orphans else 0)
+        for path in stale_pages:
+            print(f"{path.relative_to(PROJECT.parent)} does not match the stat baseline")
+        sys.exit(1 if stale or orphans or stale_pages else 0)
+    for path, text in stale_pages.items():
+        path.write_text(text, encoding="utf-8")
     for name in stale:
         (CONTENT / name).parent.mkdir(parents=True, exist_ok=True)
         (CONTENT / name).write_text(files[name], encoding="utf-8")
     for path in orphans:
         path.unlink()
-    print(f"{len(files)} files, {len(stale)} written, {len(orphans)} removed")
+    print(f"{len(files)} files, {len(stale)} written, {len(orphans)} removed, {len(stale_pages)} pages updated")
 
 
 if __name__ == "__main__":

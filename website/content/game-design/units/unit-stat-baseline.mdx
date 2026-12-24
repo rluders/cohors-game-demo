@@ -3,11 +3,9 @@ title: Unit Stat Baseline
 description: The authoritative unit values — health, weapons, movement, costs and counters — that the Godot project is generated from.
 ---
 
-# Unit Stat Baseline
-
 **Status: provisional values, established structure.** This page is the only home of unit numbers. Other pages explain intent and link here; they do not repeat values.
 
-The two tables marked *game data* are read by `godot/tools/build_content.py`, which writes `godot/content/units/`. A test fails when this page and the game data differ, so change a number here and run the tool. Column names and unit IDs are part of that contract.
+The two tables marked *game data* are read by `godot/tools/build_content.py`, which writes `godot/content/units/` and the stats section of every unit page. A test fails when they differ, so change a number here and run the tool. Column names and unit IDs are part of that contract.
 
 ## Conventions
 
@@ -15,7 +13,7 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 - Range, sight, radius and altitude are metres. Speed is metres per second. Time and cooldown are seconds.
 - Range is measured on the ground plane from the attacker's centre to the target's centre, or to the nearest edge of a building footprint.
 - Targets lists every layer the weapon may hit. A layer that is not listed is never acquired and never damaged.
-- Asset IDs join a unit to its [asset brief](/docs/asset-production/units).
+- Asset IDs join a unit to its [page](/docs/game-design/units), its reference art and its model.
 
 ## Combat and production values (game data)
 
@@ -52,7 +50,7 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 | `storm_roc` | Creature | 1.8 | 1.6 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 |
 
 - **Kind** decides who gathers and builds (Worker) and what can be repaired (Vehicle).
-- **Radius** is the collision and separation radius. **Height** sizes the greybox and matches the asset briefs.
+- **Radius** is the collision and separation radius. **Height** sizes the greybox and matches the [model sizes](/docs/game-design/units#size).
 - **Acquisition** is how far an idle or attack-moving unit looks for a target. **Leash** is how far it may chase from where it stood.
 - **Direct** needs a clear line of fire. **Contact** is melee and ignores it. **Indirect** needs the target to be visible, not a clear line.
 - Blast damage falls off linearly to the edge, spares friends and respects the weapon's target layers.

@@ -5,14 +5,11 @@
     "workflow",
     "asset-brief-template",
     "asset-library",
-    "units",
-    "vehicles",
-    "buildings",
     "comfyui",
     "comfyui-concept-art",
     "environments",
-    "ui",
     "effects",
-    "store-assets"
+    "store-assets",
+    "ui"
   ]
 }

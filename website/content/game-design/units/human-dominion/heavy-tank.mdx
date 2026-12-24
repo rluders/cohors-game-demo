@@ -1,0 +1,123 @@
+---
+title: Heavy Tank
+description: Armored frontline and breakthrough support.
+---
+
+![Heavy Tank](/assets/previews/h-dom-unit-04/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · [Ground](/docs/game-design/systems/movement-domains) · H-DOM-UNIT-04
+
+The Heavy Tank absorbs fire, contests open ground, and supports advances against defended positions. Its size and production commitment make it vulnerable to focused anti-armor responses and poor maneuvering.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 720 | Heavy | 2.8 m/s | 9 m | 3 | 250 Materials, 50 Aether | 45 s | [Armored Hangar](/docs/game-design/buildings/human-dominion/armored-hangar) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Heavy cannon | 95 Explosive | 9.0 m | 3.0 s | Ground, Naval, Structure | Direct | 1.2 m |
+
+**Strong against:** Grouped ground units, structures  
+**Countered by:** Annihilators, Colossus blasts
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Abilities and upgrades
+
+- **Overdrive** ([ability](/docs/game-design/systems/abilities-and-effects), in the game): moves and fires faster for a few seconds, then slows down.
+- **Reinforced Chassis** (planned [upgrade](/docs/game-design/systems/upgrades)): more health.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+### Silhouette
+
+A low, broad tracked hull with a single central rotating turret and one dominant main cannon. The hull is a compact armored wedge with clearly separated track assemblies. The turret sits high enough to remain readable from the gameplay camera but should not make the vehicle top-heavy.
+
+The silhouette must read as a tank at a glance. Do not add legs, exposed crew, multiple main cannons, or a secondary artillery mode.
+
+The design must remain visually distinct from the Orc Clans' Colossus: the Dominion tank is low, wide, symmetrical, enclosed, and mechanically disciplined. The Colossus is larger, more asymmetrical, and more overtly brutalist.
+
+### Form and construction
+
+- **Hull:** broad central armored body with sloped frontal armor and a clearly defined upper deck.
+- **Tracks:** two protected continuous track assemblies with visible road-wheel rhythm and reinforced outer guards.
+- **Turret:** single central turret with a clear rotation ring and layered frontal mantlet.
+- **Main cannon:** long, single-barrel direct-fire weapon. Keep the muzzle and barrel axis visually clear from top view.
+- **Sensors:** compact optical/sensor module integrated into the turret roof; avoid tall fragile antenna clutter.
+- **Aether power housing:** shielded and recessed into the rear hull or turret bustle. The cyan core is visible through a protected aperture, not exposed as an unarmored crystal.
+- **Service panels:** modular access plates, lifting points, vents, fasteners, and restrained warning markings.
+
+### Materials
+
+- Main armor: muted ivory/stone ceramic over a cool steel structure.
+- Secondary armor: dark blue painted steel, used selectively to reinforce faction identity.
+- Mechanical surfaces: graphite steel, dark rubber, and worn metal at contact points.
+- Trim: restrained aged brass/bronze on insignia and selected hardware only.
+- Aether: controlled cyan/blue emissive light behind protective glass or armored louvers.
+- Insignia: the Dominion emblem, a chevron above a bar in a squared shield, on a visible side armor panel; never substitute the Cohors game logo.
+
+Wear should collect at track contact points, armor edges, hatches, and service panels. Avoid broad rust patches or ornamental gold plating. Keep the vehicle military and serviceable.
+
+### Motion and animation
+
+- Tracked locomotion with visible tread motion and subtle suspension response.
+- Turret traverse independent of hull orientation.
+- Main cannon elevation and recoil.
+- Idle engine/power feedback with restrained Aether glow.
+- Damage states: light impact marks, heavier armor damage, smoke/fire, and destroyed state.
+
+No deploy/transform animation is part of the current roster brief. Do not infer a siege mode from external RTS references.
+
+### Modeling notes
+
+- Model the hull, left/right track assemblies, turret, cannon, sensor block, and Aether housing as logically separable parts.
+- Define the turret rotation pivot at the center of its ring.
+- Define the cannon elevation pivot at the mantlet.
+- Keep track animation practical for the chosen rig/animation approach; do not model every internal mechanical component unless visible.
+- Ensure the main cannon and turret do not intersect the hull or track guards through their intended motion range.
+- Use a consistent vehicle scale shared with the other roster units; confirm final dimensions against the map footprint and gameplay camera before high-detail modeling.
+- Prioritize a clean silhouette and readable armor masses before bolts, panel seams, and surface decals.
+
+### Acceptance checklist
+
+- [ ] Recognizable as a low, wide, tracked Dominion tank at gameplay zoom.
+- [ ] Clearly distinct from the Orc Colossus silhouette.
+- [ ] Single central turret and direct-fire main cannon.
+- [ ] Turret and cannon articulation are mechanically plausible.
+- [ ] Aether housing reads as protected Dominion engineering.
+- [ ] Materials and faction identifiers match the Dominion visual language.
+- [ ] Orthographic views agree with the hero view.
+- [ ] No unapproved transformation or siege mode.
+- [ ] Blockout reviewed in the actual game camera before detailed production.
+
+## H-DOM-UNIT-04 — Reference art
+
+{/* ref-candidates:H-DOM-UNIT-04:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-UNIT-04 Heavy Tank — Master concept sheet](/assets/previews/h-dom-unit-04/con01.webp)
+
+*H-DOM-UNIT-04-CON-01 · Master concept sheet*
+
+| H-DOM-UNIT-04-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-UNIT-04-CON-03 · Orthographic modeling views | H-DOM-UNIT-04-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![H-DOM-UNIT-04 Heavy Tank — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-unit-04/hero01.webp) | ![H-DOM-UNIT-04 Heavy Tank — Orthographic modeling views](/assets/previews/h-dom-unit-04/ort01.webp) | ![H-DOM-UNIT-04 Heavy Tank — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-unit-04/wire01.webp) |
+{/* ref-candidates:H-DOM-UNIT-04:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-UNIT-04 — Heavy Tank
+
+```text
+Production concept sheet for a Human Dominion heavy tracked battle tank, low wide armored ground vehicle with symmetrical enclosed hull, protected tracks, one central rotating turret and one heavy direct-fire cannon. Sloped ceramic-steel armor, protected Aether power housing, readable top-down turret/barrel. White/cold-grey armor, dark tracks, blue/cyan identifiers. Scale: about 3.8 m long, 2.6 m wide and 1.9 m tall to the turret roof; include a 1.8 m human silhouette for scale on a faint 1 m ground grid. Show top/front/side/rear, turret articulation, track detail, damaged state and gameplay-scale silhouette.
+```

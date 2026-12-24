@@ -1,0 +1,63 @@
+---
+title: Storm Roc
+description: Aerial strike.
+---
+
+![Storm Roc](/assets/previews/o-cln-unit-06/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Air](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-06
+
+The Storm Roc strikes from above ridges and water where ground units cannot answer. Interceptors and Marksmen counter it. It is a living creature: it cannot be repaired.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 260 | Light | 10.0 m/s | 11 m | 2 | 190 Materials, 55 Aether | 36 s | [Sky Roost](/docs/game-design/buildings/orc-clans/sky-roost) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Aether javelin | 26 Aether | 7.0 m | 1.1 s | Ground, Naval | Direct | – |
+
+**Strong against:** Workers, ships, isolated ground units  
+**Countered by:** Interceptors, Marksmen
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** large but streamlined avian war-beast with broad wings, compact armored torso and a distinct mineralized Aether keel. It must read as a designed war organism, not a natural bird or dragon.
+
+**Forms and materials:** powerful wing roots, reinforced feather/scale surfaces, protected head, grasping talons and an integrated Aether organ. Dark mineral plates, dense hide, restrained amber/orange energy veins and small green biological status accents. Keep wing geometry coherent and riggable.
+
+**Animation and feedback:** grounded launch, wingbeat flight, glide, banked turn, dive attack, recovery, hit reaction and aerial death. Concept views: top wingspan, front, side, rear, folded/flight wings, talon detail and gameplay silhouette.
+
+## O-CLN-UNIT-06 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-06:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-06 Storm Roc — Master concept sheet](/assets/previews/o-cln-unit-06/con01.webp)
+
+*O-CLN-UNIT-06-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-06-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-06-CON-03 · Orthographic modeling views |
+|---|---|
+| ![O-CLN-UNIT-06 Storm Roc — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-06/hero01.webp) | ![O-CLN-UNIT-06 Storm Roc — Orthographic modeling views](/assets/previews/o-cln-unit-06/ort01.webp) |
+{/* ref-candidates:O-CLN-UNIT-06:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-06 — Storm Roc
+
+```text
+Production concept sheet for the Orc Clan Storm Roc, Aether-integrated aerial strike organism with broad coherent wings, compact armored torso, powerful wing roots, protected head, grasping talons and mineralized Aether keel. Designed war organism, not natural bird, dragon or flying humanoid. Dark mineral plates, dense hide, bone crest and forged steel armor straps and plates fitted by the Clans, restrained amber/orange veins and small green accents. Scale: about 6 m wingspan and 3 m body length; include a 1.8 m human silhouette for scale on a faint 1 m grid. Show top wingspan, front/side/rear, folded/extended wings, dive attack, riggable wing structure and gameplay silhouette.
+```

@@ -1,0 +1,60 @@
+---
+title: Command Center
+description: Headquarters and worker production.
+---
+
+![Command Center](/assets/previews/h-dom-bld-01/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · Land · H-DOM-BLD-01
+
+The Command Center is the Dominion's primary base anchor. It establishes the player's presence, produces Engineers, and is the primary defeat condition when destroyed. Its protected Aether systems should be visible but heavily contained.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 1800 | Fortified | 8 × 8 m | 20 m | 400 Materials | 400 | 10 | 1000 | Yes |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| – | [Engineer](/docs/game-design/units/human-dominion/engineer) | [Barracks](/docs/game-design/buildings/human-dominion/barracks), [Farm](/docs/game-design/buildings/human-dominion/farm), [Depot](/docs/game-design/buildings/human-dominion/depot) |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** broad low-profile command facility with protected central core and visible communications mast. Fortified forward operating base, not civilian office. Signature: The only Dominion building with a radial octagonal footprint, low wings around a raised armored central core with a tall communications mast and rooftop landing pad; never a long rectangular hall.
+
+**Forms/materials:** reinforced command block, modular wings, shielded reactor, mast, vehicle apron and defensive perimeter. Concrete, ceramic armor, steel, shielded glass, white/grey and restrained blue/cyan.
+
+**Activity/damage:** antenna signals, reactor status, entry lights, Engineer deployment, sparks/smoke and staged collapse. Views: top footprint, front, side, isometric, reactor detail and damaged state.
+
+## H-DOM-BLD-01 — Reference art
+
+{/* ref-candidates:H-DOM-BLD-01:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-BLD-01 Command Center — Master concept sheet](/assets/previews/h-dom-bld-01/con01.webp)
+
+*H-DOM-BLD-01-CON-01 · Master concept sheet*
+
+| H-DOM-BLD-01-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-BLD-01-CON-03 · Orthographic modeling views | H-DOM-BLD-01-CON-04 · PBR material board | H-DOM-BLD-01-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![H-DOM-BLD-01 Command Center — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-bld-01/hero01.webp) | ![H-DOM-BLD-01 Command Center — Orthographic modeling views](/assets/previews/h-dom-bld-01/ort01.webp) | ![H-DOM-BLD-01 Command Center — PBR material board](/assets/previews/h-dom-bld-01/mat01.webp) | ![H-DOM-BLD-01 Command Center — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-bld-01/wire01.webp) |
+{/* ref-candidates:H-DOM-BLD-01:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-BLD-01 — Command Center
+
+```text
+Production concept sheet for a Human Dominion forward command headquarters, broad low modular military facility with protected central reactor, symmetrical side wings, communications mast, clear vehicle apron and unmistakable roof plan. Reinforced concrete, white/grey ceramic armor, precision steel, shielded Aether containment and restrained blue/cyan identifiers. Signature silhouette: the only Dominion building with a radial octagonal footprint, low wings around a raised armored central core with a tall communications mast and rooftop landing pad; never a long rectangular hall. Exterior details: main entrance with Engineer exit, communications mast, rooftop landing pad.
+```

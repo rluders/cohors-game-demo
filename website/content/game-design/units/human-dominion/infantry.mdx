@@ -1,0 +1,68 @@
+---
+title: Infantry
+description: General-purpose frontline soldier.
+---
+
+![Infantry](/assets/previews/h-dom-unit-02/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · [Ground](/docs/game-design/systems/movement-domains) · H-DOM-UNIT-02
+
+Infantry holds ground, protects workers, escorts heavier assets, and provides the dependable core of a Dominion force. It should be effective in groups but vulnerable when caught alone by specialized heavy units.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 150 | Light | 4.2 m/s | 9 m | 1 | 75 Materials | 14 s | [Barracks](/docs/game-design/buildings/human-dominion/barracks) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Assault rifle | 10 Kinetic | 7.0 m | 0.8 s | Ground, Structure | Direct | – |
+
+**Strong against:** Light ground units  
+**Countered by:** Heavy armor, siege blasts
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Abilities and upgrades
+
+- **Suppression Volley** (planned [ability](/docs/game-design/systems/abilities-and-effects)): slows the movement and fire of enemies in an area.
+- **Advanced Ballistics** (planned [upgrade](/docs/game-design/systems/upgrades)): longer range.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** upright, balanced human soldier with broad shoulders, modular chest armor and medium-length rifle.
+
+**Forms and materials:** helmet, chest rig, shoulder plates, forearm protection, leg armor and standardized rifle. Layered ceramic/composite armor, dark undersuit, steel weapon components, controlled white/grey with blue accents.
+
+**Animation:** alert idle, disciplined locomotion, aiming/firing, hit reaction, death and formation movement. Concept views: front, side, back, weapon profile, formation and gameplay silhouette.
+
+## H-DOM-UNIT-02 — Reference art
+
+{/* ref-candidates:H-DOM-UNIT-02:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-UNIT-02 Infantry — Master concept sheet](/assets/previews/h-dom-unit-02/con01.webp)
+
+*H-DOM-UNIT-02-CON-01 · Master concept sheet*
+
+| H-DOM-UNIT-02-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-UNIT-02-CON-03 · Orthographic modeling views | H-DOM-UNIT-02-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![H-DOM-UNIT-02 Infantry — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-unit-02/hero01.webp) | ![H-DOM-UNIT-02 Infantry — Orthographic modeling views](/assets/previews/h-dom-unit-02/ort01.webp) | ![H-DOM-UNIT-02 Infantry — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-unit-02/wire01.webp) |
+{/* ref-candidates:H-DOM-UNIT-02:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-UNIT-02 — Infantry
+
+```text
+Production concept sheet for a Human Dominion line infantry soldier, disciplined general-purpose ground frontline. Balanced upright silhouette, modular chest and shoulder armor, protected helmet, medium assault rifle and compact field equipment; clearly distinct from Engineer and Marksman. White/grey ceramic composite, dark undersuit, steel weapon, restrained blue identifiers. Scale: about 1.85 m tall, rifle about 0.9 m long (1 tile = 1 m); draw a faint 1 m ground grid under the figure. Show front/side/back, weapon profile, aiming pose, squad silhouette and gameplay-scale silhouette.
+```

@@ -1,0 +1,67 @@
+---
+title: Annihilator
+description: Heavy ranged anti-armor shock unit.
+---
+
+![Annihilator](/assets/previews/o-cln-unit-03/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Ground](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-03
+
+The Annihilator delivers concentrated ranged damage against vehicles and other durable targets. It should be threatening when protected by Warriors, but vulnerable to flanking, disruption, and fast units that deny it stable firing positions.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 260 | Medium | 2.5 m/s | 10 m | 2 | 180 Materials, 35 Aether | 32 s | [War Forge](/docs/game-design/buildings/orc-clans/war-forge) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Siege harpoon | 125 Piercing | 10.0 m | 3.6 s | Ground, Naval, Air, Structure | Direct | – |
+
+**Strong against:** Tanks, ships, aircraft  
+**Countered by:** Infantry in numbers, flanks
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Abilities and upgrades
+
+- **Harpoon Pin** (planned [ability](/docs/game-design/systems/abilities-and-effects)): damages an enemy vehicle and holds it in place.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** tall, broad-shouldered ranged specialist whose oversized but coherent weapon is the primary recognition cue.
+
+**Forms and materials:** reinforced weapon housing, recoil support, braced torso, integrated Aether core and asymmetrical armor. Dark forged metal, heat-worn surfaces, stone-like reinforcement and amber conduits.
+
+**Animation:** brace-and-fire cycle, visible charge, recoil and concentrated impact. Concept views: front, side, back, weapon assembly, braced firing and gameplay silhouette.
+
+## O-CLN-UNIT-03 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-03:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-03 Annihilator — Master concept sheet](/assets/previews/o-cln-unit-03/con01.webp)
+
+*O-CLN-UNIT-03-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-03-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-03-CON-03 · Orthographic modeling views | O-CLN-UNIT-03-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![O-CLN-UNIT-03 Annihilator — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-03/hero01.webp) | ![O-CLN-UNIT-03 Annihilator — Orthographic modeling views](/assets/previews/o-cln-unit-03/ort01.webp) | ![O-CLN-UNIT-03 Annihilator — 3D wireframe line drawing (hero angle)](/assets/previews/o-cln-unit-03/wire01.webp) |
+{/* ref-candidates:O-CLN-UNIT-03:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-03 — Annihilator
+
+```text
+Production concept sheet for an Orc Clan heavy ranged anti-armor specialist, tall broad silhouette organized around a large engineered siege harpoon with recoil braces and visible charge core. Weapon must look serviceable and mechanically supported, not like a random glowing cannon. Dark forged steel, heat-worn metal, bone braces and tusk recoil spurs lashed with rope and straps, amber conduits and restrained green indicators. Scale: about 2.4 m tall, harpoon launcher about 2.2 m long; include a 1.8 m human silhouette for scale on a faint 1 m ground grid. Show front/side/back, weapon assembly, braced direct-fire pose, charge state and gameplay silhouette.
+```

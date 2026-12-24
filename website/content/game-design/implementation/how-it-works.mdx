@@ -3,8 +3,6 @@ title: How It Works
 description: "The main systems from the inside: what happens in the code, what Cohors does and what the game adds."
 ---
 
-# How It Works
-
 This page follows a few moments of a match through the code. Read it to learn how an RTS is put together with [Cohors](https://rluders.github.io/cohors/), or before you change a system. The rules themselves are in [Systems](/docs/game-design/systems); the folders are in [Godot Architecture](/docs/game-design/implementation/godot-architecture).
 
 One pattern repeats everywhere: **Cohors runs the mechanism, a small service of the game holds the policy.** Cohors knows how to harvest; the game says which node, how much and where to bring it.

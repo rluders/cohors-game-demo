@@ -3,9 +3,7 @@ title: Building Stat Baseline
 description: The authoritative building values — health, footprints, costs, prerequisites and production — that the Godot project is generated from.
 ---
 
-# Building Stat Baseline
-
-**Status: provisional values, established structure.** This page is the only home of building numbers. The table marked *game data* is read by `godot/tools/build_content.py`, which writes `godot/content/buildings/`; a test fails when the two differ.
+**Status: provisional values, established structure.** This page is the only home of building numbers. The table marked *game data* is read by `godot/tools/build_content.py`, which writes `godot/content/buildings/` and the stats section of every building page; a test fails when the two differ.
 
 ## Values (game data)
 
@@ -35,7 +33,7 @@ The Dominion splits supply (Farm) and storage (Depot). The Clans have one struct
 
 ## Footprint scale
 
-Footprints are in grid cells, and **1 cell = 1 metre** of world space. This keeps footprints on the same scale as weapon ranges and sight radii, which are also in metres. Asset references and models use this scale; see [Building Asset Briefs](/docs/asset-production/buildings).
+Footprints are in grid cells, and **1 cell = 1 metre** of world space. This keeps footprints on the same scale as weapon ranges and sight radii, which are also in metres. Asset references and models use this scale; see [Size](/docs/game-design/buildings#size).
 
 ## Presentation requirements
 

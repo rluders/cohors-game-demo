@@ -1,4 +1,9 @@
 {
   "title": "Buildings",
-  "pages": ["index", "human-buildings", "orc-buildings", "building-stat-baseline"]
+  "pages": [
+    "index",
+    "human-dominion",
+    "orc-clans",
+    "building-stat-baseline"
+  ]
 }

@@ -1,0 +1,68 @@
+---
+title: Colossus
+description: Heavy assault and siege platform.
+---
+
+![Colossus](/assets/previews/o-cln-unit-04/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Ground](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-04
+
+The Colossus is the Clan's largest initial unit, built to pressure fortified positions and absorb significant punishment. Its scale, cost, and movement commitment make it a strategic investment rather than a mass-produced answer to every threat.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 980 | Heavy | 1.8 m/s | 10 m | 5 | 320 Materials, 80 Aether | 55 s | [War Engine Foundry](/docs/game-design/buildings/orc-clans/war-engine-foundry) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Rift mortar | 180 Siege | 11.0 m | 4.5 s | Ground, Structure | Indirect | 3.0 m |
+
+**Strong against:** Structures, clustered ground units  
+**Countered by:** Fast flanks, Marksman focus fire
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Abilities and upgrades
+
+- **Rift Slam** (planned [ability](/docs/game-design/systems/abilities-and-effects)): hits everything around a point, buildings hardest.
+- **Siege Resonance** (planned [upgrade](/docs/game-design/systems/upgrades)): more damage against buildings.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** massive low-center-of-gravity war machine with asymmetrical profile and oversized armored shoulders; never a humanoid hero.
+
+**Forms and materials:** reinforced lower chassis, broad armored body, protected mechanical joints, siege mortar and prominent integrated Aether core. Dark iron, dense stone/metal composite and amber channels.
+
+**Animation:** deliberate locomotion, heavy footfall, weapon deployment, arcing projectile, recoil and substantial destruction. Concept views: front, side, rear, top, scale comparison, deployed mortar and damaged state.
+
+## O-CLN-UNIT-04 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-04:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-04 Colossus — Master concept sheet](/assets/previews/o-cln-unit-04/con01.webp)
+
+*O-CLN-UNIT-04-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-04-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-04-CON-03 · Orthographic modeling views |
+|---|---|
+| ![O-CLN-UNIT-04 Colossus — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-04/hero01.webp) | ![O-CLN-UNIT-04 Colossus — Orthographic modeling views](/assets/previews/o-cln-unit-04/ort01.webp) |
+{/* ref-candidates:O-CLN-UNIT-04:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-04 — Colossus
+
+```text
+Production concept sheet for the Orc Clan Colossus, massive low-center-of-gravity ground siege machine with broad asymmetrical armored shoulders, reinforced lower chassis, protected exposed joints and deployable indirect-fire mortar. Heavy war machine, never humanoid hero. Dense riveted dark steel over a skeleton of massive Rift-beast bones, tusk-reinforced shoulders, rough timber and hide coverings, scarred plates, integrated amber Aether core caged in bone and iron. Scale: about 4.5 m tall, 3.6 m wide and 4 m long; include a 1.8 m human silhouette for scale on a faint 1 m ground grid. Show front/side/rear/top, mortar deployed/stowed, scale comparison, damaged state and gameplay silhouette.
+```

@@ -3,8 +3,6 @@ title: Traceability
 description: Every system with its specification, code, assets, tests and state.
 ---
 
-# Traceability
-
 Paths are relative to `godot/`. **Implemented** means the acceptance criteria that a machine can check are covered by a passing test.
 
 ## Systems
@@ -32,8 +30,8 @@ Paths are relative to `godot/`. **Implemented** means the acceptance criteria th
 
 | Specification | Generated content | Asset briefs | Models in the game |
 |---|---|---|---|
-| [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline) | `content/units/` | [Units](/docs/asset-production/units), [Vehicles](/docs/asset-production/vehicles) | 0 of 12 models approved; pictures from the hero art stand in |
-| [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline) | `content/buildings/` | [Buildings](/docs/asset-production/buildings) | 0 of 12 models approved; plain shapes stand in, portraits done |
+| [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline) | `content/units/` | [Unit pages](/docs/game-design/units) | 0 of 12 models approved; pictures from the hero art stand in |
+| [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline) | `content/buildings/` | [Building pages](/docs/game-design/buildings) | 0 of 12 models approved; plain shapes stand in, portraits done |
 | Rule tables of the system pages | `content/rules.tres` | – | – |
 | Damage matrix | `content/combat/damage_matrix.tres` | – | – |
 | [Rift Basin](/docs/maps/rift-basin) | `content/maps/rift_basin.tres`, written by hand | [Environments](/docs/asset-production/environments) | Shapes made in code; 10 textures from the reference art |
@@ -45,7 +43,7 @@ The asset ID in the stat table joins the four columns: the same ID names the bri
 
 | Check | Catches |
 |---|---|
-| `tools/build_content.py --check` | A design table and the game content differ |
+| `tools/build_content.py --check` | A design table differs from the game content or from the stats of a unit or building page |
 | `tools/sync_addons.py --check` | Cohors is not the pinned version |
 | `test_content` | A unit nobody can produce, a missing scene, an unfair map |
 | `test_assets` | A model with a wrong name, size or pivot |

@@ -1,0 +1,64 @@
+---
+title: Barracks
+description: Infantry production.
+---
+
+![Barracks](/assets/previews/h-dom-bld-02/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · Land · H-DOM-BLD-02
+
+The Barracks produces Infantry and Marksmen. It should read as a standardized military facility with training access, equipment bays, and clear modular construction.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 1100 | Fortified | 6 × 6 m | 9 m | 180 Materials | 180 | 0 | 0 | No |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| [Command Center](/docs/game-design/buildings/human-dominion/command-center) | [Infantry](/docs/game-design/units/human-dominion/infantry), [Marksman](/docs/game-design/units/human-dominion/marksman) | [Armored Hangar](/docs/game-design/buildings/human-dominion/armored-hangar), [Coastal Shipyard](/docs/game-design/buildings/human-dominion/coastal-shipyard) |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Upgrades
+
+- **Advanced Ballistics** (planned [upgrade](/docs/game-design/systems/upgrades)): researched here.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** compact modular military facility with central access spine and training/loading apron. Signature: A compact square two-storey block with a saw-tooth roof of stacked accommodation pods and a small fenced drill yard occupying one corner of its pad; no central dome or tower.
+
+**Forms/materials:** accommodation modules, equipment bay, covered loading doors and communications fixtures. Concrete, steel, ceramic panels, dark entry recesses and blue/white markings.
+
+**Activity/damage:** door cycles, interior lights and equipment movement. Views: footprint, front, side, isometric, loading apron and damaged state.
+
+## H-DOM-BLD-02 — Reference art
+
+{/* ref-candidates:H-DOM-BLD-02:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-BLD-02 Barracks — Master concept sheet](/assets/previews/h-dom-bld-02/con01.webp)
+
+*H-DOM-BLD-02-CON-01 · Master concept sheet*
+
+| H-DOM-BLD-02-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-BLD-02-CON-03 · Orthographic modeling views | H-DOM-BLD-02-CON-04 · PBR material board | H-DOM-BLD-02-CON-05 · CAD front elevation | H-DOM-BLD-02-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|---|
+| ![H-DOM-BLD-02 Barracks — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-bld-02/hero01.webp) | ![H-DOM-BLD-02 Barracks — Orthographic modeling views](/assets/previews/h-dom-bld-02/ort01.webp) | ![H-DOM-BLD-02 Barracks — PBR material board](/assets/previews/h-dom-bld-02/mat01.webp) | ![H-DOM-BLD-02 Barracks — CAD front elevation](/assets/previews/h-dom-bld-02/cad01.webp) | ![H-DOM-BLD-02 Barracks — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-bld-02/wire01.webp) |
+{/* ref-candidates:H-DOM-BLD-02:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-BLD-02 — Barracks
+
+```text
+Production concept sheet for a Human Dominion modular barracks, compact two-storey military building with central access spine, standardized accommodation modules, equipment bay and covered loading apron. Distinct from headquarters and depot. Concrete, steel framing, ceramic wall panels, white/grey surfaces and restrained blue markings. Signature silhouette: a compact square two-storey block with a saw-tooth roof of stacked accommodation pods and a small fenced drill yard occupying one corner of its pad; no central dome or tower. Exterior details: personnel exit doors, equipment bay door, rooftop accommodation pods.
+```

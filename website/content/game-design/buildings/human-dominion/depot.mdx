@@ -1,0 +1,64 @@
+---
+title: Depot
+description: Resource storage and economy support.
+---
+
+![Depot](/assets/previews/h-dom-bld-04/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · Land · H-DOM-BLD-04
+
+The Depot stores gathered Materials and Aether and provides a clear physical destination for worker deliveries. Its visual language emphasizes cargo handling, reinforced storage, and protected Aether containment.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Footprint | Sight | Cost | Work | Supply | Storage | Drop-off |
+|---|---|---|---|---|---|---|---|---|
+| 900 | Fortified | 5 × 5 m | 8 m | 100 Materials | 100 | 0 | 1000 | Yes |
+
+| Requires | Produces | Unlocks |
+|---|---|---|
+| [Command Center](/docs/game-design/buildings/human-dominion/command-center) | – | – |
+
+Generated from the [Building Stat Baseline](/docs/game-design/buildings/building-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Upgrades
+
+- **Stabilized Capacitors** (planned [upgrade](/docs/game-design/systems/upgrades)): researched here.
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** compact industrial warehouse with clear loading face, cargo canopy and protected Aether annex. Signature: A squat windowless storage block with a portal gantry crane over a small open cargo bay and a separate round bunker-like Aether vault in one corner; strongly asymmetric.
+
+**Forms/materials:** storage bays, loading platform, containers, handling arm and shielded vault. Heavy steel, concrete, ceramic containment and blue/white logistics markings.
+
+**Activity/damage:** cargo handling, vault status and mechanical doors. Views: footprint, elevations, isometric, loading interaction, vault detail and damaged state.
+
+## H-DOM-BLD-04 — Reference art
+
+{/* ref-candidates:H-DOM-BLD-04:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![H-DOM-BLD-04 Depot — Master concept sheet](/assets/previews/h-dom-bld-04/con01.webp)
+
+*H-DOM-BLD-04-CON-01 · Master concept sheet*
+
+| H-DOM-BLD-04-CON-02 · Isolated hero view (image-to-3D input) | H-DOM-BLD-04-CON-03 · Orthographic modeling views | H-DOM-BLD-04-CON-04 · PBR material board | H-DOM-BLD-04-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|---|
+| ![H-DOM-BLD-04 Depot — Isolated hero view (image-to-3D input)](/assets/previews/h-dom-bld-04/hero01.webp) | ![H-DOM-BLD-04 Depot — Orthographic modeling views](/assets/previews/h-dom-bld-04/ort01.webp) | ![H-DOM-BLD-04 Depot — PBR material board](/assets/previews/h-dom-bld-04/mat01.webp) | ![H-DOM-BLD-04 Depot — 3D wireframe line drawing (hero angle)](/assets/previews/h-dom-bld-04/wire01.webp) |
+{/* ref-candidates:H-DOM-BLD-04:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### H-DOM-BLD-04 — Depot
+
+```text
+Production concept sheet for a Human Dominion logistics depot, compact reinforced warehouse with clear loading face, cargo canopy, handling crane and protected Aether vault annex. Heavy steel, reinforced concrete, ceramic containment panels, white/grey and blue logistics markings. Signature silhouette: a squat windowless storage block with a portal gantry crane over a small open cargo bay and a separate round bunker-like Aether vault in one corner; strongly asymmetric. Exterior details: loading face with gantry crane, worker delivery point, Aether vault annex.
+```

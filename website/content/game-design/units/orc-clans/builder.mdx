@@ -1,0 +1,67 @@
+---
+title: Builder
+description: Worker and field constructor.
+---
+
+![Builder](/assets/previews/o-cln-unit-01/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Ground](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-01
+
+The Builder gathers Materials and Aether and constructs Clan structures. It uses reinforced tools and practical field equipment. It is not intended to replace combat units.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 115 | Unarmored | 4.1 m/s | 8 m | 1 | 100 Materials | 20 s | [War Hall](/docs/game-design/buildings/orc-clans/war-hall) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius |
+|---|---|---|---|---|---|---|
+| Scrap launcher | 5 Kinetic | 3.5 m | 1.8 s | Ground | Direct | – |
+
+**Strong against:** nothing  
+**Countered by:** Everything; protect them
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Tasks
+
+- [Gathers](/docs/game-design/systems/economy) Materials and Aether, [builds and repairs](/docs/game-design/systems/construction).
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** heavy but agile worker with reinforced frame, visible tool rig and compact Aether-bearing harness.
+
+**Forms and materials:** asymmetrical shoulder protection, reinforced gloves, heavy work boots, tool harness and distinctive powered implement. Dark iron, worn leather, stone-like composite plates and muted organic bindings; amber/orange Aether with restrained green signals.
+
+**Animation:** weighty but efficient locomotion, forceful gathering and visible material integration during construction. Concept views: front, side, back, tool detail, construction pose and gameplay silhouette.
+
+## O-CLN-UNIT-01 — Reference art
+
+{/* ref-candidates:O-CLN-UNIT-01:start */}
+> **Approved reference art**, generated with AI. The written brief remains authoritative.
+
+![O-CLN-UNIT-01 Builder — Master concept sheet](/assets/previews/o-cln-unit-01/con01.webp)
+
+*O-CLN-UNIT-01-CON-01 · Master concept sheet*
+
+| O-CLN-UNIT-01-CON-02 · Isolated hero view (image-to-3D input) | O-CLN-UNIT-01-CON-03 · Orthographic modeling views | O-CLN-UNIT-01-CON-06 · 3D wireframe line drawing (hero angle) |
+|---|---|---|
+| ![O-CLN-UNIT-01 Builder — Isolated hero view (image-to-3D input)](/assets/previews/o-cln-unit-01/hero01.webp) | ![O-CLN-UNIT-01 Builder — Orthographic modeling views](/assets/previews/o-cln-unit-01/ort01.webp) | ![O-CLN-UNIT-01 Builder — 3D wireframe line drawing (hero angle)](/assets/previews/o-cln-unit-01/wire01.webp) |
+{/* ref-candidates:O-CLN-UNIT-01:end */}
+
+## Generation prompt
+
+Combined with the shared blocks of the [Prompt Standard](/docs/art-direction/comfyui-prompt-standard).
+
+### O-CLN-UNIT-01 — Builder
+
+```text
+Production concept sheet for an Orc Clan field builder, practical worker for harvesting and construction. Heavy but agile silhouette, asymmetrical shoulder armor, reinforced gloves/boots, visible tool harness, compact Aether-bearing frame and powered work implement; not a Warrior or hero. Hand-forged steel plates lashed over bone, worn leather and hide, tusk and horn reinforcements, rope and strap bindings, amber/orange Aether channels and limited green status accents. Scale: about 2.1 m tall and broad-shouldered; include a 1.8 m human silhouette for scale on a faint 1 m ground grid. Show front/side/back, tool close-up, work pose and gameplay silhouette.
+```
