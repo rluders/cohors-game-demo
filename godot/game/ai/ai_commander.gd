@@ -1,0 +1,250 @@
+class_name AiCommander
+extends RefCounted
+## The opponent (GDD: AI Opponent). It thinks once a second, through the same services and orders as the player,
+## and knows only what its team sees plus the map itself (start positions, nodes, the Rift Site).
+
+const THINK_TICKS := 30
+const WORKER_TARGET := 12
+const AETHER_WORKERS := 2
+## Enough Aether in store: its workers go back to Materials.
+const AETHER_RESERVE := 200
+const SUPPLY_MARGIN := 4
+const QUEUE_DEPTH := 2
+## Below this army size it buys whatever it can afford instead of saving for heavy units.
+const SAVING_ARMY := 4
+const DEFENSE_RADIUS := 35.0
+const RIFT_GROUP := 5
+const FIRST_ATTACK := 8
+const LARGEST_ATTACK := 16
+const PLACEMENT_RINGS := 12
+
+var _world: MatchWorld
+var _team: int
+var _ticks := 0
+var _attack_size := FIRST_ATTACK
+var _attackers: Array[GameUnit] = []
+
+
+func _init(world: MatchWorld, team: int) -> void:
+	_world = world
+	_team = team
+	# Teams think in different ticks.
+	_ticks = team * 7
+
+
+func tick() -> void:
+	_ticks += 1
+	if _ticks % THINK_TICKS != 0 or _world.headquarters_of(_team) == null:
+		return
+	var workers := _own_units(true)
+	_run_economy(workers)
+	_run_construction(workers)
+	_run_production(workers)
+	_run_army()
+	_run_abilities()
+
+
+func _run_economy(workers: Array[GameUnit]) -> void:
+	var on_aether := workers.filter(func(w: GameUnit) -> bool: return _gathers(w, GameIds.AETHER)).size()
+	for worker in workers:
+		if not worker.brain.is_idle():
+			continue
+		var type := GameIds.AETHER if _wants_aether() and on_aether < AETHER_WORKERS else GameIds.MATERIALS
+		var node := _nearest_node(type)
+		if node == null:
+			node = _nearest_node(GameIds.MATERIALS)
+		if node != null:
+			worker.brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, node))
+			on_aether += int(type == GameIds.AETHER)
+	if _world.ledger.amount(_team, GameIds.AETHER) >= AETHER_RESERVE and _nearest_node(GameIds.MATERIALS) != null:
+		for worker in workers:
+			if _gathers(worker, GameIds.AETHER) and _world.harvest.carried(worker) == 0:
+				worker.brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, _nearest_node(GameIds.MATERIALS)))
+	# The first Aether workers are taken off Materials once a second-tier structure is within reach.
+	if _wants_aether() and on_aether < AETHER_WORKERS and _nearest_node(GameIds.AETHER) != null:
+		for worker in workers:
+			if _gathers(worker, GameIds.MATERIALS) and _world.harvest.carried(worker) == 0:
+				worker.brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, _nearest_node(GameIds.AETHER)))
+				return
+
+
+func _run_construction(workers: Array[GameUnit]) -> void:
+	if workers.is_empty():
+		return
+	for building in _own_buildings():
+		if not building.is_completed:
+			if not workers.any(func(w: GameUnit) -> bool: return w.brain.order != null and w.brain.order.target == building):
+				_nearest_to(workers, building.ground()).brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, building))
+			return
+	var next := _next_building()
+	if next == null or not _world.ledger.missing(_team, next.cost()).is_empty():
+		return
+	var at := _find_place(next)
+	if at == Vector2.INF:
+		return
+	var site := _world.construction.place(_team, next, at)
+	if site != null:
+		_nearest_to(workers, at).brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, site))
+
+
+func _run_production(workers: Array[GameUnit]) -> void:
+	# Saving up for the next structure, then for the most expensive unit, comes before a longer unit queue.
+	var saving := _next_building()
+	var reserve := saving.cost_materials if saving != null else 0
+	var army_size := _own_units(false).size()
+	var producers := _own_buildings().filter(func(b: GameBuilding) -> bool:
+		return b.is_completed and b.production != null and not _world.production.is_exit_blocked(b))
+	producers.sort_custom(func(a: GameBuilding, b: GameBuilding) -> bool: return a.data.cost_aether > b.data.cost_aether)
+	for building: GameBuilding in producers:
+		if building.production.get_count() >= QUEUE_DEPTH:
+			continue
+		var choice := _choose_unit(building, workers.size())
+		if choice == null:
+			continue
+		if _world.ledger.amount(_team, GameIds.MATERIALS) >= choice.cost_materials + (0 if choice.is_worker() else reserve):
+			_world.production.enqueue(building, choice)
+		elif army_size >= SAVING_ARMY and building.production.get_count() == 0 and not choice.is_worker():
+			reserve += choice.cost_materials
+
+
+func _run_army() -> void:
+	var army := _own_units(false).filter(func(u: GameUnit) -> bool: return u.data.domain == GameIds.GROUND)
+	var home := _world.headquarters_of(_team).ground()
+	var threat := _visible_enemy_near(home, DEFENSE_RADIUS)
+	_attackers = _attackers.filter(func(u: Variant) -> bool: return is_instance_valid(u) and u.is_alive())
+	if threat != null:
+		for unit: GameUnit in army:
+			if unit.brain.is_idle() or not _attackers.has(unit):
+				_advance(unit, threat.ground())
+		return
+	var reserves := army.filter(func(u: GameUnit) -> bool: return u.brain.is_idle() and not _attackers.has(u))
+	if reserves.size() >= _attack_size:
+		_attackers.append_array(reserves)
+		_attack_size = mini(_attack_size + 2, LARGEST_ATTACK)
+	for unit in _attackers:
+		if unit.brain.is_idle():
+			_advance(unit, _world.map.starts[_enemy()])
+	if _world.rift_site.holder() != _team and reserves.size() >= RIFT_GROUP:
+		for unit: GameUnit in reserves:
+			if not _attackers.has(unit) and unit.ground().distance_to(_world.map.rift_site) > _world.catalog.rules.rift_radius - 2.0:
+				_advance(unit, _world.map.rift_site + Vector2(4, 0).rotated(unit.entity_id))
+
+
+# In a fight, once the first structure that costs Aether no longer competes for it.
+func _run_abilities() -> void:
+	if not _own_buildings().any(func(b: GameBuilding) -> bool: return b.data.cost_aether > 0):
+		return
+	for unit in _own_units(false):
+		if _world.abilities.of(unit) != null and unit.weapon.get_acquired_target() != null:
+			_world.abilities.use([unit] as Array[GameUnit])
+
+
+# --- Decisions ----------------------------------------------------------------------------------------------
+
+# First production, then supply as needed, then the second tier, one structure at a time.
+func _next_building() -> BuildingData:
+	var catalog := _world.catalog
+	var owned := {}
+	for building in _own_buildings():
+		owned[building.data.id] = true
+	var options := catalog.buildings_of(_world.factions[_team])
+	for data in options:
+		if data.requires == catalog.headquarters_of(_world.factions[_team]).id and not data.produces.is_empty() and not owned.has(data.id):
+			return data
+	var ledger := _world.ledger
+	if ledger.supply_capacity(_team) < catalog.rules.supply_cap and ledger.supply_capacity(_team) - ledger.supply_used(_team) < SUPPLY_MARGIN:
+		for data in options:
+			if data.supply > 0 and not data.is_headquarters():
+				return data
+	# The AI fights on the ground, so it opens the structure that produces its heaviest ground unit.
+	for data in options:
+		if data.cost_aether > 0 and not owned.has(data.id) and data.produces.any(func(id: StringName) -> bool:
+				return catalog.unit(id).domain == GameIds.GROUND) and ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
+			return data
+	return null
+
+
+func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
+	var best: UnitData
+	var best_score := -INF
+	for id in building.data.produces:
+		var data := _world.catalog.unit(id)
+		if data.is_worker():
+			return data if worker_count + building.production.get_count() < WORKER_TARGET else null
+		if data.domain != GameIds.GROUND or not _world.ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
+			continue
+		# Prefer the more expensive unit, less so the more of it there already is.
+		var owned := _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data == data).size()
+		var score := data.cost_materials / 100.0 - owned * 0.5
+		if score > best_score:
+			best = data
+			best_score = score
+	return best
+
+
+func _wants_aether() -> bool:
+	if _world.ledger.amount(_team, GameIds.AETHER) >= AETHER_RESERVE:
+		return false
+	var catalog := _world.catalog
+	return catalog.buildings_of(_world.factions[_team]).any(func(data: BuildingData) -> bool:
+		return data.cost_aether > 0 and _world.has_completed(_team, data.requires))
+
+
+func _find_place(data: BuildingData) -> Vector2:
+	var home := _world.headquarters_of(_team).ground()
+	# Away from the enemy first, so the base grows behind the headquarters and keeps its front open.
+	var back := (home - _world.map.starts[_enemy()]).normalized()
+	for ring in range(2, PLACEMENT_RINGS):
+		for step in 12:
+			var angle := TAU * ceili(step / 2.0) / 12.0 * (1 if step % 2 == 0 else -1)
+			var at := _world.construction.snap(data, home + back.rotated(angle) * ring * 4.0)
+			if _world.construction.problem(_team, data, at).is_empty():
+				return at
+	return Vector2.INF
+
+
+# --- Queries ------------------------------------------------------------------------------------------------
+
+func _enemy() -> int:
+	return GameIds.ENEMY if _team == GameIds.PLAYER else GameIds.PLAYER
+
+
+func _own_units(workers: bool) -> Array[GameUnit]:
+	return _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data.is_worker() == workers)
+
+
+func _own_buildings() -> Array[GameBuilding]:
+	return _world.buildings.filter(func(b: GameBuilding) -> bool: return b.team == _team)
+
+
+func _gathers(worker: GameUnit, type: StringName) -> bool:
+	var order := worker.brain.order
+	return order != null and order.type == UnitOrder.Type.GATHER and order.target_exists() and order.target.type == type
+
+
+func _nearest_node(type: StringName) -> ResourceNode:
+	var home := _world.headquarters_of(_team).ground()
+	var best: ResourceNode
+	for node in _world.resource_nodes:
+		if node.type == type and (best == null or home.distance_to(node.ground()) < home.distance_to(best.ground())):
+			best = node
+	return best
+
+
+func _nearest_to(candidates: Array[GameUnit], point: Vector2) -> GameUnit:
+	var best := candidates[0]
+	for unit in candidates:
+		if unit.ground().distance_to(point) < best.ground().distance_to(point):
+			best = unit
+	return best
+
+
+func _visible_enemy_near(point: Vector2, radius: float) -> GameUnit:
+	for unit in _world.units:
+		if unit.team != _team and unit.ground().distance_to(point) <= radius and _world.is_visible_to(_team, unit):
+			return unit
+	return null
+
+
+func _advance(unit: GameUnit, point: Vector2) -> void:
+	unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, point))

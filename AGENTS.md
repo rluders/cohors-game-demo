@@ -26,15 +26,15 @@ Manual-first is an encouragement and a learning strategy, not a restriction or a
 
 ## Repository map
 
-- `godot/` — reserved for the Godot 4.8 .NET game project and game implementation.
+- `godot/` — the Godot 4.8 .NET game project. Start with `godot/README.md`.
 - `website/` — Fumadocs / Next.js project documentation website.
-- `website/content/game-design/` — gameplay, systems, balance proposals and framework integration specifications.
+- `website/content/game-design/` — the game design document: systems, stat tables, decisions, architecture and traceability.
 - `website/content/art-direction/` — visual identity and production standards.
 - `art-production/` — asset-production references, ComfyUI workflows and related scripts.
 - `assets/` — project assets and asset-specific notices.
 - `design/` — design source material and supporting references.
 
-Check the current tree before assuming that a game runtime, test suite, or implementation exists. The Godot directory may contain planning material before the game project is scaffolded.
+The traceability page (`website/content/game-design/implementation/traceability.mdx`) shows which systems are implemented, specified or missing.
 
 ## Technical source of truth
 
@@ -97,7 +97,18 @@ The game targets Godot 4.8 .NET. Before implementing against a Cohors API:
 - preserve deterministic behavior where simulation systems require it;
 - keep presentation and visual effects outside authoritative simulation state.
 
-Do not invent C# project structure, build commands, test commands or runtime entry points when they are not present. First inspect the actual files in `godot/` and update this guidance when the game project is scaffolded.
+Commands, run from `godot/` with `GODOT` set to the Godot 4.8 .NET binary:
+
+```bash
+python3 tools/sync_addons.py      # install the pinned Cohors; never edit godot/addons/
+python3 tools/build_content.py    # after changing a "game data" table in the design docs
+python3 tools/run_tests.py        # test suites, optionally filtered by name
+tools/check.sh                    # everything that has to pass
+```
+
+- Unit, building and rule values live in the design tables. `godot/content/` is generated from them, except `content/maps/`.
+- Folders, layers and conventions are described in `website/content/game-design/implementation/godot-architecture.mdx`.
+- A rule change updates its design page, code and test together, and the traceability page when the state changes.
 
 ## Validation and pull requests
 
@@ -105,7 +116,7 @@ For every change:
 - inspect the diff for unrelated edits, accidental generated files, secrets and broken links;
 - run the relevant checks available in the affected subproject;
 - for website changes, run `npm run typecheck` and `npm run build` from `website/`;
-- for game changes, run the build and tests that are actually defined by the Godot project and its dependencies;
+- for game changes, run `tools/check.sh` from `godot/`;
 - report checks that could not be run and why.
 
 A useful PR description explains:

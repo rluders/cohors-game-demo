@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"blood_surge"
+display_name = "Blood Surge"
+unit = &"warrior"
+cost_aether = 15
+cooldown = 40.0
+effect = &"blood_surge"
+effect_seconds = 4.0
+aftermath = &"fatigued"
+aftermath_seconds = 3.0

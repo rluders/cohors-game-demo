@@ -1,0 +1,13 @@
+<Project Sdk="Godot.NET.Sdk/4.8.0">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>AgeOfTheRift</RootNamespace>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <!-- The Cohors addon ships C# source that compiles into this assembly. gdUnit4 is used for
+       GDScript suites only, so its C# side (which needs extra test packages) stays out. -->
+  <ItemGroup>
+    <Compile Remove="addons/gdUnit4/**" />
+  </ItemGroup>
+</Project>

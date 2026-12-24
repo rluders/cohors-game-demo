@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"war_barge"
+display_name = "Reefbreaker War Barge"
+asset_id = "O-CLN-UNIT-05"
+faction = &"clans"
+kind = 2
+domain = &"water"
+cost_materials = 260
+cost_aether = 50
+production_seconds = 48.0
+supply = 4
+max_health = 650
+armor_class = &"Heavy"
+sight = 9
+speed = 3.2
+acceleration = 5.0
+radius = 2.4
+height = 2.8
+altitude = 0.0
+weapon_name = "Breach cannon"
+damage_type = &"Siege"
+damage = 75
+target_layers = 11
+attack_range = 7.0
+cooldown = 3.2
+delivery = 1
+projectile_speed = 20.0
+blast_radius = 1.5
+fire_policy = 0
+acquisition_radius = 9.0
+leash = 12.0

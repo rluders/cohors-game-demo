@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"annihilator"
+display_name = "Annihilator"
+asset_id = "O-CLN-UNIT-03"
+faction = &"clans"
+kind = 1
+domain = &"ground"
+cost_materials = 180
+cost_aether = 35
+production_seconds = 32.0
+supply = 2
+max_health = 260
+armor_class = &"Medium"
+sight = 10
+speed = 2.5
+acceleration = 14.0
+radius = 0.6
+height = 2.4
+altitude = 0.0
+weapon_name = "Siege harpoon"
+damage_type = &"Piercing"
+damage = 125
+target_layers = 15
+attack_range = 10.0
+cooldown = 3.6
+delivery = 1
+projectile_speed = 24.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 11.0
+leash = 8.0

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"colossus"
+display_name = "Colossus"
+asset_id = "O-CLN-UNIT-04"
+faction = &"clans"
+kind = 2
+domain = &"ground"
+cost_materials = 320
+cost_aether = 80
+production_seconds = 55.0
+supply = 5
+max_health = 980
+armor_class = &"Heavy"
+sight = 10
+speed = 1.8
+acceleration = 6.0
+radius = 2.0
+height = 4.5
+altitude = 0.0
+weapon_name = "Rift mortar"
+damage_type = &"Siege"
+damage = 180
+target_layers = 9
+attack_range = 11.0
+cooldown = 4.5
+delivery = 2
+projectile_speed = 14.0
+blast_radius = 3.0
+fire_policy = 2
+acquisition_radius = 12.0
+leash = 8.0

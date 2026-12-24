@@ -1,0 +1,132 @@
+extends GdUnitTestSuite
+## The match scene driven by real input events: mouse and keys to selection, orders, placement and pause.
+
+const SELECT := MOUSE_BUTTON_LEFT
+const COMMAND := MOUSE_BUTTON_RIGHT
+# Longer than the HUD refresh, in frames.
+const SETTLE := 20
+
+var _match: Node
+var _world: MatchWorld
+
+
+func before_test() -> void:
+	GameSession.ai_enabled = false
+	_match = auto_free(load(GameSession.MATCH_SCENE).instantiate())
+	add_child(_match)
+	_world = _match.world
+	await _frames(SETTLE)
+
+
+func after_test() -> void:
+	GameSession.ai_enabled = true
+	get_tree().paused = false
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await get_tree().physics_frame
+
+
+func _screen(point: Vector3) -> Vector2:
+	return _match.camera_rig.camera.unproject_position(point)
+
+
+func _move(at: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = get_tree().root.get_final_transform() * at
+	event.global_position = event.position
+	Input.parse_input_event(event)
+	await _frames(3)
+
+
+func _click(at: Vector2, button: MouseButton) -> void:
+	await _move(at)
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = get_tree().root.get_final_transform() * at
+		event.global_position = event.position
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _frames(3)
+
+
+func _key(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.physical_keycode = code
+		event.keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await _frames(3)
+
+
+func test_selecting_and_producing() -> void:
+	var headquarters := _world.headquarters_of(0)
+	await _click(_screen(headquarters.global_position + Vector3(0, 2, 0)), SELECT)
+	assert_array(_match.selection.get_selected_ids()).is_equal([headquarters.entity_id])
+	await _frames(SETTLE)
+	await _key(KEY_Q)
+	assert_int(headquarters.production.get_count()).is_equal(1)
+
+
+func test_ordering_and_building() -> void:
+	var camera_at: Vector3 = _match.camera_rig.position
+	var worker: GameUnit = _world.units.filter(func(u: GameUnit) -> bool: return u.team == 0)[0]
+	worker.brain.stop()
+	await _frames(5)
+	await _click(_screen(worker.global_position + Vector3(0, 1, 0)), SELECT)
+	assert_array(_match.selection.get_selected_ids()).is_equal([worker.entity_id])
+	await _click(_screen(Vector3(33, 0, 96)), COMMAND)
+	assert_int(worker.brain.order.type).is_equal(UnitOrder.Type.MOVE)
+	assert_float(worker.brain.order.point.distance_to(Vector2(33, 96))).is_less(0.5)
+	await _frames(SETTLE)
+	# The second slot of a worker's card is the Farm.
+	await _key(KEY_W)
+	assert_bool(_match.placement.is_active()).is_true()
+	await _click(_screen(Vector3(33, 0, 104)), SELECT)
+	assert_bool(_match.placement.is_active()).is_false()
+	var sites := _world.buildings.filter(func(b: GameBuilding) -> bool: return b.data.id == &"farm")
+	assert_int(sites.size()).is_equal(1)
+	assert_object(worker.brain.order.target).is_same(sites[0])
+	assert_array(_match.selection.get_selected_ids()).is_equal([worker.entity_id])
+	# Nothing of this was near a screen edge.
+	assert_vector(_match.camera_rig.position).is_equal_approx(camera_at, Vector3.ONE * 0.01)
+
+
+func test_order_buttons() -> void:
+	var worker: GameUnit = _world.units.filter(func(u: GameUnit) -> bool: return u.team == 0)[0]
+	worker.brain.stop()
+	await _click(_screen(worker.global_position + Vector3(0, 1, 0)), SELECT)
+	await _frames(SETTLE)
+	var button: SlotButton = _match.hud._card.slot(CommandCard.FIRST_ORDER_SLOT)
+	await _click(button.get_global_rect().get_center(), SELECT)
+	# The click on the ground is the destination: it gives the order and keeps the selection.
+	await _click(_screen(Vector3(33, 0, 96)), SELECT)
+	assert_int(worker.brain.order.type).is_equal(UnitOrder.Type.ATTACK_MOVE)
+	assert_float(worker.brain.order.point.distance_to(Vector2(33, 96))).is_less(0.5)
+	assert_array(_match.selection.get_selected_ids()).is_equal([worker.entity_id])
+	await _click(_match.hud._card.slot(CommandCard.FIRST_ORDER_SLOT + 1).get_global_rect().get_center(), SELECT)
+	assert_object(worker.brain.order).is_null()
+	assert_array(_match.selection.get_selected_ids()).is_equal([worker.entity_id])
+
+
+func test_ability_key() -> void:
+	_world.ledger.deposit(GameIds.PLAYER, GameIds.AETHER, 100)
+	var tank := _world.spawn_unit(_world.catalog.unit(&"heavy_tank"), GameIds.PLAYER, _world.navigation.nearest_free(&"ground", Vector2(40, 100), 90.0))
+	await _frames(2)
+	_match.selection.select_ids([tank.entity_id] as Array[int])
+	await _frames(2)
+	var before := _world.ledger.amount(GameIds.PLAYER, GameIds.AETHER)
+	await _key(KEY_Q)
+	await _frames(10)
+	assert_str(_world.abilities.effect_on(tank).id).is_equal("overdrive")
+	assert_int(_world.ledger.amount(GameIds.PLAYER, GameIds.AETHER)).is_equal(before - 25)
+
+
+func test_pausing() -> void:
+	await _key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(get_tree().paused).is_false()

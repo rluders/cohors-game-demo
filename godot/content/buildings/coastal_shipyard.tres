@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"coastal_shipyard"
+display_name = "Coastal Shipyard"
+asset_id = "H-DOM-BLD-06"
+faction = &"dominion"
+cost_materials = 220
+cost_aether = 20
+work = 230
+supply = 0
+storage = 0
+is_drop_off = false
+max_health = 1200
+armor_class = &"Fortified"
+footprint = Vector2i(7, 6)
+sight = 10
+site = 1
+requires = &"barracks"
+produces = Array[StringName]([&"patrol_cutter"])

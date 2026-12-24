@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"farm"
+display_name = "Farm"
+asset_id = "H-DOM-BLD-03"
+faction = &"dominion"
+cost_materials = 120
+cost_aether = 0
+work = 140
+supply = 10
+storage = 0
+is_drop_off = false
+max_health = 850
+armor_class = &"Fortified"
+footprint = Vector2i(5, 5)
+sight = 8
+site = 0
+requires = &"command_center"
+produces = Array[StringName]([])

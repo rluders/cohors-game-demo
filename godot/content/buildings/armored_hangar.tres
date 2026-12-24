@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"armored_hangar"
+display_name = "Armored Hangar"
+asset_id = "H-DOM-BLD-05"
+faction = &"dominion"
+cost_materials = 240
+cost_aether = 30
+work = 260
+supply = 0
+storage = 0
+is_drop_off = false
+max_health = 1300
+armor_class = &"Fortified"
+footprint = Vector2i(7, 7)
+sight = 9
+site = 0
+requires = &"barracks"
+produces = Array[StringName]([&"heavy_tank", &"interceptor"])

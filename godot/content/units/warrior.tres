@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"warrior"
+display_name = "Warrior"
+asset_id = "O-CLN-UNIT-02"
+faction = &"clans"
+kind = 1
+domain = &"ground"
+cost_materials = 85
+cost_aether = 0
+production_seconds = 14.0
+supply = 1
+max_health = 240
+armor_class = &"Medium"
+sight = 8
+speed = 4.5
+acceleration = 20.0
+radius = 0.5
+height = 2.3
+altitude = 0.0
+weapon_name = "Aether cleaver"
+damage_type = &"Melee"
+damage = 28
+target_layers = 9
+attack_range = 1.6
+cooldown = 1.2
+delivery = 0
+projectile_speed = 0.0
+blast_radius = 0.0
+fire_policy = 1
+acquisition_radius = 8.0
+leash = 10.0

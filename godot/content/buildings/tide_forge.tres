@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tide_forge"
+display_name = "Tide Forge"
+asset_id = "O-CLN-BLD-06"
+faction = &"clans"
+cost_materials = 230
+cost_aether = 30
+work = 250
+supply = 0
+storage = 0
+is_drop_off = false
+max_health = 1300
+armor_class = &"Fortified"
+footprint = Vector2i(7, 7)
+sight = 10
+site = 1
+requires = &"war_forge"
+produces = Array[StringName]([&"war_barge"])

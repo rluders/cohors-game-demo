@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"interceptor"
+display_name = "Vanguard Interceptor"
+asset_id = "H-DOM-UNIT-06"
+faction = &"dominion"
+kind = 2
+domain = &"air"
+cost_materials = 180
+cost_aether = 50
+production_seconds = 34.0
+supply = 2
+max_health = 220
+armor_class = &"Light"
+sight = 12
+speed = 9.5
+acceleration = 18.0
+radius = 1.8
+height = 1.6
+altitude = 8.0
+weapon_name = "Twin pulse cannons"
+damage_type = &"Piercing"
+damage = 18
+target_layers = 4
+attack_range = 8.0
+cooldown = 0.65
+delivery = 1
+projectile_speed = 36.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 14.0
+leash = 20.0

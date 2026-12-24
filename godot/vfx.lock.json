@@ -1,0 +1,45 @@
+{
+  "note": "Free effects whose licenses allow use in a game but forbid redistribution. Installed by tools/sync_vfx.py, never committed.",
+  "packs": {
+    "pyrolux_lite": {
+      "page": "https://store.godotengine.org/asset/gennai/pyrolux-lite-fire-explosion-vfx/",
+      "url": "https://store.godotengine.org/asset/gennai/pyrolux-lite-fire-explosion-vfx/download/7088/",
+      "sha256": "ac9e33779420431a20ae7fe6c52d79350f6e7436eacb0ba2e4e1d1da7b9ab99d",
+      "folder": "addons/pyrolux_fx",
+      "license": "addons/pyrolux_fx/LICENSE.md",
+      "scenes": ["addons/pyrolux_fx/presets/3d/explosion_grenade.tscn"]
+    },
+    "free_fire": {
+      "page": "https://store.godotengine.org/asset/vefects/free-fire-vfx/",
+      "url": "https://store.godotengine.org/asset/vefects/free-fire-vfx/download/8776/",
+      "sha256": "710eec926a058a87e3f23f396276e3329bbcb81d1ce898c451920072be416ffb",
+      "folder": "Vefects/Free Fire VFX",
+      "license": "Vefects/Free Fire VFX/LICENSE.txt",
+      "scenes": ["Vefects/Free Fire VFX/Particles/VFX_Fire_01_Big_Smoke.tscn"]
+    },
+    "zap": {
+      "page": "https://store.godotengine.org/asset/vefects/zap-vfx/",
+      "url": "https://store.godotengine.org/asset/vefects/zap-vfx/download/8755/",
+      "sha256": "fd6ded05b65c9b3b03612b4cfecc245fba8a1cd122f3080c2e735e90bb914d0a",
+      "folder": "Vefects/Zap VFX",
+      "license": "Vefects/Zap VFX/LICENSE.txt",
+      "scenes": ["Vefects/Zap VFX/VFX/Zap/Particles/VFX_Zap_02_Blue.tscn"]
+    },
+    "wind": {
+      "page": "https://store.godotengine.org/asset/vefects/wind-vfx/",
+      "url": "https://store.godotengine.org/asset/vefects/wind-vfx/download/8761/",
+      "sha256": "63e3a3e8755482841970fb16d41c75956c093a625d7cbeb234b0e20049738d16",
+      "folder": "Vefects/Wind VFX",
+      "license": "Vefects/Wind VFX/LICENSE.txt",
+      "scenes": ["Vefects/Wind VFX/VFX/Particles/VFX_Wind_Flows_01.tscn", "Vefects/Wind VFX/VFX/Particles/VFX_Wind_Dust_Specs_01.tscn"]
+    },
+    "blood": {
+      "page": "https://store.godotengine.org/asset/vefects/free-blood-vfx/",
+      "url": "https://store.godotengine.org/asset/vefects/free-blood-vfx/download/8768/",
+      "sha256": "4e94a2dc320c6e57b732223842a8d5b1011b826bb6217e4367fd0423c41c1c6b",
+      "folder": "Vefects/Free Blood VFX",
+      "license": "Vefects/Free Blood VFX/LICENSE.txt",
+      "scenes": ["Vefects/Free Blood VFX/VFX/Particles/Once/VFX_Splat_01_Floor_Rot_Once.tscn"]
+    }
+  }
+}

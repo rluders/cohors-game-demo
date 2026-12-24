@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"marksman"
+display_name = "Marksman"
+asset_id = "H-DOM-UNIT-03"
+faction = &"dominion"
+kind = 1
+domain = &"ground"
+cost_materials = 110
+cost_aether = 0
+production_seconds = 24.0
+supply = 1
+max_health = 105
+armor_class = &"Light"
+sight = 12
+speed = 3.8
+acceleration = 20.0
+radius = 0.4
+height = 1.85
+altitude = 0.0
+weapon_name = "Precision rifle"
+damage_type = &"Piercing"
+damage = 32
+target_layers = 13
+attack_range = 12.0
+cooldown = 2.4
+delivery = 0
+projectile_speed = 0.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 12.0
+leash = 6.0

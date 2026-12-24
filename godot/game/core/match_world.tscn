@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/core/match_world.gd" id="1"]
+[ext_resource type="Script" path="res://addons/cohors/core/entity_registry.gd" id="2"]
+[ext_resource type="Script" path="res://addons/cohors/features/movement/movement_system.gd" id="3"]
+[ext_resource type="PackedScene" path="res://addons/cohors/features/vision/vision_manager.tscn" id="4"]
+
+[node name="World" type="Node3D" node_paths=PackedStringArray("registry", "movement", "vision", "entities_root")]
+script = ExtResource("1")
+registry = NodePath("EntityRegistry")
+movement = NodePath("MovementSystem")
+vision = NodePath("VisionManager")
+entities_root = NodePath("Entities")
+
+[node name="EntityRegistry" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="MovementSystem" type="Node" parent="."]
+script = ExtResource("3")
+auto_step = false
+
+[node name="VisionManager" parent="." instance=ExtResource("4")]
+grid_cell_size = 2.0
+fog_size = Vector2i(192, 192)
+
+[node name="Entities" type="Node3D" parent="."]

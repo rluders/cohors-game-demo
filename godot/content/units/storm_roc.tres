@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"storm_roc"
+display_name = "Storm Roc"
+asset_id = "O-CLN-UNIT-06"
+faction = &"clans"
+kind = 3
+domain = &"air"
+cost_materials = 190
+cost_aether = 55
+production_seconds = 36.0
+supply = 2
+max_health = 260
+armor_class = &"Light"
+sight = 11
+speed = 10.0
+acceleration = 18.0
+radius = 1.8
+height = 1.6
+altitude = 8.0
+weapon_name = "Aether javelin"
+damage_type = &"Aether"
+damage = 26
+target_layers = 3
+attack_range = 7.0
+cooldown = 1.1
+delivery = 1
+projectile_speed = 22.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 12.0
+leash = 18.0

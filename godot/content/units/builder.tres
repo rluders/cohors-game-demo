@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"builder"
+display_name = "Builder"
+asset_id = "O-CLN-UNIT-01"
+faction = &"clans"
+kind = 0
+domain = &"ground"
+cost_materials = 100
+cost_aether = 0
+production_seconds = 20.0
+supply = 1
+max_health = 115
+armor_class = &"Unarmored"
+sight = 8
+speed = 4.1
+acceleration = 20.0
+radius = 0.5
+height = 2.1
+altitude = 0.0
+weapon_name = "Scrap launcher"
+damage_type = &"Kinetic"
+damage = 5
+target_layers = 1
+attack_range = 3.5
+cooldown = 1.8
+delivery = 0
+projectile_speed = 0.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 4.0
+leash = 4.0

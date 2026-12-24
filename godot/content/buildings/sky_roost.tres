@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"sky_roost"
+display_name = "Sky Roost"
+asset_id = "O-CLN-BLD-05"
+faction = &"clans"
+cost_materials = 190
+cost_aether = 35
+work = 210
+supply = 0
+storage = 0
+is_drop_off = false
+max_health = 1000
+armor_class = &"Fortified"
+footprint = Vector2i(6, 6)
+sight = 10
+site = 0
+requires = &"war_forge"
+produces = Array[StringName]([&"storm_roc"])

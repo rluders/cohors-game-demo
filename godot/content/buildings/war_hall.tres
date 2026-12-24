@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BuildingData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/building_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"war_hall"
+display_name = "War Hall"
+asset_id = "O-CLN-BLD-01"
+faction = &"clans"
+cost_materials = 400
+cost_aether = 0
+work = 400
+supply = 10
+storage = 1000
+is_drop_off = true
+max_health = 1800
+armor_class = &"Fortified"
+footprint = Vector2i(8, 8)
+sight = 20
+site = 0
+requires = &""
+produces = Array[StringName]([&"builder"])

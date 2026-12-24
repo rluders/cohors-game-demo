@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"patrol_cutter"
+display_name = "Aegis Patrol Cutter"
+asset_id = "H-DOM-UNIT-05"
+faction = &"dominion"
+kind = 2
+domain = &"water"
+cost_materials = 220
+cost_aether = 40
+production_seconds = 40.0
+supply = 3
+max_health = 480
+armor_class = &"Medium"
+sight = 10
+speed = 4.5
+acceleration = 6.0
+radius = 2.0
+height = 2.4
+altitude = 0.0
+weapon_name = "Stabilized deck cannon"
+damage_type = &"Kinetic"
+damage = 28
+target_layers = 11
+attack_range = 8.5
+cooldown = 1.2
+delivery = 1
+projectile_speed = 30.0
+blast_radius = 0.0
+fire_policy = 0
+acquisition_radius = 10.0
+leash = 12.0

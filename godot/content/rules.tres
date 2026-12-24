@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="RulesData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/rules_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+start_materials = 500
+start_aether = 0
+start_workers = 4
+worker_capacity = 10
+worker_harvest_amount = 5
+worker_harvest_seconds = 1.5
+interaction_range = 1.5
+materials_node_amount = 3000
+aether_node_amount = 400
+supply_cap = 60
+builder_work_per_second = 5
+max_builders = 3
+site_start_health_percent = 10
+construction_refund_percent = 75
+placement_clearance = 1
+node_clearance = 3
+repair_health_per_second = 12
+repair_health_per_material = 8
+production_queue_size = 5
+production_refund_percent = 100
+production_exit_rings = 6
+rift_radius = 8.0
+rift_min_presence = 2
+rift_capture_threshold = 1200
+rift_capture_rate = 2
+rift_rate_per_extra_unit = 1
+rift_max_counted_units = 5
+rift_neutralize_rate = 4
+rift_decay_rate = 1
+rift_grant_amount = 10
+rift_grant_seconds = 10

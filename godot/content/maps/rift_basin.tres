@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MapDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/maps/map_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rift_basin"
+display_name = "Rift Basin"
+size = Vector2i(192, 192)
+water = Array[Rect2i]([Rect2i(0, 0, 192, 26), Rect2i(54, 26, 16, 4), Rect2i(122, 26, 16, 4), Rect2i(0, 166, 192, 26), Rect2i(54, 162, 16, 4), Rect2i(122, 162, 16, 4)])
+ridges = Array[Rect2i]([Rect2i(50, 56, 30, 10), Rect2i(112, 56, 30, 10), Rect2i(50, 126, 30, 10), Rect2i(112, 126, 30, 10), Rect2i(80, 80, 5, 5), Rect2i(107, 80, 5, 5), Rect2i(80, 107, 5, 5), Rect2i(107, 107, 5, 5)])
+ridge_height = 4.0
+starts = PackedVector2Array(23, 96, 169, 96)
+materials_nodes = PackedVector2Array(16, 76, 30, 76, 176, 76, 162, 76, 92, 36, 100, 36, 92, 156, 100, 156)
+aether_nodes = PackedVector2Array(23, 116, 169, 116)
+rift_site = Vector2(96, 96)
+coastal_pads = Array[Rect2i]([Rect2i(20, 26, 7, 7), Rect2i(165, 26, 7, 7), Rect2i(20, 159, 7, 7), Rect2i(165, 159, 7, 7)])
