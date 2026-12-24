@@ -11,6 +11,7 @@
     "comfyui",
     "comfyui-concept-art",
     "environments",
+    "ui",
     "effects",
     "store-assets"
   ]
