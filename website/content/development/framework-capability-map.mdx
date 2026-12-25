@@ -48,6 +48,7 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 | `UpgradeSystem` cannot be used from GDScript | Its own `UpgradeService` | `game/systems/upgrades/` | [#444](https://github.com/rluders/cohors/issues/444) |
 | Nothing can reveal a place or an entity for some time | An invisible entity with sight follows the target | `ability_service.gd` | [#446](https://github.com/rluders/cohors/issues/446) |
 | Area damage measures to the centre of a building | Abilities find the buildings in their area themselves | `ability_service.gd` | [#447](https://github.com/rluders/cohors/issues/447) |
+| A worker keeps its first drop-off, even when a nearer one is built | A new harvest task after every delivery | `harvest_service.gd` | [#458](https://github.com/rluders/cohors/issues/458) |
 | A production queue holds scenes only | An empty scene stands for each upgrade | `production_service.gd` | [#444](https://github.com/rluders/cohors/issues/444) |
 
 Cohors has resolved the issues behind twelve earlier workarounds ([#376](https://github.com/rluders/cohors/issues/376), [#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), and [#421](https://github.com/rluders/cohors/issues/421)), and the game dropped them. When an issue in the table is resolved, move the pin and delete the workaround.

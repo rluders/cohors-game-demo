@@ -49,6 +49,22 @@ func test_an_exhausted_node_sends_workers_to_the_next() -> void:
 		assert_object(world.harvest.last_node_of(worker)).is_not_null()
 
 
+func test_workers_deliver_to_the_nearest_drop_off() -> void:
+	var fixture := MatchFixture.create(self)
+	var world := fixture.world
+	# Everyone delivers at home first.
+	fixture.run(40)
+	var node := world.resource_nodes.filter(func(n: ResourceNode) -> bool: return n.type == GameIds.MATERIALS and n.ground().distance_to(Vector2(92, 36)) < 12.0)[0] as ResourceNode
+	fixture.building(&"depot", 0, node.ground() + Vector2(-8, 0))
+	var workers := fixture.workers(0)
+	for worker in workers:
+		worker.brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, node))
+	# The load they had when they were sent still goes to the old drop-off (Cohors #458).
+	fixture.run(100)
+	var is_away := func() -> bool: return workers.any(func(w: GameUnit) -> bool: return w.ground().distance_to(node.ground()) > 20.0)
+	assert_float(fixture.run_until(is_away, 60.0)).is_equal(-1.0)
+
+
 func test_full_storage_makes_workers_wait_and_then_resume() -> void:
 	var fixture := MatchFixture.create(self)
 	var world := fixture.world

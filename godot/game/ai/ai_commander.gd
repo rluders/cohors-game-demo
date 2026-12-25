@@ -23,6 +23,8 @@ const GATHER_RADIUS := 14.0
 const GATHERED_SHARE := 0.8
 const GATHER_SECONDS := 45
 const PLACEMENT_RINGS := 12
+## New soldiers wait this far in front of the headquarters.
+const RALLY_DISTANCE := 14.0
 ## One Aether is worth this many Materials: it is the scarcer of the two.
 const AETHER_WORTH := 2
 ## With this many Materials in store it builds another of its first production building.
@@ -154,6 +156,7 @@ func _run_production(workers: Array[GameUnit]) -> void:
 		return b.is_completed and b.production != null and not _world.production.is_exit_blocked(b))
 	producers.sort_custom(func(a: GameBuilding, b: GameBuilding) -> bool: return a.data.cost_aether > b.data.cost_aether)
 	for building: GameBuilding in producers:
+		_set_rally(building)
 		if building.production.get_count() >= QUEUE_DEPTH:
 			continue
 		var choice := _choose_unit(building, workers.size())
@@ -164,6 +167,17 @@ func _run_production(workers: Array[GameUnit]) -> void:
 			_world.production.enqueue(building, choice)
 		elif army_size >= SAVING_ARMY and building.production.get_count() == 0 and not choice.is_worker():
 			reserve += choice.cost_materials
+
+
+# New workers go straight to the Materials, and new soldiers to the front of the base.
+func _set_rally(building: GameBuilding) -> void:
+	if building.data.is_headquarters():
+		var node := _nearest_node(GameIds.MATERIALS)
+		if node != null and building.production.get_rally()["target"] != node.entity_id:
+			building.production.set_rally_target(node.entity_id, node.ground())
+	elif not building.production.has_rally():
+		var home := _world.map.starts[_team]
+		building.production.set_rally_point(home + (_world.map.starts[_enemy()] - home).normalized() * RALLY_DISTANCE)
 
 
 # The fastest idle soldier looks at the outer deposits and at the front of the enemy base, then comes home. It does not
@@ -349,16 +363,23 @@ func _expansion_node() -> ResourceNode:
 	return best if left < 2 * _world.catalog.rules.materials_node_amount * EXPANSION_SHARE else null
 
 
+# Searched as if the base were in the west: the grid rounds towards one side, and a base that is not the exact mirror
+# of the other plays differently.
 func _find_place(data: BuildingData, home: Vector2) -> Vector2:
 	# Away from the enemy first, so the base grows behind the headquarters and keeps its front open.
-	var back := (home - _world.map.starts[_enemy()]).normalized()
+	var center := _mirrored(home)
 	for ring in range(2, PLACEMENT_RINGS):
 		for step in 12:
 			var angle := TAU * ceili(step / 2.0) / 12.0 * (1 if step % 2 == 0 else -1)
-			var at := _world.construction.snap(data, home + back.rotated(angle) * ring * 4.0)
+			var at := _mirrored(_world.construction.snap(data, center + Vector2.LEFT.rotated(angle) * ring * 4.0))
 			if _world.construction.problem(_team, data, at).is_empty():
 				return at
 	return Vector2.INF
+
+
+# `point` for the player in the west, its mirror image for the one in the east.
+func _mirrored(point: Vector2) -> Vector2:
+	return point if _world.map.starts[_team].x < _world.map.size.x / 2.0 else Vector2(_world.map.size.x - point.x, point.y)
 
 
 # --- Queries ------------------------------------------------------------------------------------------------

@@ -25,6 +25,8 @@ var _ready_at := {}
 var _walking_to := {}
 # Workers whose load does not fit in storage.
 var _waiting := {}
+# Workers that delivered in this tick and go back to their node.
+var _delivered: Array[int] = []
 
 
 func _init(world: MatchWorld) -> void:
@@ -88,6 +90,10 @@ func last_node_of(worker: GameUnit) -> ResourceNode:
 func tick() -> void:
 	_tick += 1
 	_tasks.step(_tick, 1.0 / GameIds.TICKS_PER_SECOND)
+	for id in _delivered:
+		_model.forget(id)
+		_go_back(id)
+	_delivered.clear()
 	if _tick % RETRY_TICKS != 0:
 		return
 	# Movement can end short of the goal (crowding, a new building in the way): ask again.
@@ -100,8 +106,7 @@ func tick() -> void:
 		var worker := _worker(id)
 		if worker != null and _world.ledger.room(worker.team, carried_type(worker)) > 0:
 			_waiting.erase(id)
-			var node := last_node_of(worker)
-			_submit(id, node.entity_id if node != null else EntityId.INVALID)
+			_go_back(id)
 
 
 # --- Cohors harvest host ------------------------------------------------------------------------------------
@@ -193,11 +198,18 @@ func drop_off_stock(drop_off: int, _type: String) -> int:
 	return _world.ledger.stock_of(building.team) if building != null else -1
 
 
+## Never: Cohors would use the same drop-off for as long as the worker lives. A new task after every delivery makes it
+## ask again, so that a new drop-off near the node is used.
 func should_continue(_collector: int, _deliveries: int) -> bool:
-	return true
+	return false
 
 
 # ------------------------------------------------------------------------------------------------------------
+
+func _go_back(id: int) -> void:
+	var node := last_node_of(_worker(id))
+	_submit(id, node.entity_id if node != null else EntityId.INVALID)
+
 
 func _submit(worker: int, node: int) -> bool:
 	var task: int = _tasks.submit(KIND, node, 0, node, worker, false)
@@ -230,5 +242,7 @@ func _on_task_event(_sequence: int, kind: String, task: int, _task_kind: String,
 	_task_of.erase(owner)
 	_walking_to.erase(owner)
 	var worker := _worker(owner)
-	if worker != null and carried(worker) > 0 and _world.ledger.room(worker.team, carried_type(worker)) <= 0:
+	if worker != null and kind == "completed":
+		_delivered.append(owner)
+	elif worker != null and carried(worker) > 0 and _world.ledger.room(worker.team, carried_type(worker)) <= 0:
 		_waiting[owner] = true

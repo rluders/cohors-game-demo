@@ -12,6 +12,18 @@ func test_the_ai_builds_an_economy_and_an_army() -> void:
 	assert_int(world.units.filter(func(u: GameUnit) -> bool: return u.team == 1 and not u.data.is_worker()).size()).is_greater(1)
 
 
+func test_both_sides_build_the_same_base() -> void:
+	var fixture := MatchFixture.create(self, [0, 1])
+	var world := fixture.world
+	fixture.run(60)
+	var base_of := func(team: int) -> Array:
+		return world.buildings.filter(func(b: GameBuilding) -> bool: return b.team == team).map(func(b: GameBuilding) -> Vector2:
+			return b.ground() if team == 0 else Vector2(world.map.size.x - b.ground().x, b.ground().y))
+	var west: Array = base_of.call(0)
+	assert_int(west.size()).is_equal(3)
+	assert_array(base_of.call(1)).is_equal(west)
+
+
 func test_it_scouts_and_remembers_what_it_saw() -> void:
 	var fixture := MatchFixture.create(self, [1])
 	var world := fixture.world
