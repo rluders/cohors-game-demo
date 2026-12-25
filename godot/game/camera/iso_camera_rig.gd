@@ -17,7 +17,6 @@ func _ready() -> void:
 	current_zoom = 38.0
 	zoom_speed = 4.0
 	tween_duration = 0.15
-	move_speed = KEYBOARD_SPEED
 	if camera == null:
 		camera = Camera3D.new()
 		add_child(camera)
@@ -36,7 +35,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	# The keyboard also works while the pointer is elsewhere; the edges and the wheel do not.
-	edge_scroll_enabled = window_focused
+	edge_scroll_enabled = window_focused and Settings.value(&"edge_scrolling")
+	move_speed = KEYBOARD_SPEED * Settings.value(&"scroll_speed") / 100.0
 	handle_movement(delta)
 	if window_focused:
 		handle_zoom(delta)

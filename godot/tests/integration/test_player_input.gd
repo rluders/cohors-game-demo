@@ -145,6 +145,40 @@ func test_an_ability_waits_for_the_click_on_its_target() -> void:
 	assert_array(_match.selection.get_selected_ids()).is_equal([marksman.entity_id])
 
 
+func test_a_changed_key_works_and_changes_places() -> void:
+	Settings.file = "user://test_settings.cfg"
+	var marine := _world.spawn_unit(_world.catalog.unit(&"infantry"), GameIds.PLAYER, Vector2(33, 98))
+	await _frames(5)
+	_match.selection.select_ids([marine.entity_id] as Array[int])
+	assert_bool(Settings.bind(&"stop_units", KEY_ESCAPE)).is_false()
+	assert_bool(Settings.bind(&"stop_units", KEY_H)).is_true()
+	assert_int(Settings.key_of(&"hold_position")).is_equal(KEY_S)
+	marine.brain.give(UnitOrder.to_point(UnitOrder.Type.MOVE, Vector2(50, 98)))
+	await _frames(SETTLE)
+	await _key(KEY_H)
+	assert_bool(marine.brain.is_idle()).is_true()
+	Settings.step(&"scroll_speed", 1)
+	Settings._values = Settings.DEFAULTS.duplicate()
+	Settings._set_key(&"stop_units", KEY_S)
+	Settings.load_file()
+	assert_int(Settings.key_of(&"stop_units")).is_equal(KEY_H)
+	assert_int(Settings.value(&"scroll_speed")).is_equal(150)
+	Settings.reset()
+	assert_int(Settings.key_of(&"stop_units")).is_equal(KEY_S)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.file))
+	Settings.file = Settings.FILE
+
+
+func test_the_settings_open_over_the_paused_match() -> void:
+	_match.hud.toggle_pause()
+	var panel := SettingsPanel.new()
+	_match.hud.add_child(panel)
+	await _frames(3)
+	await _key(KEY_ESCAPE)
+	assert_bool(is_instance_valid(panel)).is_false()
+	assert_bool(get_tree().paused).is_true()
+
+
 func test_pausing() -> void:
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_true()

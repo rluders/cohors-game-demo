@@ -6,7 +6,8 @@ extends PanelContainer
 const COLUMNS := 4
 const SLOTS := 12
 const SLOT_SIZE := 86.0
-const KEYS: Array[Key] = [KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y]
+## The slots from the first on that have a key: the input actions card_1 to card_6.
+const KEY_SLOTS := 6
 const FIRST_ORDER_SLOT := 8
 const CANCEL_SLOT := 11
 
@@ -26,6 +27,11 @@ func _init() -> void:
 		grid.add_child(slot)
 		_slots.append(slot)
 		_runs.append(Callable())
+
+
+func _ready() -> void:
+	# Keys are written on the slots when these are filled.
+	Settings.changed.connect(func() -> void: _shown = "")
 
 
 ## Fills the card. Each action is {id, slot, picture, run} and optionally `key`, `is_shortcut`, `cost`, `inset`,

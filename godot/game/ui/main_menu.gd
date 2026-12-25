@@ -9,5 +9,6 @@ func _ready() -> void:
 	%Clans.theme = UiTheme.of(GameIds.CLANS)
 	%Dominion.pressed.connect(GameSession.start_match.bind(GameIds.DOMINION))
 	%Clans.pressed.connect(GameSession.start_match.bind(GameIds.CLANS))
+	%Settings.pressed.connect(func() -> void: add_child(SettingsPanel.new()))
 	%Quit.pressed.connect(get_tree().quit)
 	%Dominion.grab_focus()

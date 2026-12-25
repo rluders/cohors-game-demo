@@ -103,6 +103,7 @@ func toggle_pause() -> void:
 		get_tree().paused = true
 		_show_overlay("Paused", "", {
 			"Resume": _close_overlay,
+			"Settings": func() -> void: add_child(SettingsPanel.new()),
 			"Surrender": func() -> void:
 				_close_overlay()
 				_world.surrender(GameIds.PLAYER),
@@ -204,9 +205,9 @@ func _unit_actions(selected: Array[BaseEntity]) -> Array[Dictionary]:
 		action["problem"] = _world.abilities.problem(group)
 		action["sweep"] = _world.abilities.cooldown_of(group) / ability.cooldown
 		actions.append(action)
-	actions.append(_order_action(Command.ATTACK_MOVE, &"attack_move", 0, KEY_A, "Attack-move: then click the destination"))
-	actions.append(_order_action(Command.STOP, &"stop", 1, KEY_S, "Stop"))
-	actions.append(_order_action(Command.HOLD, &"hold", 2, KEY_H, "Hold position"))
+	actions.append(_order_action(Command.ATTACK_MOVE, &"attack_move", 0, Settings.key_of(&"attack_move"), "Attack-move: then click the destination"))
+	actions.append(_order_action(Command.STOP, &"stop", 1, Settings.key_of(&"stop_units"), "Stop"))
+	actions.append(_order_action(Command.HOLD, &"hold", 2, Settings.key_of(&"hold_position"), "Hold position"))
 	return actions
 
 
@@ -296,7 +297,7 @@ func _paid_action(data: Resource, cost: Dictionary, slot: int, run: Callable) ->
 	for type: StringName in cost:
 		if cost[type] > 0:
 			parts.append("%d %s" % [cost[type], String(type).capitalize()])
-	return {"id": data.id, "slot": slot, "key": CommandCard.KEYS[slot], "picture": SelectionPanel.picture_of(data),
+	return {"id": data.id, "slot": slot, "key": Settings.key_of(&"card_%d" % (slot + 1)) if slot < CommandCard.KEY_SLOTS else KEY_NONE, "picture": SelectionPanel.picture_of(data),
 		"title": "%s\n%s" % [data.display_name, ", ".join(parts)], "cost": cost, "missing": missing, "run": run,
 		"problem": "" if missing.is_empty() else "Not enough %s" % String(missing).capitalize()}
 

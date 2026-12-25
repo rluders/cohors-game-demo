@@ -96,6 +96,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Orc Clans"
 
+[node name="Settings" type="Button" parent="Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(420, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Settings"
+
 [node name="Quit" type="Button" parent="Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(420, 60)

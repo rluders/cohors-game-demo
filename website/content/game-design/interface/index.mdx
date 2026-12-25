@@ -70,10 +70,27 @@ The player sees the style of their own faction. Titles use Cinzel, everything el
 
 | Screen | Contents |
 |---|---|
-| Main menu | One button per faction in its own style, Quit |
+| Main menu | One button per faction in its own style, Settings, Quit |
 | Loading | Faction, progress, one tip. Loads everything a match shows, so nothing stutters later |
-| Pause | Resume, Surrender, Main menu |
+| Pause | Resume, Settings, Surrender, Main menu |
 | End | Result, match time, Play again, Main menu |
+
+## Settings
+
+![The settings screen: game options on the left, keys on the right](/screenshots/settings.webp)
+
+| Setting | Values | Default |
+|---|---|---|
+| Interface size | 80 to 120 % | 100 % |
+| Scroll speed | 50 to 200 % | 100 % |
+| Scroll at the screen edge | On, Off | On |
+| Full screen | On, Off | Off |
+| Keys | One for each of eleven actions | [Controls](/docs/game-design/interface/controls#keyboard) |
+
+- A change applies at once and is kept for the next start.
+- A key that is already used changes places with the old one, so no action is ever without a key.
+- Esc, the arrow keys and the digits have a fixed meaning and cannot be chosen.
+- Volume follows with the first [sounds](/docs/game-design/audio).
 
 ## Acceptance criteria
 

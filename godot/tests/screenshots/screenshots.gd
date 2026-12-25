@@ -16,9 +16,12 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "impacts": _impacts, "hits": _hits,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
+	# The pictures show the defaults, and leave the settings of this computer alone.
+	Settings._values = Settings.DEFAULTS.duplicate()
+	Settings._apply()
 	var wanted := OS.get_cmdline_user_args()
 	for shot: String in shots:
 		if wanted.is_empty() or shot in wanted:
@@ -34,6 +37,12 @@ func _menu() -> void:
 	_game = load(GameSession.MENU_SCENE).instantiate()
 	add_child(_game)
 	await _wait(0.5)
+
+
+func _settings() -> void:
+	await _menu()
+	_game.add_child(SettingsPanel.new())
+	await _wait(0.3)
 
 
 func _opening() -> void:

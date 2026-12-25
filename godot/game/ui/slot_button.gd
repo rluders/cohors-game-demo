@@ -76,7 +76,7 @@ func set_picture(texture: Texture2D, inset := 5.0) -> void:
 
 
 func set_key(key: Key, is_shortcut: bool) -> void:
-	_key.text = OS.get_keycode_string(key)
+	_key.text = Settings.key_name(key)
 	if is_shortcut:
 		var event := InputEventKey.new()
 		event.physical_keycode = key

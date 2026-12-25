@@ -7,6 +7,7 @@
 Godot is taken from $GODOT, then from PATH. Import the project once before the first run.
 """
 
+import argparse
 import concurrent.futures
 import os
 import re
@@ -39,13 +40,18 @@ def main() -> int:
     godot = os.environ.get("GODOT") or shutil.which("godot")
     if not godot:
         sys.exit("Godot not found: set GODOT to the Godot 4.8 .NET binary")
-    words = sys.argv[1:]
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("words", nargs="*")
+    parser.add_argument("--jobs", type=int, default=int(os.environ.get("TEST_JOBS", 0)),
+                        help="suites at a time (or $TEST_JOBS); 1 on a computer that is busy with something else")
+    options = parser.parse_args()
+    words = options.words
     suites = [s for s in sorted((PROJECT / "tests").rglob("test_*.gd")) if not words or any(w in s.stem for w in words)]
     if not suites:
         sys.exit("no suite matches")
     REPORTS.mkdir(exist_ok=True)
     failed = 0
-    jobs = max(1, min(8, (os.cpu_count() or 2) // 3))
+    jobs = options.jobs or max(1, min(8, (os.cpu_count() or 2) // 3))
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for suite, code, output in pool.map(lambda s: run(godot, s), suites):
             (REPORTS / f"{suite.stem}.log").write_text(output)
