@@ -124,10 +124,17 @@ export function scan(): { found: number; added: number; gone: number } {
       );
       for (const k of kinds) {
         if (RETIRED.test(k)) continue;
-        const file = newest(chat, new RegExp(`-${k}-1\\.png$`));
-        if (!file) continue;
-        const [slot, title] = REF_SLOTS[k] ?? [k.toUpperCase(), k];
-        const onDocs = exists(path.join(previews, e.name, `${k}.webp`));
+        const first = newest(chat, new RegExp(`-${k}-1\\.png$`));
+        if (!first) continue;
+        const stamp = path.basename(first).replace(/-1\.png$/, "");
+        // every variant of the newest batch (ChatGPT sometimes returns two): the owner picks one
+        const variants = fs.readdirSync(chat).filter((f) => f.startsWith(stamp + "-") && /-\d+\.png$/.test(f)).sort();
+        for (const v of variants) {
+        const file = path.join(chat, v);
+        const n = Number(v.match(/-(\d+)\.png$/)![1]);
+        const [slot, baseTitle] = REF_SLOTS[k] ?? [k.toUpperCase(), k];
+        const title = variants.length > 1 ? `${baseTitle} (variant ${n})` : baseTitle;
+        const onDocs = n === 1 && exists(path.join(previews, e.name, `${k}.webp`));
         found.push({
           ...base,
           id: `${asset_id}|${slot}|${rel(file)}`,
@@ -138,12 +145,13 @@ export function scan(): { found: number; added: number; gone: number } {
           thumb: onDocs ? rel(path.join(previews, e.name, `${k}.webp`)) : rel(file),
           media: [],
           refs: k === "hero01" ? [] : heroRefs.filter((r) => r.path !== rel(file)),
-          meta: { tool: "ChatGPT", provenance: rel(file.replace(/-\d+\.png$/, ".json")) },
+          meta: { tool: "ChatGPT", provenance: rel(path.join(chat, stamp + ".json")) },
           pipeline_status: "",
           pipeline_notes: "",
           initial: onDocs ? "approved" : "to_review",
           seed_note: onDocs ? "Seeded as approved: already on the docs pages, approved before the board existed." : undefined,
         });
+        }
       }
 
       // 2. Game-ready model with its report and review sheet.
