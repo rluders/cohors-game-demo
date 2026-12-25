@@ -26,6 +26,7 @@ Newest rules win. To change one, add an entry that names the one it replaces. Al
 | D-15 | Attack-move, stop and hold have buttons, in the last row of the command card | The game can be played with the mouse alone; building, production and abilities keep the first two rows | – |
 | D-16 | The player's units never use abilities by themselves; the AI does so once it no longer saves Aether for its first structure | Timing is the player's decision; an AI that spends early never reaches its tech | Playtest data |
 | D-18 | Low walls halve direct fire; riflemen go behind them by themselves, unless they hold or have a direct order | Makes position and flanking matter without more clicks. The idea comes from [Defilade](https://store.steampowered.com/app/5246700/Defilade/) | Defenders win nearly every fight at the Rift Site, or players feel they lose control |
+| D-19 | Voice lines: alerts are facts of six words or fewer; unit answers are two to six words; jokes only in the lines for a unit clicked five times in 3 s | The player acts on alerts, and they are mirrored as text; humour is a reward that never delays an order. Nods to classic RTS games keep the tradition, never the words | Listening tests find the lines tiring or unclear |
 | D-17 | Dead soldiers leave one small, dark splat; no gore beyond that | The battle leaves traces, in line with *stylized military realism* | An age rating or a player asks for none |
 
 ## Technical
@@ -45,3 +46,13 @@ Newest rules win. To change one, add an entry that names the one it replaces. Al
 | T-12 | Weapon effects scale the time a weapon counts, not its cooldown value | Setting the value restarts the cooldown | Cohors keeps the cooldown |
 | T-13 | Effect packs that may not be redistributed are downloaded by a script with pinned hashes, and the game runs without them | Good effects at no cost, and a public repository that respects their licenses | A pack disappears from the store |
 | T-10 | Interface frames are drawn as vectors by one class with a palette per faction | Sharp at any size, no texture per size and state; the mockups stay direction, as the UI briefs require | An artist delivers a frame set |
+
+## Project
+
+| ID | Decision | Why | Revisit when |
+|---|---|---|---|
+| P-01 | Code and documentation are MIT; art, audio and animation are CC BY 4.0; the Cohors names and logos are not licensed as branding | MIT fits software, not art. CC BY lets anyone reuse and extend the art if they credit the creator, without the share-alike friction that would slow a demo meant to be extended | A contributor or partner needs other terms |
+| P-02 | Contributors keep their copyright, sign off commits (DCO), and disclose material AI help in the PR and the asset manifest | A clear right to distribute every file without a contributor agreement; provenance of generated work stays visible | The project takes funding or a publisher |
+| P-03 | Only the repository owner approves art and merges | One consistent visual standard and one accountable reviewer | More maintainers join |
+| P-04 | Issues carry Amaru Light's labels; the bot takes only `needs-implementation`, never `needs-human` | Automation helps on well-specified code; art, playtests and design calls stay with people. Every issue stays workable by hand | The bot's pull requests need more review than they save |
+

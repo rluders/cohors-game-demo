@@ -13,29 +13,40 @@ The goal is one complete, understandable match against the computer that shows C
 
 ## Milestones
 
-State on 24 December 2026. The state of each system is on the [Traceability](/docs/development/traceability) page.
+State on 25 December 2026. The state of each system is on the [Traceability](/docs/development/traceability) page.
 
 | Milestone | State |
 |---|---|
 | M1 Design and visual baseline | Design complete; visual references in progress |
 | M2 Greybox skirmish | Built and tested by machine; needs a human playtest |
 | M3 Complete match loop | Built with one AI difficulty; needs a human playtest |
-| M4 Art and presentation | Interface style, terrain and pictures done; no approved 3D models yet |
+| M4 Art and presentation | Interface style, terrain, pictures, impacts and sound effects done; voice script written; no approved 3D models, voices or music yet |
 | M5 Balance and demonstration | Not started |
 
 ## Next tasks
 
-Order matters: a playtest may change what follows it.
+Order matters: a playtest may change what follows it. Each task has GitHub issues; anyone can claim one by commenting on it ([how to contribute](https://github.com/rluders/cohors-game-demo/blob/main/CONTRIBUTING.md)).
 
-| # | Task | Specification | Done when |
-|---|---|---|---|
-| 1 | Playtest ten matches, five with each faction | [What to measure](/docs/game-design/systems/combat-model#what-to-measure-in-playtests), [open questions](#open-questions) | Notes exist and the values are adjusted |
-| 2 | First approved model in the game | [Asset Integration](/docs/asset-production/asset-integration) | One building per faction replaces its greybox |
-| 3 | Voices, ambience and music | [Audio](/docs/game-design/audio) | The two listening tests pass |
-| 4 | AI in the air and at sea; Easy and Hard | [AI Opponent](/docs/game-design/systems/ai-opponent) | The limits table is empty |
-| 5 | Animation driver, team colour shader, environment models | [Asset Integration](/docs/asset-production/asset-integration#not-connected-yet) | No greybox is left in a normal match |
-| 6 | Suppression, a downed state with rescue, and an AI that remembers what it saw | Cohors [#453](https://github.com/rluders/cohors/issues/453), [#455](https://github.com/rluders/cohors/issues/455), [#454](https://github.com/rluders/cohors/issues/454) | Each is in the game and in the design pages |
-| 7 | Move to Cohors 0.1.0 | [Migration](/docs/development/cohors-dependency#migrate-to-010) | The lock names the release and all checks pass |
+| # | Task | Specification | Issues | Done when |
+|---|---|---|---|---|
+| 1 | Playtest ten matches, five with each faction | [What to measure](/docs/game-design/systems/combat-model#what-to-measure-in-playtests), [open questions](#open-questions) | [#20](https://github.com/rluders/cohors-game-demo/issues/20) | Notes exist and the values are adjusted |
+| 2 | First approved model in the game | [Asset Integration](/docs/asset-production/asset-integration) | [#21](https://github.com/rluders/cohors-game-demo/issues/21), [#22](https://github.com/rluders/cohors-game-demo/issues/22) | One building per faction replaces its greybox |
+| 3 | Voices, ambience and music | [Audio](/docs/game-design/audio), [Voice Script](/docs/game-design/voice-script) | [#35](https://github.com/rluders/cohors-game-demo/issues/35), [#36](https://github.com/rluders/cohors-game-demo/issues/36), [#37](https://github.com/rluders/cohors-game-demo/issues/37) | The two listening tests pass |
+| 4 | AI at sea and in the air, retreat; Easy and Hard | [AI Opponent](/docs/game-design/systems/ai-opponent) | [#31](https://github.com/rluders/cohors-game-demo/issues/31), [#32](https://github.com/rluders/cohors-game-demo/issues/32) | The limits table is empty |
+| 5 | Animation driver, team colour shader, construction stages, unit and environment models | [Asset Integration](/docs/asset-production/asset-integration#not-connected-yet) | [#26](https://github.com/rluders/cohors-game-demo/issues/26), [#27](https://github.com/rluders/cohors-game-demo/issues/27), [#28](https://github.com/rluders/cohors-game-demo/issues/28), [#29](https://github.com/rluders/cohors-game-demo/issues/29), [#23](https://github.com/rluders/cohors-game-demo/issues/23), [#24](https://github.com/rluders/cohors-game-demo/issues/24), [#25](https://github.com/rluders/cohors-game-demo/issues/25) | No greybox is left in a normal match |
+| 6 | Suppression, a downed state with rescue, and an AI that remembers what it saw | Cohors [#453](https://github.com/rluders/cohors/issues/453), [#455](https://github.com/rluders/cohors/issues/455), [#454](https://github.com/rluders/cohors/issues/454) | [#34](https://github.com/rluders/cohors-game-demo/issues/34) | Each is in the game and in the design pages |
+| 7 | Move to Cohors 0.1.0, once released | [Migration](/docs/development/cohors-dependency#migrate-to-010) | [#33](https://github.com/rluders/cohors-game-demo/issues/33) | The lock names the release and all checks pass |
+
+Epics group them: [#39](https://github.com/rluders/cohors-game-demo/issues/39) art and presentation, [#40](https://github.com/rluders/cohors-game-demo/issues/40) audio, [#41](https://github.com/rluders/cohors-game-demo/issues/41) AI opponent.
+
+### Done since the first playable build
+
+- Six upgrades and four targeted abilities; low walls that give cover (D-18).
+- A computer player that scouts, expands and keeps its workers out of the enemy base.
+- An impact for each damage type, the approved sound effects, the settings screen and control groups above the minimap.
+- Game checks and a performance measurement run on GitHub for every change.
+- The approved 2D reference art in the game and on every unit and building page.
+- Contribution guides, a code of conduct, credits and an asset license, so outside developers and artists can take part.
 
 ## Open questions
 
