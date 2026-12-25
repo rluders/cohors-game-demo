@@ -26,7 +26,7 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 | Aegis Patrol Cutter | `patrol_cutter` | H-DOM-UNIT-05 | Dominion | Naval | 480 | Medium | Stabilized deck cannon | Kinetic | 28 | Ground, Naval, Structure | 8.5 | 1.2 | 4.5 | 10 | 220/40 | 40 | 3 |
 | Vanguard Interceptor | `interceptor` | H-DOM-UNIT-06 | Dominion | Air | 220 | Light | Twin pulse cannons | Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34 | 2 |
 | Builder | `builder` | O-CLN-UNIT-01 | Clans | Ground | 115 | Unarmored | Scrap launcher | Kinetic | 5 | Ground | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20 | 1 |
-| Warrior | `warrior` | O-CLN-UNIT-02 | Clans | Ground | 240 | Medium | Aether cleaver | Melee | 28 | Ground, Structure | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 | 1 |
+| Warrior | `warrior` | O-CLN-UNIT-02 | Clans | Ground | 190 | Medium | Aether cleaver | Melee | 20 | Ground, Structure | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 | 1 |
 | Annihilator | `annihilator` | O-CLN-UNIT-03 | Clans | Ground | 260 | Medium | Siege harpoon | Piercing | 125 | Ground, Naval, Air, Structure | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32 | 2 |
 | Colossus | `colossus` | O-CLN-UNIT-04 | Clans | Ground | 980 | Heavy | Rift mortar | Siege | 180 | Ground, Structure | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55 | 5 |
 | Reefbreaker War Barge | `war_barge` | O-CLN-UNIT-05 | Clans | Naval | 650 | Heavy | Breach cannon | Siege | 75 | Ground, Naval, Structure | 7.0 | 3.2 | 3.2 | 9 | 260/50 | 48 | 4 |
@@ -79,14 +79,14 @@ Time to kill at full accuracy, before chase time, after the damage matrix:
 
 | Attacker → target | Damage per hit | Hits | Seconds |
 |---|---:|---:|---:|
-| Infantry → Warrior | 9 | 27 | 20.8 |
-| Warrior → Infantry | 31 | 5 | 4.8 |
+| Infantry → Warrior | 9 | 22 | 16.8 |
+| Warrior → Infantry | 22 | 7 | 7.2 |
 | Annihilator → Heavy Tank | 188 | 4 | 10.8 |
 | Heavy Tank → Annihilator | 95 | 3 | 6.0 |
 | Marksman → Storm Roc | 32 | 9 | 19.2 |
 | Interceptor → Storm Roc | 18 | 15 | 9.1 |
 | Colossus → Barracks | 315 | 4 | 13.5 |
-| Warrior → Command Center | 10 | 180 | 214.8 |
+| Warrior → Command Center | 7 | 258 | 308.4 |
 
 A Warrior beats Infantry one on one in contact. That is intended: Infantry win by firing while the Warrior closes 7 m (about 1.7 s) and by outnumbering it. Whether that is enough is the **first balance question to playtest**.
 

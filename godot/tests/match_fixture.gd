@@ -8,8 +8,9 @@ var world: MatchWorld
 static func create(suite: GdUnitTestSuite, ai_teams: Array[int] = [], map: MapDefinition = null) -> MatchFixture:
 	var fixture := MatchFixture.new()
 	fixture.world = suite.auto_free(load("res://game/core/match_world.tscn").instantiate())
-	fixture.world.set_physics_process(false)
 	suite.add_child(fixture.world)
+	# Only now: a node switches its callbacks on when it enters the tree.
+	fixture.world.set_physics_process(false)
 	var factions := {GameIds.PLAYER: GameIds.DOMINION, GameIds.ENEMY: GameIds.CLANS}
 	fixture.world.start(map if map != null else load("res://content/maps/rift_basin.tres"), factions, ai_teams)
 	return fixture

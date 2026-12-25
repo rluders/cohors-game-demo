@@ -1,0 +1,49 @@
+---
+title: Balance
+description: How the two factions are compared, the latest results, and how to try a value.
+---
+
+Two measurements, because either alone misleads. Battles compare units; matches between two computer players compare everything else: economy, buildings and decisions.
+
+## Battles
+
+Armies of about the same price meet on open ground, once from each side. One Aether counts as two Materials. The table shows how much of its price each side has left, weighted by health.
+
+| Battle | Price Dominion / Clans | Left Dominion | Left Clans |
+|---|---:|---:|---:|
+| 4 Infantry, 3 Marksmen against 5 Warriors, 1 Annihilator | 630 / 675 | 0 % | 45 % |
+| 12 Infantry against 11 Warriors | 900 / 935 | 0 % | 45 % |
+| 8 Marksmen against 10 Warriors | 880 / 850 | 0 % | 52 % |
+| 5 Heavy Tanks against 7 Annihilators | 1,750 / 1,750 | 0 % | 20 % |
+| Mixed, with the first heavy units | 1,440 / 1,490 | 7 % | 2 % |
+| Mixed, late | 2,880 / 3,065 | 13 % | 7 % |
+
+Warriors are meant to beat foot soldiers who let them come close, and Annihilators to beat tanks. Mixed armies should end about even, and do. Nobody retreats, keeps their distance or uses an ability here, which is what a Dominion player should do against Warriors.
+
+## Matches
+
+Of 24 matches between two computer players, with the factions changing sides, the Dominion won 15 and the Clans 9, after 9 to 15 minutes. Too few to tell a small advantage from chance; no player has tested it yet.
+
+## What was changed
+
+| Date | Before | Change |
+|---|---|---|
+| 25 December 2026 | In battles the Clans kept 44 to 70 % of a mixed army. In matches the Dominion won 8 of 8, because the computer spent the money of the Clans badly | Warrior: health 240 → 190, damage 28 → 20. [AI](/docs/game-design/systems/ai-opponent): buys by value for the price, saves for supply, gathers before it attacks |
+
+The two errors hid each other: a player with many Warriors would have won easily.
+
+## Measure it again
+
+```sh
+cd godot
+godot --headless --path . res://tests/benchmarks/bench_battle.tscn
+godot --headless --path . res://tests/benchmarks/bench_balance.tscn -- 0
+```
+
+The number selects the match: odd ones swap the sides, and a higher one gives both a little more to start with. The same number always plays the same match, so run several, a few at a time.
+
+Both accept values to try, before they go into the design:
+
+```sh
+godot --headless --path . res://tests/benchmarks/bench_battle.tscn -- warrior.max_health=200 warrior.damage=18
+```

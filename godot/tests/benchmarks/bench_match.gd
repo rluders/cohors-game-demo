@@ -15,8 +15,9 @@ func _ready() -> void:
 
 func _measure(size: int) -> void:
 	var world: MatchWorld = load("res://game/core/match_world.tscn").instantiate()
-	world.set_physics_process(false)
 	add_child(world)
+	# Only now: a node switches its callbacks on when it enters the tree.
+	world.set_physics_process(false)
 	world.start(load("res://content/maps/rift_basin.tres"), {0: GameIds.DOMINION, 1: GameIds.CLANS}, [] as Array[int])
 	for team in GameIds.TEAMS:
 		BenchArmies.place(world, team, size)

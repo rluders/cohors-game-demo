@@ -16,7 +16,16 @@ const DEFENSE_RADIUS := 35.0
 const RIFT_GROUP := 5
 const FIRST_ATTACK := 8
 const LARGEST_ATTACK := 16
+## An attack leaves the Rift Site when this share of it is there, or after this long.
+const GATHER_RADIUS := 14.0
+const GATHERED_SHARE := 0.8
+const GATHER_SECONDS := 45
 const PLACEMENT_RINGS := 12
+## One Aether is worth this many Materials: it is the scarcer of the two.
+const AETHER_WORTH := 2
+## With this many Materials in store it builds another of its first production building.
+const SURPLUS := 500
+const LARGEST_PRODUCER_COUNT := 3
 ## Research starts at this army size.
 const RESEARCH_ARMY := 6
 ## An ability with an area waits for this many enemies in it.
@@ -27,6 +36,10 @@ var _team: int
 var _ticks := 0
 var _attack_size := FIRST_ATTACK
 var _attackers: Array[GameUnit] = []
+# Entity id of every enemy soldier seen and not known dead -> its armor class.
+var _known_enemies := {}
+# The attackers wait for each other at the Rift Site until this tick; 0 once they are on their way.
+var _gather_until := 0
 
 
 func _init(world: MatchWorld, team: int) -> void:
@@ -41,6 +54,7 @@ func tick() -> void:
 	if _ticks % THINK_TICKS != 0 or _world.headquarters_of(_team) == null:
 		return
 	var workers := _own_units(true)
+	_remember_enemies()
 	_run_economy(workers)
 	_run_construction(workers)
 	_run_research()
@@ -111,7 +125,8 @@ func _run_research() -> void:
 
 
 func _run_production(workers: Array[GameUnit]) -> void:
-	# Saving up for the next structure, then for the most expensive unit, comes before a longer unit queue.
+	# Saving up for the next structure, then for the most expensive unit, comes before a longer unit queue. Workers
+	# come before both, except when supply is what is missing: without it there are soon no more workers either.
 	var saving := _next_building()
 	var reserve := saving.cost_materials if saving != null else 0
 	var army_size := _own_units(false).size()
@@ -124,7 +139,8 @@ func _run_production(workers: Array[GameUnit]) -> void:
 		var choice := _choose_unit(building, workers.size())
 		if choice == null:
 			continue
-		if _world.ledger.amount(_team, GameIds.MATERIALS) >= choice.cost_materials + (0 if choice.is_worker() else reserve):
+		var is_first := choice.is_worker() and (saving == null or saving.supply == 0)
+		if _world.ledger.amount(_team, GameIds.MATERIALS) >= choice.cost_materials + (0 if is_first else reserve):
 			_world.production.enqueue(building, choice)
 		elif army_size >= SAVING_ARMY and building.production.get_count() == 0 and not choice.is_worker():
 			reserve += choice.cost_materials
@@ -144,13 +160,27 @@ func _run_army() -> void:
 	if reserves.size() >= _attack_size:
 		_attackers.append_array(reserves)
 		_attack_size = mini(_attack_size + 2, LARGEST_ATTACK)
-	for unit in _attackers:
-		if unit.brain.is_idle():
-			_advance(unit, _world.map.starts[_enemy()])
+		_gather_until = _ticks + GATHER_SECONDS * GameIds.TICKS_PER_SECOND
+		for unit in _attackers:
+			_advance(unit, _world.map.rift_site)
+	_lead_attack()
 	if _world.rift_site.holder() != _team and reserves.size() >= RIFT_GROUP:
 		for unit: GameUnit in reserves:
 			if not _attackers.has(unit) and unit.ground().distance_to(_world.map.rift_site) > _world.catalog.rules.rift_radius - 2.0:
 				_advance(unit, _world.map.rift_site + Vector2(4, 0).rotated(unit.entity_id))
+
+
+# The fast ones wait for the slow ones at the Rift Site, so that an attack arrives as one.
+func _lead_attack() -> void:
+	var has_left := _gather_until == 0
+	if not has_left:
+		var there := _attackers.filter(func(u: GameUnit) -> bool: return u.ground().distance_to(_world.map.rift_site) <= GATHER_RADIUS)
+		if _ticks < _gather_until and there.size() < _attackers.size() * GATHERED_SHARE:
+			return
+		_gather_until = 0
+	for unit in _attackers:
+		if not has_left or unit.brain.is_idle():
+			_advance(unit, _world.map.starts[_enemy()])
 
 
 # In a fight, once the first structure that costs Aether no longer competes for it.
@@ -188,6 +218,12 @@ func _next_building() -> BuildingData:
 		if data.cost_aether > 0 and not owned.has(data.id) and data.produces.any(func(id: StringName) -> bool:
 				return catalog.unit(id).domain == GameIds.GROUND) and ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
 			return data
+	# More Materials than the producers can spend.
+	if ledger.amount(_team, GameIds.MATERIALS) >= SURPLUS:
+		for data in options:
+			if data.requires == catalog.headquarters_of(_world.factions[_team]).id and not data.produces.is_empty() \
+					and _own_buildings().filter(func(b: GameBuilding) -> bool: return b.data == data).size() < LARGEST_PRODUCER_COUNT:
+				return data
 	return null
 
 
@@ -200,13 +236,38 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 			return data if worker_count + building.production.get_count() < WORKER_TARGET else null
 		if data.domain != GameIds.GROUND or not _world.ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
 			continue
-		# Prefer the more expensive unit, less so the more of it there already is.
+		# The more of a unit there is, the less the next one is worth: a mix survives what counters one of them.
 		var owned := _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data == data).size()
-		var score := data.cost_materials / 100.0 - owned * 0.5
+		var score := _value_for_price(data) / (1 + owned)
 		if score > best_score:
 			best = data
 			best_score = score
 	return best
+
+
+func _remember_enemies() -> void:
+	for id: int in _known_enemies.keys():
+		if _world.registry.resolve(id) == null:
+			_known_enemies.erase(id)
+	for unit in _world.units:
+		if unit.team != _team and not unit.data.is_worker() and _world.is_visible_to(_team, unit):
+			_known_enemies[unit.entity_id] = unit.data.armor_class
+
+
+# How long it lasts times how fast it kills what the enemy has, for its price.
+func _value_for_price(data: UnitData) -> float:
+	var damage_per_second := data.damage / data.cooldown * _effect_on_known_enemies(data)
+	return sqrt(damage_per_second * data.max_health) / (data.cost_materials + data.cost_aether * AETHER_WORTH)
+
+
+# The average multiplier of the weapon of `data` against the enemies seen; 1 before the first contact.
+func _effect_on_known_enemies(data: UnitData) -> float:
+	if _known_enemies.is_empty():
+		return 1.0
+	var sum := 0.0
+	for armor: StringName in _known_enemies.values():
+		sum += _world.catalog.damage_matrix.get_multiplier(data.damage_type, armor)
+	return sum / _known_enemies.size()
 
 
 func _wants_aether() -> bool:
