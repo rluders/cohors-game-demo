@@ -1,6 +1,5 @@
 extends GdUnitTestSuite
-## Sounds follow the match and have their recipes (GDD: Audio). The files are made by tools/build_audio.py and may be
-## missing, so these tests bring their own.
+## Sounds follow the match and have their recipes (GDD: Audio). The files are made by tools/build_audio.py.
 
 var _heard: Array[StringName] = []
 

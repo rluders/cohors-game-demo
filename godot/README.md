@@ -20,7 +20,6 @@ Build before you open the editor the first time: the Cohors plugin needs its C# 
 
 ```bash
 python3 tools/sync_vfx.py             # explosions, fire, lightning, wind and splats, about 6 MB
-python3 tools/build_audio.py          # sounds, mixed from CC0 packs; needs ffmpeg
 godot --headless --path . --import
 ```
 

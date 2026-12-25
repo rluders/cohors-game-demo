@@ -45,7 +45,3 @@ godot/assets/preview/
 
 # Effect packs that may not be redistributed, installed by godot/tools/sync_vfx.py from godot/vfx.lock.json
 godot/Vefects/
-
-# Sounds made by godot/tools/build_audio.py; committed once they are approved
-/godot/assets/audio/*
-!/godot/assets/audio/SOURCES.md
