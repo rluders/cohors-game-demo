@@ -3,17 +3,19 @@ import { listItems } from "@/lib/db";
 import { scan } from "@/lib/scan";
 import { submit, type Submission } from "@/lib/submit";
 
+let lastScan = 0;
+const SCAN_EVERY_MS = 20_000; // new files appear on the board without pressing Rescan
+
 /** List items. Optional filters: ?status=&category=&asset=&kind= */
 export async function GET(req: Request) {
   await connection(); // always read the database at request time
   const q = new URL(req.url).searchParams;
   const filter = { status: q.get("status") ?? undefined, category: q.get("category") ?? undefined, asset: q.get("asset") ?? undefined, kind: q.get("kind") ?? undefined };
-  let items = listItems(filter);
-  if (items.length === 0 && listItems().length === 0) {
+  if (Date.now() - lastScan > SCAN_EVERY_MS) {
     scan();
-    items = listItems(filter);
+    lastScan = Date.now();
   }
-  return Response.json({ items });
+  return Response.json({ items: listItems(filter) });
 }
 
 /** Submit a new candidate for review (agents and scripts). It always starts in "to_review". */

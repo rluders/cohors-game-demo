@@ -51,6 +51,10 @@ export default function Board() {
 
   useEffect(() => {
     load();
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 30_000); // pick up new candidates while the page is open
+    return () => clearInterval(t);
   }, [load]);
 
   const rescan = async () => {
