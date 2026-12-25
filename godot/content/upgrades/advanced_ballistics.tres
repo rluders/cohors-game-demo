@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"advanced_ballistics"
+display_name = "Advanced Ballistics"
+faction = &"dominion"
+building = &"barracks"
+cost_materials = 120
+cost_aether = 30
+seconds = 40.0
+changes = Array[Dictionary]([{"unit": &"marksman", "value": &"damage", "factor": 1.15}, {"unit": &"infantry", "value": &"range", "factor": 1.05}])

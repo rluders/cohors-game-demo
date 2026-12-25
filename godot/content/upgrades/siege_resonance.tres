@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"siege_resonance"
+display_name = "Siege Resonance"
+faction = &"clans"
+building = &"war_engine_foundry"
+cost_materials = 160
+cost_aether = 60
+seconds = 55.0
+changes = Array[Dictionary]([{"unit": &"colossus", "value": &"structure_damage", "factor": 1.15}])

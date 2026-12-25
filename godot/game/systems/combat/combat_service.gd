@@ -146,6 +146,8 @@ func _apply(target: int, amount: int, source: int, damage_type: StringName, kind
 	var entity := _world.registry.resolve(target) as BaseEntity
 	if entity == null:
 		return 0
+	if entity is GameBuilding:
+		amount = _world.upgrades.against_structure(source, amount)
 	var applied: int = entity.health.apply_damage(amount, source, damage_type, kind)
 	if applied > 0 and entity is GameUnit:
 		feed.notify_attacked(target, source)

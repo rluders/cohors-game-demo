@@ -32,6 +32,7 @@ var ledger: TeamLedger
 var combat: CombatService
 var harvest: HarvestService
 var abilities: AbilityService
+var upgrades: UpgradeService
 var construction: ConstructionService
 var production: ProductionService
 var rift_site: RiftSite
@@ -72,6 +73,7 @@ func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array
 	combat_events.warn_without_listeners = false
 	abilities = AbilityService.new(self)
 	abilities.effect_changed.connect(func(unit: GameUnit, effect: EffectData) -> void: unit.show_effect(effect))
+	upgrades = UpgradeService.new(self)
 	harvest = HarvestService.new(self)
 	construction = ConstructionService.new(self)
 	production = ProductionService.new(self)

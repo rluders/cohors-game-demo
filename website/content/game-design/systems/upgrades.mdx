@@ -5,16 +5,32 @@ description: The six permanent upgrades, where they are researched and what they
 
 **Purpose.** A late use for resources that strengthens a plan already chosen.
 
-**Status.** Specified, not implemented. This page is the only list of upgrades; every value is provisional.
+**Status.** Implemented. This page is the only list of upgrades; every value is provisional.
 
-| Upgrade | ID | Faction | Researched at | Cost M/A | Time | Effect |
-|---|---|---|---|---:|---:|---|
-| Advanced Ballistics | `advanced_ballistics` | Dominion | Barracks | 120/30 | 40 s | Marksman damage +15 %, Infantry range +5 % |
-| Reinforced Chassis | `reinforced_chassis` | Dominion | Armored Hangar | 160/40 | 50 s | Heavy Tank health +12 % |
-| Stabilized Capacitors | `stabilized_capacitors` | Dominion | Depot | 100/60 | 45 s | Abilities cost 15 % less Aether, rounded up |
-| Tempered Aether Alloy | `tempered_alloy` | Clans | War Forge | 150/40 | 45 s | Warrior health +12 % |
-| Siege Resonance | `siege_resonance` | Clans | War Engine Foundry | 160/60 | 55 s | Colossus damage against buildings +15 % |
-| Brutal Momentum | `brutal_momentum` | Clans | War Forge | 100/30 | 35 s | Warrior speed +10 % |
+## Upgrades (game data)
+
+| Upgrade | ID | Faction | Building | Cost M/A | Seconds |
+|---|---|---|---|---:|---:|
+| Advanced Ballistics | `advanced_ballistics` | Dominion | `barracks` | 120/30 | 40 |
+| Reinforced Chassis | `reinforced_chassis` | Dominion | `armored_hangar` | 160/40 | 50 |
+| Stabilized Capacitors | `stabilized_capacitors` | Dominion | `depot` | 100/60 | 45 |
+| Tempered Aether Alloy | `tempered_alloy` | Clans | `war_forge` | 150/40 | 45 |
+| Siege Resonance | `siege_resonance` | Clans | `war_engine_foundry` | 160/60 | 55 |
+| Brutal Momentum | `brutal_momentum` | Clans | `war_forge` | 100/30 | 35 |
+
+## Changes (game data)
+
+Each factor multiplies the value of the stat page. An empty unit means the whole team.
+
+| Upgrade | Unit | Value | Factor |
+|---|---|---|---:|
+| Advanced Ballistics | `marksman` | `damage` | 1.15 |
+| Advanced Ballistics | `infantry` | `range` | 1.05 |
+| Reinforced Chassis | `heavy_tank` | `health` | 1.12 |
+| Stabilized Capacitors | | `ability_cost` | 0.85 |
+| Tempered Aether Alloy | `warrior` | `health` | 1.12 |
+| Siege Resonance | `colossus` | `structure_damage` | 1.15 |
+| Brutal Momentum | `warrior` | `speed` | 1.10 |
 
 ## Rules
 
@@ -22,7 +38,8 @@ description: The six permanent upgrades, where they are researched and what they
 2. Cost is paid when queued and refunded in full when cancelled.
 3. Each upgrade is researched once per team and lasts for the match, even if the building is lost later.
 4. It applies at once to every living unit and to all future ones. A health upgrade raises maximum and current health by the same amount.
-5. If the building dies during research, the cost is lost.
+5. If the building dies during research, the cost is lost and the research can start again elsewhere.
+6. Health and damage round to the nearest whole number. A cheaper ability rounds its cost up.
 
 ```text
 Locked ──building completed──▶ Available ──pay──▶ Queued ──▶ Researching ──▶ Owned
@@ -30,11 +47,11 @@ Locked ──building completed──▶ Available ──pay──▶ Queued ─
                                    └──── cancel, full refund ─────┘
 ```
 
-**Decisions.** Stabilized Capacitors has nothing to change until [abilities](/docs/game-design/systems/abilities-and-effects) exist, so it ships with them. The first-hit bonus once proposed for Brutal Momentum was cut: it needs per-target memory for an effect nobody would notice.
+**Decision.** The first-hit bonus once proposed for Brutal Momentum was cut: it needs per-target memory for an effect nobody would notice.
 
-## Implementation notes
+## In the interface
 
-Use Cohors attribute modifiers for the stat changes. Attack range changes must wait for the weapon to be idle, because changing it restarts the cooldown.
+The command card of a building lists its upgrades behind its units, with cost and effect in the tooltip. A running upgrade says *In progress* and an owned one *Researched*. The selection panel shows the changed values of a unit.
 
 ## Acceptance criteria
 

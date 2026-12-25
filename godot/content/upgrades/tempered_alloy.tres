@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"tempered_alloy"
+display_name = "Tempered Aether Alloy"
+faction = &"clans"
+building = &"war_forge"
+cost_materials = 150
+cost_aether = 40
+seconds = 45.0
+changes = Array[Dictionary]([{"unit": &"warrior", "value": &"health", "factor": 1.12}])

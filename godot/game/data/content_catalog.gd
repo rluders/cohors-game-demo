@@ -6,6 +6,7 @@ const UNITS_DIR := "res://content/units"
 const BUILDINGS_DIR := "res://content/buildings"
 const ABILITIES_DIR := "res://content/abilities"
 const EFFECTS_DIR := "res://content/effects"
+const UPGRADES_DIR := "res://content/upgrades"
 const RULES := "res://content/rules.tres"
 const DAMAGE_MATRIX := "res://content/combat/damage_matrix.tres"
 
@@ -15,6 +16,7 @@ var _units := {}
 var _buildings := {}
 var _abilities := {}
 var _effects := {}
+var _upgrades := {}
 
 
 static func load_default() -> ContentCatalog:
@@ -25,6 +27,7 @@ static func load_default() -> ContentCatalog:
 	catalog._buildings = _load_directory(BUILDINGS_DIR)
 	catalog._abilities = _load_directory(ABILITIES_DIR)
 	catalog._effects = _load_directory(EFFECTS_DIR)
+	catalog._upgrades = _load_directory(UPGRADES_DIR)
 	for problem in catalog.problems():
 		push_error("ContentCatalog: %s" % problem)
 	return catalog
@@ -54,6 +57,17 @@ func ability_of(unit_id: StringName) -> AbilityData:
 
 func effect(id: StringName) -> EffectData:
 	return _effects.get(id)
+
+
+func upgrade(id: StringName) -> UpgradeData:
+	return _upgrades.get(id)
+
+
+## What a building type researches.
+func upgrades_at(building_id: StringName) -> Array[UpgradeData]:
+	var found: Array[UpgradeData] = []
+	found.assign(_upgrades.values().filter(func(u: UpgradeData) -> bool: return u.building == building_id))
+	return found
 
 
 func units_of(faction: StringName) -> Array[UnitData]:
@@ -116,6 +130,13 @@ func problems() -> PackedStringArray:
 	for data: AbilityData in _abilities.values():
 		if unit(data.unit) == null or effect(data.effect) == null or effect(data.aftermath) == null:
 			found.append("%s: unknown unit or effect" % data.id)
+	for data: UpgradeData in _upgrades.values():
+		if building(data.building) == null or building(data.building).faction != data.faction:
+			found.append("%s: researched at unknown building %s" % [data.id, data.building])
+		for change in data.changes:
+			var is_for_team: bool = change["value"] in UpgradeService.TEAM_VALUES
+			if change["value"] not in UpgradeService.VALUES or (unit(change["unit"]) == null) != is_for_team:
+				found.append("%s: impossible change %s" % [data.id, change])
 	for faction in GameIds.FACTIONS:
 		if headquarters_of(faction) == null or worker_of(faction) == null:
 			found.append("%s: headquarters or worker missing" % faction)

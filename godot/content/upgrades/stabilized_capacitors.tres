@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"stabilized_capacitors"
+display_name = "Stabilized Capacitors"
+faction = &"dominion"
+building = &"depot"
+cost_materials = 100
+cost_aether = 60
+seconds = 45.0
+changes = Array[Dictionary]([{"unit": &"", "value": &"ability_cost", "factor": 0.85}])

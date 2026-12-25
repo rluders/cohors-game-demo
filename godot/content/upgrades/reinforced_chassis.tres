@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/upgrade_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"reinforced_chassis"
+display_name = "Reinforced Chassis"
+faction = &"dominion"
+building = &"armored_hangar"
+cost_materials = 160
+cost_aether = 40
+seconds = 50.0
+changes = Array[Dictionary]([{"unit": &"heavy_tank", "value": &"health", "factor": 1.12}])

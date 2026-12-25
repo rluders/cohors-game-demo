@@ -10,9 +10,10 @@ signal effect_changed(unit: GameUnit, effect: EffectData)
 signal refused(unit: GameUnit, reason: String)
 
 const SPEED := "movement_speed"
-## Values of the Cohors enums AbilityTargetKind and ModifierOp, which GDScript cannot name.
+## Values of the Cohors enums AbilityTargetKind, ModifierOp and SourceKind, which GDScript cannot name.
 const TARGET_SELF := 1
 const MULTIPLY := 1
+const SOURCE_ENTITY := 1
 const AFTERMATH := "/aftermath"
 ## Every unit has at most one ability, so it is always in the first slot.
 const SLOT := 0
@@ -59,6 +60,17 @@ func open(unit: GameUnit) -> void:
 		_runtime.grant(unit.entity_id, ability.id)
 
 
+## Multiplies the speed of a unit for the rest of its life.
+func multiply_speed(unit: GameUnit, by: float) -> void:
+	var added := _attributes.add_modifier_batch([unit.entity_id], _attributes.get_attribute_id(SPEED), MULTIPLY, by, unit.entity_id, SOURCE_ENTITY, 0, -1)
+	assert(added.size() == 1, _attributes.get_last_error())
+
+
+## What the ability of `unit` costs its team now. A discount rounds up.
+func cost_of(unit: GameUnit) -> Dictionary:
+	return _price(unit.team, of(unit).cost_aether)
+
+
 func forget(unit: GameUnit) -> void:
 	_runtime.remove_owner(unit.entity_id)
 	_effects.entities_destroyed([unit.entity_id])
@@ -86,7 +98,7 @@ func problem(units: Array[GameUnit]) -> String:
 		return "Not available"
 	if not units.any(_is_ready):
 		return "Ready in %d s" % maxi(1, ceili(cooldown_of(units)))
-	if not _world.ledger.missing(units[0].team, of(units[0]).cost()).is_empty():
+	if not _world.ledger.missing(units[0].team, cost_of(units[0])).is_empty():
 		return REASONS["CostRejected"]
 	return ""
 
@@ -159,7 +171,7 @@ func _show(id: int, effect: EffectData) -> void:
 
 func _reserve(id: int, _ability: String, cost: int) -> int:
 	var team: int = _world.registry.resolve(id).team
-	var price := {GameIds.AETHER: cost}
+	var price := _price(team, cost)
 	if not _world.ledger.spend(team, price):
 		return 0
 	_last_reservation += 1
@@ -174,6 +186,11 @@ func _commit(reservation: int) -> void:
 func _release(reservation: int) -> void:
 	_world.ledger.refund(_reservations[reservation][0], _reservations[reservation][1], 100)
 	_reservations.erase(reservation)
+
+
+func _price(team: int, aether: int) -> Dictionary:
+	# The small step back keeps an exact product from rounding up to the next number.
+	return {GameIds.AETHER: ceili(aether * _world.upgrades.factor(team, UpgradeService.ABILITY_COST) - 0.001)}
 
 
 static func _ticks(seconds: float) -> int:

@@ -12,6 +12,11 @@ const ALERT_SECONDS := 5.0
 const ATTACK_ALERT_SECONDS := 10.0
 const EDGE := 14.0
 const MINIMAP_SIZE := 250.0
+const VALUE_NAMES := {
+	UpgradeService.HEALTH: "health", UpgradeService.SPEED: "speed", UpgradeService.DAMAGE: "damage",
+	UpgradeService.STRUCTURE_DAMAGE: "damage against buildings", UpgradeService.RANGE: "weapon range",
+	UpgradeService.ABILITY_COST: "Aether cost of abilities",
+}
 
 var _world: MatchWorld
 var _selection: SelectionManager
@@ -52,6 +57,9 @@ func setup(world: MatchWorld, selection: SelectionManager, placement: PlacementC
 	world.building_completed.connect(func(building: GameBuilding) -> void:
 		if building.team == GameIds.PLAYER:
 			show_alert("%s completed" % building.data.display_name, false))
+	world.upgrades.researched.connect(func(team: int, upgrade: UpgradeData) -> void:
+		if team == GameIds.PLAYER:
+			show_alert("%s researched" % upgrade.display_name, false))
 	world.rift_site.captured.connect(func(team: int) -> void:
 		show_alert("Rift Site captured" if team == GameIds.PLAYER else "The enemy holds the Rift Site", team != GameIds.PLAYER))
 	world.rift_site.lost.connect(func(team: int) -> void:
@@ -172,14 +180,14 @@ func _unit_actions(selected: Array[BaseEntity]) -> Array[Dictionary]:
 		for data in _world.catalog.buildings_of(_world.factions[GameIds.PLAYER]):
 			if data.is_headquarters():
 				continue
-			var action := _paid_action(data, actions.size(), _begin_placement.bind(data))
+			var action := _paid_action(data, data.cost(), actions.size(), _begin_placement.bind(data))
 			if not _world.has_completed(GameIds.PLAYER, data.requires):
 				action["problem"] = "Requires %s" % _world.catalog.building(data.requires).display_name
 				action["is_locked"] = true
 			actions.append(action)
 	for group in _casters(selected):
 		var ability := _world.abilities.of(group[0])
-		var action := _paid_action(ability, actions.size(), func() -> void:
+		var action := _paid_action(ability, _world.abilities.cost_of(group[0]), actions.size(), func() -> void:
 			var ready: Array[GameUnit] = group.filter(func(unit: Variant) -> bool: return is_instance_valid(unit) and unit.is_alive())
 			_report(_world.abilities.use(ready)))
 		action["inset"] = 16.0
@@ -223,14 +231,33 @@ func _building_actions(building: GameBuilding) -> Array[Dictionary]:
 	elif building.production != null:
 		for id in building.data.produces:
 			var data := _world.catalog.unit(id)
-			actions.append(_paid_action(data, actions.size(), func() -> void:
+			actions.append(_paid_action(data, data.cost(), actions.size(), func() -> void:
 				if is_instance_valid(building):
 					_report(_world.production.enqueue(building, data))))
+		for upgrade in _world.catalog.upgrades_at(building.data.id):
+			var action := _paid_action(upgrade, upgrade.cost(), actions.size(), func() -> void:
+				if is_instance_valid(building):
+					_report(_world.production.research(building, upgrade)))
+			action["inset"] = 16.0
+			action["title"] += "\n" + _describe_upgrade(upgrade)
+			var problem := _world.upgrades.problem(GameIds.PLAYER, upgrade)
+			if not problem.is_empty():
+				action["problem"] = problem
+				action["cost"] = {}
+			actions.append(action)
 	return actions
 
 
-func _paid_action(data: Resource, slot: int, run: Callable) -> Dictionary:
-	var cost: Dictionary = data.cost()
+func _describe_upgrade(upgrade: UpgradeData) -> String:
+	var parts := PackedStringArray()
+	for change in upgrade.changes:
+		var unit := _world.catalog.unit(change["unit"])
+		parts.append("%s: %+d%% %s" % [unit.display_name if unit != null else "All units", roundi((change["factor"] - 1.0) * 100),
+			VALUE_NAMES[change["value"]]])
+	return "\n".join(parts)
+
+
+func _paid_action(data: Resource, cost: Dictionary, slot: int, run: Callable) -> Dictionary:
 	var missing := _world.ledger.missing(GameIds.PLAYER, cost)
 	var parts := PackedStringArray()
 	for type: StringName in cost:

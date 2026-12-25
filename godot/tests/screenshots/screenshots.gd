@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	var wanted := OS.get_cmdline_user_args()
@@ -90,6 +90,20 @@ func _clans() -> void:
 	_select(_units(0).slice(0, 1))
 	_look(Vector2(30, 97), 38)
 	await _wait(2.0)
+
+
+func _upgrades() -> void:
+	await _open(GameIds.CLANS)
+	_enrich()
+	var forge := _building(&"war_forge", 0, Vector2(39, 100))
+	_world.upgrades.complete(0, _world.catalog.upgrade(&"tempered_alloy"))
+	_world.production.research(forge, _world.catalog.upgrade(&"brutal_momentum"))
+	_world.production.enqueue(forge, _world.catalog.unit(&"warrior"))
+	_squad(&"warrior", 6, 0, Vector2(45, 103))
+	await _run(12.0)
+	_select([forge])
+	_look(Vector2(40, 102), 26)
+	await _wait(1.0)
 
 
 func _fog() -> void:

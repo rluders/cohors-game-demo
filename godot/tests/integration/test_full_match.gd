@@ -10,7 +10,7 @@ func test_two_ais_finish_a_match() -> void:
 	while not world.is_over and world.elapsed_seconds() < 25 * 60:
 		fixture.run(1)
 		await get_tree().process_frame
-	print("Match over after %d s, produced %s" % [world.elapsed_seconds(), produced])
+	print("Match over after %d s, produced %s, upgrades %s" % [world.elapsed_seconds(), produced, GameIds.TEAMS.map(world.upgrades.count)])
 	assert_bool(world.is_over).is_true()
 	# The match length the design aims for is 12 to 20 minutes against a player; two AIs should be near it.
 	assert_int(world.elapsed_seconds()).is_greater(6 * 60)

@@ -33,7 +33,7 @@ func setup(owner_team: int, center: Vector2, world: MatchWorld) -> void:
 	health.on_destroyed.connect(func() -> void: destroyed.emit(self))
 	var selectable := EntityParts.add_selectable(self, root, maxf(data.footprint.x, data.footprint.y) * 0.72)
 	HealthBar.attach(self, health, selectable, 7.0, 5.0)
-	if not data.produces.is_empty():
+	if not data.produces.is_empty() or not world.catalog.upgrades_at(data.id).is_empty():
 		production = ProductionComponent.new()
 		production.max_queue_size = world.catalog.rules.production_queue_size
 		production.footprint_size = Vector2(data.footprint)
@@ -72,5 +72,6 @@ func complete() -> void:
 
 
 func _on_command_issued(command: String, target: Variant, context: Dictionary) -> void:
-	if is_completed:
+	# A building that only researches has nobody to send to a rally point.
+	if is_completed and not data.produces.is_empty():
 		super(command, target, context)

@@ -17,6 +17,8 @@ const RIFT_GROUP := 5
 const FIRST_ATTACK := 8
 const LARGEST_ATTACK := 16
 const PLACEMENT_RINGS := 12
+## Research starts at this army size.
+const RESEARCH_ARMY := 6
 
 var _world: MatchWorld
 var _team: int
@@ -39,6 +41,7 @@ func tick() -> void:
 	var workers := _own_units(true)
 	_run_economy(workers)
 	_run_construction(workers)
+	_run_research()
 	_run_production(workers)
 	_run_army()
 	_run_abilities()
@@ -85,6 +88,24 @@ func _run_construction(workers: Array[GameUnit]) -> void:
 	var site := _world.construction.place(_team, next, at)
 	if site != null:
 		_nearest_to(workers, at).brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, site))
+
+
+# One upgrade at a time, once there is an army that profits from it and nothing to build.
+func _run_research() -> void:
+	if _own_units(false).size() < RESEARCH_ARMY or _next_building() != null:
+		return
+	var next: UpgradeData
+	var place: GameBuilding
+	for building in _own_buildings():
+		for upgrade in _world.catalog.upgrades_at(building.data.id):
+			if _world.upgrades.is_queued(_team, upgrade):
+				return
+			if next == null and building.is_completed and building.production.get_count() < QUEUE_DEPTH \
+					and not _world.upgrades.owns(_team, upgrade) and _world.ledger.missing(_team, upgrade.cost()).is_empty():
+				next = upgrade
+				place = building
+	if next != null:
+		_world.production.research(place, next)
 
 
 func _run_production(workers: Array[GameUnit]) -> void:

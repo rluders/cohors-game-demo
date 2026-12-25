@@ -56,6 +56,16 @@ static func add_health(root: Node, maximum: int, armor: StringName, repairable: 
 	return health
 
 
+## Raises maximum and current health by the same amount. A DamageableComponent can only be set up again, at full
+## health, so the damage taken so far is put back (Cohors issue in the capability map).
+static func raise_max_health(health: DamageableComponent, maximum: int) -> void:
+	var taken := health.max_health - health.current_health
+	health.max_health = maximum
+	health._model.configure(maximum, health.is_repairable)
+	health._configure_types()
+	health._model.apply_damage(taken)
+
+
 ## The body that mouse picking hits. Gameplay never collides with it.
 static func add_pick_body(entity: Node3D, shape: Shape3D, height: float, layer: int) -> void:
 	var body := StaticBody3D.new()

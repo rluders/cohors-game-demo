@@ -58,7 +58,7 @@ func setup(world: MatchWorld) -> void:
 
 ## The picture of a unit or building: its portrait, or a plain icon of its kind.
 static func picture_of(data: Resource) -> Texture2D:
-	if data is AbilityData:
+	if data is AbilityData or data is UpgradeData:
 		return UiTheme.icon(data.id)
 	var found := VisualRegistry.portrait(data.asset_id)
 	if found != null:
@@ -94,20 +94,24 @@ func _show_single(entity: BaseEntity) -> void:
 	_health.add_theme_stylebox_override("fill", UiTheme.bar_fill(SlotButton.health_color(ratio)))
 	_health_text.text = "%d / %d" % [health.current_health, health.max_health]
 	_state.text = _state_of(entity)
-	_show_values(entity.data)
+	_show_values(entity)
 
 
-func _show_values(data: Resource) -> void:
-	if _shown_values == data.asset_id:
+func _show_values(entity: BaseEntity) -> void:
+	var data: Resource = entity.data
+	var shown := "%s %d %d" % [data.asset_id, entity.team, _world.upgrades.count(entity.team)]
+	if _shown_values == shown:
 		return
-	_shown_values = data.asset_id
+	_shown_values = shown
 	for child in _values.get_children():
 		_values.remove_child(child)
 		child.queue_free()
 	if data is UnitData:
-		_add_value(&"damage", str(data.damage), "%s: %d %s damage" % [data.weapon_name, data.damage, data.damage_type])
-		_add_value(&"range", "%s m" % _number(data.attack_range), "Weapon range")
-		_add_value(&"speed", "%s m/s" % _number(data.speed), "Speed")
+		var weapon: AttackComponent = entity.weapon
+		_add_value(&"damage", str(weapon.damage), "%s: %d %s damage" % [data.weapon_name, weapon.damage, data.damage_type])
+		_add_value(&"range", "%s m" % _number(weapon.attack_range), "Weapon range")
+		var speed: float = data.speed * _world.upgrades.factor(entity.team, UpgradeService.SPEED, data.id)
+		_add_value(&"speed", "%s m/s" % _number(speed), "Speed")
 	_add_value(&"armor", String(data.armor_class), "Armour class")
 	_add_value(&"sight", "%d m" % data.sight, "Sight")
 

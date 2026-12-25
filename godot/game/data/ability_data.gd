@@ -15,7 +15,3 @@ extends Resource
 ## Id of the EffectData that follows, for `aftermath_seconds`.
 @export var aftermath: StringName
 @export var aftermath_seconds: float
-
-
-func cost() -> Dictionary:
-	return {GameIds.AETHER: cost_aether}

@@ -19,11 +19,12 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 | Weapons | `AttackComponent`, projectiles, blasts, target layers, target extents, acquisition, stances | Units before buildings when choosing a target |
 | Abilities | `AbilityRuntimeBridge`: validation, cooldowns, cost reservation | Payment, handlers, effect timing |
 | Status effects | `StatusEffectBridge`: duration, modifiers. `AttributeBridge`, bound to `MovementSystem` | The aftermath, weapon cooldown |
+| Upgrades | `AttributeBridge` for speed | Everything else: Cohors has an `UpgradeSystem`, but for C# only |
 | Combat effects | `CombatFx3D` | Its scale, explosions |
 | Resources | `EconomyModule`, `HarvestModel`, `TaskSchedulerModel` | Worker policy, walking, storage caps |
 | Supply | `PopulationModule` | Values |
 | Construction | `ConstructionBridge` | Placement world, rules, payment, repair |
-| Production | `ProductionComponent` | Payment, spawning, blocked exits, rally meaning |
+| Production | `ProductionComponent` | Payment, spawning, blocked exits, rally meaning, research in the same queue |
 | Rift Site | `ControlPointsBridge`, `OwnershipService` | Presence rules, Aether grant |
 | Victory | `MatchRulesBridge` | Headquarters as key entity, surrender |
 
@@ -31,7 +32,6 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 
 | Capability | Waits for |
 |---|---|
-| Upgrades, unlocks | [Upgrades](/docs/game-design/systems/upgrades) |
 | Simulation-only entities, MultiMesh presentation | A need for several hundred units |
 | Squads, logistics graph, containers | Nothing in this slice |
 
@@ -41,6 +41,10 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 
 ## Workarounds
 
-None at the moment. The game had twelve, and Cohors resolved the issue behind each of them ([#376](https://github.com/rluders/cohors/issues/376), [#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), and [#421](https://github.com/rluders/cohors/issues/421)).
+| What we saw | What the game does instead | Where | Cohors issue |
+|---|---|---|---|
+| The maximum health of a living entity cannot change | Sets the health model up again and puts the damage taken back | `entity_parts.gd` | [#445](https://github.com/rluders/cohors/issues/445) |
+| `UpgradeSystem` cannot be used from GDScript | Its own `UpgradeService` | `game/systems/upgrades/` | [#444](https://github.com/rluders/cohors/issues/444) |
+| A production queue holds scenes only | An empty scene stands for each upgrade | `production_service.gd` | [#444](https://github.com/rluders/cohors/issues/444) |
 
-When a new one is needed, list it here with what we saw, what the game does instead, what would help and the Cohors issue. When that issue is resolved, move the pin and delete the workaround.
+Cohors has resolved the issues behind twelve earlier workarounds ([#376](https://github.com/rluders/cohors/issues/376), [#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), and [#421](https://github.com/rluders/cohors/issues/421)), and the game dropped them. When an issue in the table is resolved, move the pin and delete the workaround.

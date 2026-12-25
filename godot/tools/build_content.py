@@ -174,6 +174,25 @@ def abilities() -> dict:
     return files
 
 
+def upgrades() -> dict:
+    rows, changes = tables("systems/upgrades.mdx")
+    files = {}
+    for row in rows:
+        key = code(row["ID"])
+        materials, aether = row["Cost M/A"].split("/")
+        mine = ", ".join('{"unit": &"%s", "value": &"%s", "factor": %s}' % (
+            "".join(codes(c["Unit"])), code(c["Value"]), repr(float_of(c["Factor"]))) for c in changes if c["Upgrade"] == row["Upgrade"])
+        if not mine:
+            sys.exit(f"{row['Upgrade']} changes nothing")
+        files[f"upgrades/{key}.tres"] = resource("UpgradeData", "res://game/data/upgrade_data.gd", {
+            "id": Name(key), "display_name": row["Upgrade"], "faction": Name(FACTIONS[row["Faction"]]),
+            "building": Name(code(row["Building"])), "cost_materials": int(materials), "cost_aether": int(aether),
+            "seconds": float_of(row["Seconds"]), "changes": Raw(f"Array[Dictionary]([{mine}])")})
+    if unknown := {c["Upgrade"] for c in changes} - {row["Upgrade"] for row in rows}:
+        sys.exit(f"changes of unknown upgrades: {', '.join(unknown)}")
+    return files
+
+
 def rules() -> dict:
     script = (PROJECT / "game" / "data" / "rules_data.gd").read_text(encoding="utf-8")
     kinds = dict(re.findall(r"^@export var (\w+): (\w+)", script, re.M))
@@ -267,11 +286,11 @@ def pages() -> dict:
 
 def main() -> None:
     stale_pages = {path: text for path, text in pages().items() if path.read_text(encoding="utf-8") != text}
-    files = {**units(), **buildings(), **abilities(), **rules(), **damage_matrix()}
+    files = {**units(), **buildings(), **abilities(), **upgrades(), **rules(), **damage_matrix()}
     stale = [name for name, text in files.items()
              if not (CONTENT / name).exists() or (CONTENT / name).read_text(encoding="utf-8") != text]
     known = {CONTENT / name for name in files}
-    orphans = [p for folder in ("units", "buildings", "abilities", "effects") for p in (CONTENT / folder).glob("*.t*s*") if p not in known]
+    orphans = [p for folder in ("units", "buildings", "abilities", "effects", "upgrades") for p in (CONTENT / folder).glob("*.t*s*") if p not in known]
     if "--check" in sys.argv[1:]:
         for name in stale:
             print(f"content/{name} does not match the GDD")
