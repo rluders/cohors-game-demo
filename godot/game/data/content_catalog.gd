@@ -128,8 +128,11 @@ func problems() -> PackedStringArray:
 			elif unit(unit_id).faction != data.faction:
 				found.append("%s: produces %s of another faction" % [data.id, unit_id])
 	for data: AbilityData in _abilities.values():
-		if unit(data.unit) == null or effect(data.effect) == null or effect(data.aftermath) == null:
-			found.append("%s: unknown unit or effect" % data.id)
+		for effect_id: StringName in [data.effect, data.aftermath]:
+			if not effect_id.is_empty() and effect(effect_id) == null:
+				found.append("%s: unknown effect %s" % [data.id, effect_id])
+		if unit(data.unit) == null or (data.target != AbilityData.Target.SELF and data.range <= 0.0):
+			found.append("%s: unknown unit or no range" % data.id)
 	for data: UpgradeData in _upgrades.values():
 		if building(data.building) == null or building(data.building).faction != data.faction:
 			found.append("%s: researched at unknown building %s" % [data.id, data.building])

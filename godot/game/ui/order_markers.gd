@@ -16,6 +16,10 @@ var _world: MatchWorld
 var _selection: SelectionManager
 var _rally := MeshInstance3D.new()
 var _line := MeshInstance3D.new()
+var _area := MeshInstance3D.new()
+
+## Shows a circle of this size at the mouse, for an ability that hits an area; 0 for none.
+var aim_radius := 0.0
 
 
 func setup(world: MatchWorld, selection: SelectionManager, orders: EventChannel) -> void:
@@ -28,13 +32,21 @@ func setup(world: MatchWorld, selection: SelectionManager, orders: EventChannel)
 	strip.size = Vector3(0.12, 0.02, 1.0)
 	strip.material = _material(Color(RALLY_COLOR, 0.55))
 	_line.mesh = strip
-	for part: MeshInstance3D in [_rally, _line]:
+	var circle := TorusMesh.new()
+	circle.inner_radius = 0.95
+	circle.outer_radius = 1.0
+	circle.rings = 48
+	circle.ring_segments = 4
+	circle.material = _material(ATTACK_COLOR)
+	_area.mesh = circle
+	for part: MeshInstance3D in [_rally, _line, _area]:
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		part.visible = false
 		add_child(part)
 
 
 func _process(_delta: float) -> void:
+	_show_area()
 	var building := _rallying_building()
 	_rally.visible = building != null
 	_line.visible = building != null
@@ -49,6 +61,14 @@ func _process(_delta: float) -> void:
 	_line.position = Vector3(from.x + span.x / 2, HEIGHT, from.y + span.y / 2)
 	_line.rotation.y = atan2(span.x, span.y)
 	_line.scale.z = maxf(span.length(), 0.01)
+
+
+func _show_area() -> void:
+	var at: Variant = Picking.for_viewport(get_viewport()).screen_to_world(get_viewport().get_mouse_position()) if aim_radius > 0.0 else null
+	_area.visible = at != null
+	if at != null:
+		_area.position = Vector3(at.x, HEIGHT, at.z)
+		_area.scale = Vector3(aim_radius, 1.0, aim_radius)
 
 
 func _rallying_building() -> GameBuilding:

@@ -8,3 +8,5 @@ id = &"fatigued"
 display_name = "Fatigued"
 speed = 0.8
 attack_cooldown = 1.0
+damage_taken = 1.0
+damage_taken_type = &""

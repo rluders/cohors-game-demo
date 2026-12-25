@@ -110,6 +110,11 @@ func nearest_structure(unit: GameUnit, reach: float) -> GameBuilding:
 	return best
 
 
+## Damage that is not a shot, such as that of an ability.
+func hit(target: BaseEntity, amount: int, source: int, damage_type: StringName) -> void:
+	_apply(target.entity_id, amount, source, damage_type, DamageableComponent.DamageSource.ABILITY)
+
+
 func _publish_targets(units: Array[GameUnit], buildings: Array[GameBuilding]) -> void:
 	var ids := PackedInt64Array()
 	var positions := PackedVector3Array()

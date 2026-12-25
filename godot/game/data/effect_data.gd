@@ -8,6 +8,9 @@ extends Resource
 @export var speed: float
 ## Factor on the time between two attacks; below 1 is faster.
 @export var attack_cooldown: float
+## Factor on the damage of `damage_taken_type` that the unit takes.
+@export var damage_taken: float
+@export var damage_taken_type: StringName
 
 
 func is_boost() -> bool:

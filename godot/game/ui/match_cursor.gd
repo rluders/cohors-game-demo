@@ -7,7 +7,7 @@ const PATH := "res://assets/ui/cursors/cursor_%s.svg"
 const HOTSPOTS := {&"default": Vector2(2, 2), &"attack": Vector2(24, 24), &"gather": Vector2(2, 2), &"work": Vector2(2, 2)}
 const REFRESH_SECONDS := 0.08
 
-## The next left click gives an attack-move order.
+## The next left click is the target of an order or an ability.
 var is_targeting := false
 
 var _world: MatchWorld

@@ -125,6 +125,26 @@ func test_ability_key() -> void:
 	assert_int(_world.ledger.amount(GameIds.PLAYER, GameIds.AETHER)).is_equal(before - 25)
 
 
+func test_an_ability_waits_for_the_click_on_its_target() -> void:
+	_world.ledger.deposit(GameIds.PLAYER, GameIds.AETHER, 100)
+	var marksman := _world.spawn_unit(_world.catalog.unit(&"marksman"), GameIds.PLAYER, Vector2(33, 98))
+	var target := _world.spawn_unit(_world.catalog.unit(&"heavy_tank"), GameIds.ENEMY, Vector2(31, 104))
+	target.weapon.damage = 0
+	target.weapon.projectile.damage = 0
+	marksman.weapon.damage = 0
+	await _frames(5)
+	_match.selection.select_ids([marksman.entity_id] as Array[int])
+	await _frames(SETTLE)
+	await _key(KEY_Q)
+	assert_bool(_match._cursor.is_targeting).is_true()
+	assert_int(_world.ledger.amount(GameIds.PLAYER, GameIds.AETHER)).is_equal(100)
+	await _click(_screen(target.global_position + Vector3(0, 1, 0)), SELECT)
+	await _frames(10)
+	assert_bool(_match._cursor.is_targeting).is_false()
+	assert_str(_world.abilities.effect_on(target).id).is_equal("marked")
+	assert_array(_match.selection.get_selected_ids()).is_equal([marksman.entity_id])
+
+
 func test_pausing() -> void:
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_true()

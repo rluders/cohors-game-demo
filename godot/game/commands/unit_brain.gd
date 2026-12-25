@@ -46,6 +46,13 @@ func give(new_order: UnitOrder, queued := false) -> void:
 	_begin(new_order)
 
 
+## Carries out `new_order` first and then goes on with what the unit was doing.
+func interject(new_order: UnitOrder) -> void:
+	if order != null and order.type != UnitOrder.Type.ABILITY:
+		_queue.push_front(order)
+	_begin(new_order)
+
+
 ## Drops every order and stands still.
 func stop() -> void:
 	_queue.clear()
@@ -113,6 +120,8 @@ func tick() -> void:
 			_tick_build()
 		UnitOrder.Type.REPAIR:
 			_tick_repair()
+		UnitOrder.Type.ABILITY:
+			_tick_ability()
 
 
 func _begin(new_order: UnitOrder) -> void:
@@ -198,6 +207,30 @@ func _tick_attack() -> void:
 		return
 	_last_seen = order.target.ground()
 	_engage(order.target)
+
+
+# Closes in until the ability can be used, uses it, and is done.
+func _tick_ability() -> void:
+	var ability := _world.abilities.of(_unit)
+	var is_aimed_at_unit := ability.target != AbilityData.Target.POINT
+	if is_aimed_at_unit and not order.target_exists():
+		_finish()
+		return
+	var goal: Vector2 = order.target.ground() if is_aimed_at_unit else order.point
+	if not _world.abilities.aim_problem(ability, _unit.team, order.target if is_aimed_at_unit else null, goal).is_empty():
+		_finish()
+	elif _world.abilities.reaches(_unit, order.target if is_aimed_at_unit else null, goal):
+		_halt()
+		_world.abilities.cast(_unit, order.target if is_aimed_at_unit else null, goal)
+		_finish()
+	elif _path_goal == Vector2.INF or (_tick % REPATH_TICKS == 0 and goal.distance_to(_path_goal) > REPATH_DISTANCE):
+		_travel(goal)
+	elif not _unit.is_moving():
+		# As close as it gets: a fixed point will not come nearer.
+		if is_aimed_at_unit:
+			_travel(goal)
+		else:
+			_finish()
 
 
 # Fires at `target`, moving closer when it is out of range or behind cover.

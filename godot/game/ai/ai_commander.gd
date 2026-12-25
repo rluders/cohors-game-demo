@@ -19,6 +19,8 @@ const LARGEST_ATTACK := 16
 const PLACEMENT_RINGS := 12
 ## Research starts at this army size.
 const RESEARCH_ARMY := 6
+## An ability with an area waits for this many enemies in it.
+const AREA_VICTIMS := 3
 
 var _world: MatchWorld
 var _team: int
@@ -156,8 +158,12 @@ func _run_abilities() -> void:
 	if not _own_buildings().any(func(b: GameBuilding) -> bool: return b.data.cost_aether > 0):
 		return
 	for unit in _own_units(false):
-		if _world.abilities.of(unit) != null and unit.weapon.get_acquired_target() != null:
-			_world.abilities.use([unit] as Array[GameUnit])
+		var ability := _world.abilities.of(unit)
+		var enemy := unit.weapon.get_acquired_target() as GameUnit
+		if ability == null or enemy == null:
+			continue
+		if ability.target != AbilityData.Target.POINT or _visible_enemies_near(enemy.ground(), ability.radius) >= AREA_VICTIMS:
+			_world.abilities.use([unit] as Array[GameUnit], enemy, enemy.ground())
 
 
 # --- Decisions ----------------------------------------------------------------------------------------------
@@ -265,6 +271,11 @@ func _visible_enemy_near(point: Vector2, radius: float) -> GameUnit:
 		if unit.team != _team and unit.ground().distance_to(point) <= radius and _world.is_visible_to(_team, unit):
 			return unit
 	return null
+
+
+func _visible_enemies_near(point: Vector2, radius: float) -> int:
+	return _world.units.filter(func(u: GameUnit) -> bool:
+		return u.team != _team and u.ground().distance_to(point) <= radius and _world.is_visible_to(_team, u)).size()
 
 
 func _advance(unit: GameUnit, point: Vector2) -> void:

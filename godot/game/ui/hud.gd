@@ -6,12 +6,18 @@ extends Control
 signal minimap_ordered(point: Vector2)
 ## An order button of the command card: a Command type.
 signal order_pressed(type: StringName)
+## The button of an ability that needs a target, for these units.
+signal ability_pressed(units: Array[GameUnit], ability: AbilityData)
 
 const REFRESH_SECONDS := 0.15
 const ALERT_SECONDS := 5.0
 const ATTACK_ALERT_SECONDS := 10.0
 const EDGE := 14.0
 const MINIMAP_SIZE := 250.0
+const AIM_NAMES := {
+	AbilityData.Target.SELF: "Itself", AbilityData.Target.UNIT: "An enemy unit",
+	AbilityData.Target.VEHICLE: "An enemy vehicle", AbilityData.Target.POINT: "Enemies",
+}
 const VALUE_NAMES := {
 	UpgradeService.HEALTH: "health", UpgradeService.SPEED: "speed", UpgradeService.DAMAGE: "damage",
 	UpgradeService.STRUCTURE_DAMAGE: "damage against buildings", UpgradeService.RANGE: "weapon range",
@@ -189,7 +195,10 @@ func _unit_actions(selected: Array[BaseEntity]) -> Array[Dictionary]:
 		var ability := _world.abilities.of(group[0])
 		var action := _paid_action(ability, _world.abilities.cost_of(group[0]), actions.size(), func() -> void:
 			var ready: Array[GameUnit] = group.filter(func(unit: Variant) -> bool: return is_instance_valid(unit) and unit.is_alive())
-			_report(_world.abilities.use(ready)))
+			if ability.target == AbilityData.Target.SELF or not _world.abilities.problem(ready).is_empty():
+				report(_world.abilities.use(ready))
+			else:
+				ability_pressed.emit(ready, ability))
 		action["inset"] = 16.0
 		action["title"] += "\n" + _describe(ability)
 		action["problem"] = _world.abilities.problem(group)
@@ -215,10 +224,34 @@ func _casters(selected: Array[BaseEntity]) -> Array[Array]:
 
 
 func _describe(ability: AbilityData) -> String:
-	var effect := _world.catalog.effect(ability.effect)
-	return "%d%% faster and %d%% quicker attacks for %d s, then slower for %d s" % [
-		roundi((effect.speed - 1.0) * 100), roundi((1.0 / effect.attack_cooldown - 1.0) * 100),
-		ability.effect_seconds, ability.aftermath_seconds]
+	var parts := PackedStringArray()
+	if ability.unit_damage > 0:
+		parts.append("%d %s damage" % [ability.unit_damage, ability.unit_damage_type])
+	if ability.building_damage > 0:
+		parts.append("%d %s damage to buildings" % [ability.building_damage, ability.building_damage_type])
+	if not ability.effect.is_empty():
+		parts.append(_describe_effect(_world.catalog.effect(ability.effect), ability.effect_seconds))
+	if ability.reveal_seconds > 0.0:
+		parts.append("revealed for %d s" % ability.reveal_seconds)
+	if not ability.aftermath.is_empty():
+		parts.append("then " + _describe_effect(_world.catalog.effect(ability.aftermath), ability.aftermath_seconds))
+	var aim: String = AIM_NAMES[ability.target]
+	if ability.radius > 0.0:
+		aim += " within %s m" % String.num(ability.radius)
+	return "%s\n%s" % [aim, ", ".join(parts)]
+
+
+func _describe_effect(effect: EffectData, seconds: float) -> String:
+	var parts := PackedStringArray()
+	if effect.speed == 0.0:
+		parts.append("cannot move")
+	elif effect.speed != 1.0:
+		parts.append("%+d%% speed" % roundi((effect.speed - 1.0) * 100))
+	if effect.attack_cooldown != 1.0:
+		parts.append("%+d%% attack speed" % roundi((1.0 / effect.attack_cooldown - 1.0) * 100))
+	if effect.damage_taken != 1.0:
+		parts.append("%+d%% %s damage taken" % [roundi((effect.damage_taken - 1.0) * 100), effect.damage_taken_type])
+	return "%s for %s s" % [" and ".join(parts), String.num(seconds, 1).trim_suffix(".0")]
 
 
 func _building_actions(building: GameBuilding) -> Array[Dictionary]:
@@ -233,11 +266,11 @@ func _building_actions(building: GameBuilding) -> Array[Dictionary]:
 			var data := _world.catalog.unit(id)
 			actions.append(_paid_action(data, data.cost(), actions.size(), func() -> void:
 				if is_instance_valid(building):
-					_report(_world.production.enqueue(building, data))))
+					report(_world.production.enqueue(building, data))))
 		for upgrade in _world.catalog.upgrades_at(building.data.id):
 			var action := _paid_action(upgrade, upgrade.cost(), actions.size(), func() -> void:
 				if is_instance_valid(building):
-					_report(_world.production.research(building, upgrade)))
+					report(_world.production.research(building, upgrade)))
 			action["inset"] = 16.0
 			action["title"] += "\n" + _describe_upgrade(upgrade)
 			var problem := _world.upgrades.problem(GameIds.PLAYER, upgrade)
@@ -284,7 +317,8 @@ func _begin_placement(data: BuildingData) -> void:
 	_placement.begin(data, workers)
 
 
-func _report(problem: String) -> void:
+## Shows why an action was refused; nothing when it was not.
+func report(problem: String) -> void:
 	if not problem.is_empty():
 		show_alert(problem)
 

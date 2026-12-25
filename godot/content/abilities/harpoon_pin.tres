@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"harpoon_pin"
+display_name = "Harpoon Pin"
+unit = &"annihilator"
+cost_aether = 20
+cooldown = 42.0
+target = 2
+range = 10.0
+needs_line = true
+radius = 0.0
+effect = &"rooted"
+effect_seconds = 1.5
+aftermath = &""
+aftermath_seconds = 0.0
+unit_damage = 35
+unit_damage_type = &"Piercing"
+building_damage = 0
+building_damage_type = &""
+reveal_seconds = 0.0

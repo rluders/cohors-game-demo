@@ -23,6 +23,7 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | VFX-DEB-01 | Debris | In the game |
 | VFX-BLD-01 | Blood splat | In the game |
 | VFX-WND-01 | Wind over the basin | In the game |
+| VFX-ABL-01 | Abilities with a target | In the game |
 
 ### VFX-EXP-01 — Explosion
 
@@ -85,3 +86,14 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | Limits | Must never be mistaken for a unit, a shot or fog |
 | Source | Wind VFX, `VFX_Wind_Flows_01` and `VFX_Wind_Dust_Specs_01` |
 | Without the pack | Nothing |
+
+### VFX-ABL-01 — Abilities with a target
+
+| | |
+|---|---|
+| Used for | Rift Slam, Suppression Volley, Harpoon Pin, Precision Mark |
+| Look | **Slam:** an explosion and an orange ring that runs out to the edge of the area. **Volley:** twelve tracers with impacts, spread over the area in half a second. **Harpoon and mark:** one tracer to the target; the icon and the broken ring on it show what it did |
+| Size | The ring ends at the radius of the ability; the fire reaches 0.6 of it |
+| Limits | Not drawn where the player has no sight, unless their own unit used it |
+| Source | VFX-EXP-01 and Cohors `CombatFx3D`; the ring is our own |
+| Accept when | A player who is hit can tell the area from the ring alone |

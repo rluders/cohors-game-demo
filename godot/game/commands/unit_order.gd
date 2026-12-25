@@ -2,7 +2,7 @@ class_name UnitOrder
 extends RefCounted
 ## One thing a unit was told to do. `target` may be freed while the order runs; check it before use.
 
-enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR }
+enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR, ABILITY }
 
 var type: Type
 var point: Vector2
@@ -18,6 +18,13 @@ static func to_point(order_type: Type, at: Vector2) -> UnitOrder:
 
 static func on_target(order_type: Type, entity: Node3D) -> UnitOrder:
 	var order := to_point(order_type, Vector2(entity.global_position.x, entity.global_position.z))
+	order.target = entity
+	return order
+
+
+## Uses the ability of the unit on `entity`, or on the ground when it is null.
+static func ability(entity: Node3D, at: Vector2) -> UnitOrder:
+	var order := to_point(Type.ABILITY, at)
 	order.target = entity
 	return order
 

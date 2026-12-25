@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"rift_slam"
+display_name = "Rift Slam"
+unit = &"colossus"
+cost_aether = 35
+cooldown = 60.0
+target = 3
+range = 8.0
+needs_line = false
+radius = 4.0
+effect = &""
+effect_seconds = 0.0
+aftermath = &""
+aftermath_seconds = 0.0
+unit_damage = 45
+unit_damage_type = &"Explosive"
+building_damage = 100
+building_damage_type = &"Siege"
+reveal_seconds = 0.0

@@ -10,6 +10,9 @@ extends Node
 @onready var hud: Hud = %Hud
 
 var _cursor := MatchCursor.new()
+var _markers := OrderMarkers.new()
+# What the next left click does while the cursor is targeting; called with the mouse position.
+var _aim: Callable
 
 
 func _ready() -> void:
@@ -35,11 +38,11 @@ func _ready() -> void:
 	hud.setup(world, selection, placement)
 	hud.minimap_ordered.connect(_order_move)
 	hud.order_pressed.connect(_on_order_pressed)
+	hud.ability_pressed.connect(_on_ability_pressed)
 	_cursor.setup(world, selection)
-	var markers := OrderMarkers.new()
-	markers.name = "OrderMarkers"
-	add_child(markers)
-	markers.setup(world, selection, commands.order_events)
+	_markers.name = "OrderMarkers"
+	add_child(_markers)
+	_markers.setup(world, selection, commands.order_events)
 	var effects := BattleEffects.new()
 	effects.name = "BattleEffects"
 	add_child(effects)
@@ -56,17 +59,17 @@ func _process(_delta: float) -> void:
 	selection.set_process_unhandled_input(not placement.is_active())
 
 
-# _input, so that the click of an attack-move neither selects nor gives another order.
+# _input, so that the click of an attack-move or an ability neither selects nor gives another order.
 func _input(event: InputEvent) -> void:
 	if not _cursor.is_targeting:
 		return
 	if event.is_action_pressed("select") and get_viewport().gui_get_hovered_control() == null:
 		get_viewport().set_input_as_handled()
-		_cursor.is_targeting = false
-		commands.issue_at((event as InputEventMouse).position, commands.input_policy(), Command.ATTACK_MOVE)
+		_stop_aiming()
+		_aim.call((event as InputEventMouse).position)
 	elif event.is_action_pressed("command") or event.is_action_pressed("pause_match"):
 		get_viewport().set_input_as_handled()
-		_cursor.is_targeting = false
+		_stop_aiming()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -85,11 +88,32 @@ func _on_order_pressed(type: StringName) -> void:
 		return
 	match type:
 		Command.ATTACK_MOVE:
-			_cursor.is_targeting = true
+			_start_aiming(func(at: Vector2) -> void: commands.issue_at(at, commands.input_policy(), Command.ATTACK_MOVE), 0.0)
 		Command.HOLD:
 			commands.issue_hold(commands.input_policy())
 		Command.STOP:
 			commands.enqueue(Command.create(Command.STOP, GameIds.PLAYER, selection.get_selected_ids()))
+
+
+func _on_ability_pressed(units: Array[GameUnit], ability: AbilityData) -> void:
+	_start_aiming(func(at: Vector2) -> void:
+		var picking := Picking.for_viewport(get_viewport())
+		var hit: Dictionary = picking.pick(at, GameIds.LAYER_UNITS)
+		var ground: Variant = picking.screen_to_world(at)
+		var target := (hit["collider"] as Node).get_parent() as GameUnit if not hit.is_empty() and ability.target != AbilityData.Target.POINT else null
+		var alive := units.filter(func(unit: Variant) -> bool: return is_instance_valid(unit) and unit.is_alive())
+		hud.report(world.abilities.use(alive, target, Vector2(ground.x, ground.z) if ground != null else Vector2.INF)), ability.radius)
+
+
+func _start_aiming(action: Callable, radius: float) -> void:
+	_aim = action
+	_cursor.is_targeting = true
+	_markers.aim_radius = radius
+
+
+func _stop_aiming() -> void:
+	_cursor.is_targeting = false
+	_markers.aim_radius = 0.0
 
 
 func _order_move(point: Vector2) -> void:

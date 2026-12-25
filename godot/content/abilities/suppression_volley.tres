@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AbilityData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/ability_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"suppression_volley"
+display_name = "Suppression Volley"
+unit = &"infantry"
+cost_aether = 15
+cooldown = 45.0
+target = 3
+range = 9.0
+needs_line = false
+radius = 5.0
+effect = &"suppressed"
+effect_seconds = 3.0
+aftermath = &""
+aftermath_seconds = 0.0
+unit_damage = 0
+unit_damage_type = &""
+building_damage = 0
+building_damage_type = &""
+reveal_seconds = 0.0

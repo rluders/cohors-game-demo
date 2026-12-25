@@ -23,6 +23,7 @@ KINDS = ["Worker", "Soldier", "Vehicle", "Creature"]
 DELIVERIES = ["Instant", "Travelling", "Arcing"]
 POLICIES = ["Direct", "Contact", "Indirect"]
 SITES = ["Land", "Coastal"]
+ABILITY_TARGETS = ["Itself", "Unit", "Vehicle", "Point"]
 
 
 def tables(page: str, marker: str = "(game data)"):
@@ -156,21 +157,36 @@ def buildings() -> dict:
     return files
 
 
+def typed(cell: str, neutral=0) -> tuple:
+    """"35 Piercing" -> (35, "Piercing"); a dash -> (neutral, "")."""
+    return (neutral, "") if cell == "–" else (number(cell.split()[0]), cell.split()[1])
+
+
 def abilities() -> dict:
     rows, effects = tables("systems/abilities-and-effects.mdx")
     files = {}
-    for row in rows:
+    aims, results = tables("systems/abilities-and-effects.mdx", "(ability data)")
+    for row, aim, result in zip(rows, aims, results, strict=True):
+        if not row["Ability"] == aim["Ability"] == result["Ability"]:
+            sys.exit(f"the ability tables list different abilities: {row['Ability']}")
+        unit_damage, building_damage = typed(result["Damage to units"]), typed(result["Damage to buildings"])
         key = code(row["ID"])
         files[f"abilities/{key}.tres"] = resource("AbilityData", "res://game/data/ability_data.gd", {
             "id": Name(key), "display_name": row["Ability"], "unit": Name(code(row["Unit"])),
             "cost_aether": number(row["Aether"]), "cooldown": float_of(row["Cooldown"]),
-            "effect": Name(code(row["Effect"])), "effect_seconds": float_of(row["Seconds"]),
-            "aftermath": Name(code(row["Aftermath"])), "aftermath_seconds": float_of(row["Aftermath seconds"])})
+            "target": ABILITY_TARGETS.index(aim["Target"]), "range": float_of(aim["Range"]),
+            "needs_line": aim["Direct line"] == "Yes", "radius": float_of(aim["Radius"]),
+            "effect": Name("".join(codes(row["Effect"]))), "effect_seconds": float_of(row["Seconds"]),
+            "aftermath": Name("".join(codes(row["Aftermath"]))), "aftermath_seconds": float_of(row["Aftermath seconds"]),
+            "unit_damage": unit_damage[0], "unit_damage_type": Name(unit_damage[1]),
+            "building_damage": building_damage[0], "building_damage_type": Name(building_damage[1]),
+            "reveal_seconds": float_of(result["Reveal"])})
     for row in effects:
         key = code(row["ID"])
         files[f"effects/{key}.tres"] = resource("EffectData", "res://game/data/effect_data.gd", {
             "id": Name(key), "display_name": row["Effect"], "speed": float_of(row["Speed"]),
-            "attack_cooldown": float_of(row["Attack cooldown"])})
+            "attack_cooldown": float_of(row["Attack cooldown"]),
+            "damage_taken": float(typed(row["Damage taken"], 1)[0]), "damage_taken_type": Name(typed(row["Damage taken"], 1)[1])})
     return files
 
 

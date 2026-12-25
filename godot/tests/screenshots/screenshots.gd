@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	var wanted := OS.get_cmdline_user_args()
@@ -139,6 +139,22 @@ func _abilities() -> void:
 		_world.abilities.use(warriors)
 		await _wait(0.2)
 	await _wait(0.6)
+
+
+func _slam() -> void:
+	await _open(GameIds.CLANS)
+	_enrich()
+	var colossus := _squad(&"colossus", 1, 0, Vector2(86, 106))
+	_squad(&"infantry", 6, 1, Vector2(94, 104))
+	var tank := _squad(&"heavy_tank", 1, 1, Vector2(92, 111))[0]
+	var hunter := _squad(&"annihilator", 1, 0, Vector2(84, 112))
+	_look(Vector2(91, 108), 20)
+	_select(colossus)
+	await _wait(0.4)
+	_world.abilities.use(hunter, tank)
+	await _wait(0.3)
+	_world.abilities.use(colossus, null, Vector2(94, 105))
+	await _wait(0.35)
 
 
 func _destruction() -> void:

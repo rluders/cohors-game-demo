@@ -14,6 +14,10 @@ const WAVE_REACH := 2.2
 ## How long a splat stays on the ground.
 const BLOOD_SECONDS := 10.0
 const BLOOD_SCALE := 1.7
+const SLAM_COLOR := Color("ff8a3c")
+const SLAM_SECONDS := 0.6
+const VOLLEY_SHOTS := 12
+const VOLLEY_INTERVAL := 0.05
 
 var _world: MatchWorld
 var _combat := CombatFx3D.new()
@@ -39,6 +43,7 @@ func setup(world: MatchWorld) -> void:
 		_explode(building.global_position, radius, 0.0)
 		_scatter(building.global_position + Vector3(0, 1, 0), radius * 1.6, building.data.faction))
 	world.rift_site.captured.connect(_on_rift_captured)
+	world.abilities.used.connect(_on_ability)
 
 
 func _watch(unit: GameUnit) -> void:
@@ -66,13 +71,35 @@ func _on_unit_died(unit: GameUnit) -> void:
 		_bleed(unit.global_position)
 
 
+# VFX-ABL-01: a slam bursts and sends a wave to the edge of its area, a volley rakes it, a bolt flies to its target.
+func _on_ability(unit: GameUnit, ability: AbilityData, target: GameUnit, point: Vector2) -> void:
+	var at := Vector3(point.x, 0.4, point.y)
+	if not EffectPacks.is_drawing() or ability.target == AbilityData.Target.SELF or not (_is_seen(at) or unit.team == GameIds.PLAYER):
+		return
+	if ability.target == AbilityData.Target.POINT and ability.unit_damage > 0:
+		_explode(at, ability.radius * 0.6, 0.0)
+		_send_wave(at, SLAM_COLOR, ability.radius, SLAM_SECONDS)
+	elif ability.target == AbilityData.Target.POINT:
+		for i in VOLLEY_SHOTS:
+			get_tree().create_timer(i * VOLLEY_INTERVAL).timeout.connect(func() -> void:
+				if is_instance_valid(unit):
+					_shoot(unit, at + Vector3(1, 0, 0).rotated(Vector3.UP, randf() * TAU) * ability.radius * sqrt(randf())))
+	else:
+		_shoot(unit, _position_of(target) if target != null else at)
+
+
+func _shoot(unit: GameUnit, at: Vector3) -> void:
+	_combat.core.play(CombatFxCore.Kind.TRACER, unit.team, _position_of(unit), at)
+	_combat.core.play(CombatFxCore.Kind.IMPACT, unit.team, at)
+
+
 # Lightning strikes the arches and a wave in the colour of the new owner runs out. It is seen from everywhere, like
 # the ring that changes its colour.
 func _on_rift_captured(team: int) -> void:
 	if not EffectPacks.is_drawing():
 		return
 	var center := _world.rift_site.global_position
-	_send_wave(center, VisualRegistry.FACTION_COLORS[_world.factions[team]])
+	_send_wave(center, VisualRegistry.FACTION_COLORS[_world.factions[team]], _world.catalog.rules.rift_radius * WAVE_REACH, WAVE_SECONDS)
 	var lightning := EffectPacks.instantiate(EffectPacks.LIGHTNING)
 	if lightning == null:
 		return
@@ -84,7 +111,7 @@ func _on_rift_captured(team: int) -> void:
 	get_tree().create_timer(LIGHTNING_SECONDS).timeout.connect(lightning.queue_free)
 
 
-func _send_wave(center: Vector3, color: Color) -> void:
+func _send_wave(center: Vector3, color: Color, reach: float, seconds: float) -> void:
 	var ring := TorusMesh.new()
 	ring.inner_radius = 0.93
 	ring.outer_radius = 1.0
@@ -101,10 +128,9 @@ func _send_wave(center: Vector3, color: Color) -> void:
 	wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	wave.position = center + Vector3(0, 0.25, 0)
 	add_child(wave)
-	var reach := _world.catalog.rules.rift_radius * WAVE_REACH
 	var tween := wave.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_property(wave, "scale", Vector3(reach, 1, reach), WAVE_SECONDS).from(Vector3.ONE)
-	tween.tween_property(material, "albedo_color", Color.BLACK, WAVE_SECONDS)
+	tween.tween_property(wave, "scale", Vector3(reach, 1, reach), seconds).from(Vector3.ONE)
+	tween.tween_property(material, "albedo_color", Color.BLACK, seconds)
 	tween.chain().tween_callback(wave.queue_free)
 
 

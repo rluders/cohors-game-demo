@@ -5,29 +5,46 @@ description: Active abilities, status effects and the order in which they enter 
 
 **Purpose.** A few well-timed decisions inside a fight. An ability has to change what the best move is; it is never kept to raise a count.
 
-**Status.** Tier 1 is implemented; tiers 2 and 3 are specified. Every value is provisional.
+**Status.** Implemented. Every value is provisional.
 
-## Order of introduction
+## Abilities (game data)
 
-One ability per faction proves the whole chain first. A tier starts only when the one before it is fun.
-
-### Tier 1 (game data)
-
-Both target the unit itself. The aftermath follows the effect at once.
+A unit type has at most one ability. Its effect goes to the target; the aftermath follows it at once.
 
 | Ability | ID | Unit | Effect | Seconds | Aftermath | Aftermath seconds | Aether | Cooldown |
 |---|---|---|---|---:|---|---:|---:|---:|
 | Overdrive | `overdrive` | `heavy_tank` | `overdrive` | 5 | `fatigued` | 2 | 25 | 55 |
 | Blood Surge | `blood_surge` | `warrior` | `blood_surge` | 4 | `fatigued` | 3 | 15 | 40 |
+| Precision Mark | `precision_mark` | `marksman` | `marked` | 5 | – | 0 | 10 | 40 |
+| Harpoon Pin | `harpoon_pin` | `annihilator` | `rooted` | 1.5 | – | 0 | 20 | 42 |
+| Suppression Volley | `suppression_volley` | `infantry` | `suppressed` | 3 | – | 0 | 15 | 45 |
+| Rift Slam | `rift_slam` | `colossus` | – | 0 | – | 0 | 35 | 60 |
 
-### Tiers 2 and 3
+### Targets (ability data)
 
-| Tier | Ability | ID | Owner | Target | Range | Effect | Aether | Cooldown |
-|---|---|---|---|---|---:|---|---:|---:|
-| 2 | Precision Mark | `precision_mark` | Marksman | Enemy unit | 14 | *Marked* for 5 s; the target stays revealed for 8 s | 10 | 40 s |
-| 2 | Harpoon Pin | `harpoon_pin` | Annihilator | Enemy vehicle | 10 | 35 Piercing damage and *Rooted* for 1.5 s; needs a direct line | 20 | 42 s |
-| 3 | Suppression Volley | `suppression_volley` | Infantry | Ground point | 9 | *Suppressed* for 3 s within 5 m | 15 | 45 s |
-| 3 | Rift Slam | `rift_slam` | Colossus | Ground point | 8 | Within 4 m: 100 Siege damage to buildings, 45 Explosive to units | 35 | 60 s |
+| Ability | Target | Range | Radius | Direct line |
+|---|---|---:|---:|---|
+| Overdrive | Itself | 0 | 0 | No |
+| Blood Surge | Itself | 0 | 0 | No |
+| Precision Mark | Unit | 14 | 0 | No |
+| Harpoon Pin | Vehicle | 10 | 0 | Yes |
+| Suppression Volley | Point | 9 | 5 | No |
+| Rift Slam | Point | 8 | 4 | No |
+
+A **unit** or **vehicle** is a visible enemy on a layer the weapon of the caster can hit. A **point** hits every enemy within the radius on those layers; a building counts from its edge.
+
+### Results (ability data)
+
+| Ability | Damage to units | Damage to buildings | Reveal |
+|---|---|---|---:|
+| Overdrive | – | – | 0 |
+| Blood Surge | – | – | 0 |
+| Precision Mark | – | – | 8 |
+| Harpoon Pin | 35 Piercing | – | 0 |
+| Suppression Volley | – | – | 0 |
+| Rift Slam | 45 Explosive | 100 Siege | 0 |
+
+**Reveal** is how many seconds the target stays visible to the team of the caster, wherever it goes. Damage passes the [damage matrix](/docs/game-design/systems/combat-model#damage-matrix-game-data) like any other and does not fall off towards the edge.
 
 Repair is a standard worker order, not an ability; see [Construction](/docs/game-design/systems/construction#repair).
 
@@ -35,29 +52,26 @@ Repair is a standard worker order, not an ability; see [Construction](/docs/game
 
 1. Activation checks, in order: alive, not already casting, cooldown, target allowed, range, line, Aether. The first failure is shown and nothing is spent.
 2. Aether is spent and the cooldown starts when the effect happens, not when the order is given.
-3. An ability order moves the unit into range first, like an attack order.
+3. An ability with a target moves the unit into range first, like an attack order. Afterwards the unit goes on with the order it had.
 4. With several units selected, one activation uses **one** unit that is ready: the nearest to the target, or the first one selected when the ability has no target.
-5. No automatic casting for the player. The AI follows the same checks. It uses an ability when the unit has an enemy to shoot at and its first structure that costs Aether is already placed.
+5. No automatic casting for the player. The AI follows the same checks. It uses an ability when the unit has an enemy to shoot at and its first structure that costs Aether is already placed. One with an area waits for three enemies in it.
 
 ## Status effects
 
-### In the game (game data)
+### Effects (game data)
 
-Factors on the values of the stat page.
+Factors on the values of the stat page. **Damage taken** names the damage type it applies to.
 
-| Effect | ID | Speed | Attack cooldown |
-|---|---|---:|---:|
-| Overdrive | `overdrive` | 1.25 | 0.83 |
-| Blood Surge | `blood_surge` | 1.20 | 0.77 |
-| Fatigued | `fatigued` | 0.80 | 1 |
+| Effect | ID | Speed | Attack cooldown | Damage taken |
+|---|---|---:|---:|---|
+| Overdrive | `overdrive` | 1.25 | 0.83 | – |
+| Blood Surge | `blood_surge` | 1.20 | 0.77 | – |
+| Fatigued | `fatigued` | 0.80 | 1 | – |
+| Marked | `marked` | 1 | 1 | 1.15 Piercing |
+| Rooted | `rooted` | 0 | 1 | – |
+| Suppressed | `suppressed` | 0.75 | 1.25 | – |
 
-### Specified
-
-| Effect | Speed | Attack cooldown | Other |
-|---|---:|---:|---|
-| Suppressed | ×0.75 | ×1.25 | |
-| Marked | | | Piercing damage taken ×1.15 |
-| Rooted | ×0 | | Can still turn and fire |
+A rooted unit still turns and fires.
 
 - The same effect does not stack. Applying it again restarts its time.
 - Different effects multiply.
@@ -72,7 +86,7 @@ Ready ──order──▶ Moving into range ──checks pass──▶ Effect �
 
 ## Feedback
 
-An active effect shows a small icon above the health bar and a colour-independent shape at the unit's feet. A boost is a star and a weakness a broken ring. The button shows the cooldown as a sweep and the reason when it is disabled.
+An active effect shows a small icon above the health bar and a colour-independent shape at the unit's feet. A boost is a star and a weakness a broken ring. With several effects, the latest is shown. The button shows the cooldown as a sweep and the reason when it is disabled. An ability with a target waits for a left click, with a circle of its radius at the mouse; right click or Esc cancels it.
 
 ![Six orc warriors; three have the Blood Surge icon above them and a star at their feet](/screenshots/abilities.webp)
 
@@ -81,3 +95,4 @@ An active effect shows a small icon above the health bar and a colour-independen
 - After any sequence of effects ends, the unit's values equal its stat page.
 - A refused activation changes no resource and no cooldown.
 - Ten selected Warriors and one key press spend the Aether of one Blood Surge.
+- A target that dies or disappears in the fog while the caster approaches costs nothing.

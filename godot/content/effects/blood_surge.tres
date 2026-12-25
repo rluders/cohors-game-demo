@@ -8,3 +8,5 @@ id = &"blood_surge"
 display_name = "Blood Surge"
 speed = 1.2
 attack_cooldown = 0.77
+damage_taken = 1.0
+damage_taken_type = &""

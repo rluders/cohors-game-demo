@@ -2,22 +2,30 @@ class_name AbilityService
 extends RefCounted
 ## Abilities and the status effects they cause (GDD: Abilities and effects). Cohors validates activations and
 ## owns cooldowns (AbilityRuntimeBridge), effect times (StatusEffectBridge) and speed modifiers (AttributeBridge).
-## This class pays in Aether, starts the aftermath, and changes the weapon cooldown while an effect lasts.
+## This class pays in Aether, aims, deals the damage, starts the aftermath, and changes the weapon cooldown and the
+## damage taken while an effect lasts.
 
 ## A unit's effect started, changed or, with null, ended.
 signal effect_changed(unit: GameUnit, effect: EffectData)
 ## An accepted order that failed when it was carried out.
 signal refused(unit: GameUnit, reason: String)
+## An ability had its effect. `target` is null for one that is aimed at the ground.
+signal used(unit: GameUnit, ability: AbilityData, target: GameUnit, point: Vector2)
 
 const SPEED := "movement_speed"
 ## Values of the Cohors enums AbilityTargetKind, ModifierOp and SourceKind, which GDScript cannot name.
-const TARGET_SELF := 1
+const TARGET_KINDS := {AbilityData.Target.SELF: 1, AbilityData.Target.UNIT: 2, AbilityData.Target.VEHICLE: 2, AbilityData.Target.POINT: 3}
 const MULTIPLY := 1
 const SOURCE_ENTITY := 1
+## LineOfFireOutcome.Clear.
+const LINE_CLEAR := 0
 const AFTERMATH := "/aftermath"
 ## Every unit has at most one ability, so it is always in the first slot.
 const SLOT := 0
 const REASONS := {"CostRejected": "Not enough Aether", "OnCooldown": "Not ready"}
+## Sight around a revealed target, and how high above it: over every ridge.
+const SPOTTER_SIGHT := 3.0
+const SPOTTER_HEIGHT := 12.0
 
 var _world: MatchWorld
 var _runtime := AbilityRuntimeBridge.new()
@@ -31,6 +39,26 @@ var _requested := {}
 # Reservation id -> [team, cost], until Cohors commits or releases it.
 var _reservations := {}
 var _last_reservation := 0
+# Accepted activations, carried out after the Cohors tick: a kill in the middle of it would change its owners.
+var _accepted: Array[Dictionary] = []
+# "target id/team" -> the Spotter over it.
+var _spotters := {}
+# Effect id -> the damage matrix with what it adds.
+var _matrices := {}
+
+
+## Sees for a team that has no unit there. Cohors has no way to reveal a place or an entity for some time
+## (see the capability map).
+class Spotter extends Node3D:
+	var team: int
+	var sight_range := SPOTTER_SIGHT
+	var target: GameUnit
+	var until: int
+
+
+	# The minimap draws every entity a team sees; this one is not one.
+	func get_team_color() -> Color:
+		return Color.TRANSPARENT
 
 
 func _init(world: MatchWorld) -> void:
@@ -41,16 +69,18 @@ func _init(world: MatchWorld) -> void:
 	assert(error.is_empty(), error)
 	error = _effects.configure(_attributes)
 	assert(error.is_empty(), error)
-	_effects.effect_started.connect(func(effect: Dictionary) -> void: _show(effect["target"], _data_of[effect["effect"]]))
+	_effects.effect_started.connect(func(effect: Dictionary) -> void: _refresh(effect["target"]))
 	_effects.effect_ended.connect(_on_effect_ended)
 	_runtime.set_cost_callables(_reserve, _commit, _release)
 	for ability in world.catalog.abilities():
-		var definition := {"id": String(ability.id), "target_kind": TARGET_SELF, "cost": ability.cost_aether,
-			"cooldown_ticks": _ticks(ability.cooldown), "payload": ability}
-		var registered := _runtime.register_ability(definition, _carry_out)
+		var definition := {"id": String(ability.id), "target_kind": TARGET_KINDS[ability.target], "cost": ability.cost_aether,
+			"range": ability.range, "target_layers": world.catalog.unit(ability.unit).target_layers, "cooldown_ticks": _ticks(ability.cooldown), "payload": ability}
+		var registered := _runtime.register_ability(definition, _accept)
 		assert(registered, "cannot register %s" % ability.id)
-		_register_effect(ability.id, ability.effect, ability.effect_seconds)
-		_register_effect(ability.id + AFTERMATH, ability.aftermath, ability.aftermath_seconds)
+		if not ability.effect.is_empty():
+			_register_effect(ability.id, ability.effect, ability.effect_seconds)
+		if not ability.aftermath.is_empty():
+			_register_effect(ability.id + AFTERMATH, ability.aftermath, ability.aftermath_seconds)
 
 
 ## Gives a new unit the ability of its type, if it has one.
@@ -82,14 +112,55 @@ func of(unit: GameUnit) -> AbilityData:
 	return _world.catalog.ability_of(unit.data.id)
 
 
-## Uses the ability of one of `units`, the first that is ready. Returns "" or why none can.
-func use(units: Array[GameUnit]) -> String:
+## Uses the ability of one of `units`: the ready one nearest to its target, or the first ready one when it needs no
+## target. That unit moves into range first. Returns "" or why it cannot.
+func use(units: Array[GameUnit], target: GameUnit = null, point := Vector2.INF) -> String:
 	var reason := problem(units)
+	if not reason.is_empty():
+		return reason
+	var ability := of(units[0])
+	var ready := units.filter(_is_ready)
+	if ability.target == AbilityData.Target.SELF:
+		cast(ready[0], null, Vector2.ZERO)
+		return ""
+	reason = aim_problem(ability, units[0].team, target, point)
 	if reason.is_empty():
-		var caster: GameUnit = units.filter(_is_ready)[0]
-		_requested[caster.entity_id] = true
-		_runtime.submit(caster.entity_id, SLOT, TARGET_SELF, EntityId.INVALID, 0.0, 0.0)
+		var goal := target.ground() if target != null else point
+		var caster: GameUnit = ready[0]
+		for unit: GameUnit in ready:
+			if unit.ground().distance_to(goal) < caster.ground().distance_to(goal):
+				caster = unit
+		caster.brain.interject(UnitOrder.ability(target, goal))
 	return reason
+
+
+## Why `team` cannot aim `ability` there; "" when it can.
+func aim_problem(ability: AbilityData, team: int, target: GameUnit, point: Vector2) -> String:
+	if ability.target == AbilityData.Target.POINT:
+		return "" if point.is_finite() and _world.map.bounds().has_point(point) else "Needs a place on the map"
+	var wanted := "vehicle" if ability.target == AbilityData.Target.VEHICLE else "unit"
+	if target == null or target.team == team or not target.is_alive() or not _world.is_visible_to(team, target):
+		return "Needs a visible enemy %s" % wanted
+	if ability.target == AbilityData.Target.VEHICLE and target.data.kind != UnitData.Kind.VEHICLE:
+		return "Works on vehicles only"
+	if not TargetLayers.accepts(_world.catalog.unit(ability.unit).target_layers, target.get_target_layer()):
+		return "Cannot reach that target"
+	return ""
+
+
+## True when `unit` can use its ability on the target or point from where it stands.
+func reaches(unit: GameUnit, target: GameUnit, point: Vector2) -> bool:
+	var ability := of(unit)
+	if unit.ground().distance_to(point) > ability.range:
+		return false
+	var end := target.global_position if target != null else Vector3(point.x, 0, point.y)
+	return not ability.needs_line or _world.navigation.line_of_fire.query_batch([unit.global_position], [end])[0] == LINE_CLEAR
+
+
+## Asks Cohors for the activation, which it accepts or refuses in the next ability step.
+func cast(unit: GameUnit, target: GameUnit, point: Vector2) -> void:
+	_requested[unit.entity_id] = true
+	_runtime.submit(unit.entity_id, SLOT, TARGET_KINDS[of(unit).target], target.entity_id if target != null else EntityId.INVALID, point.x, point.y)
 
 
 ## Why no unit of `units`, all of one type, can use its ability now; "" when one can.
@@ -97,7 +168,8 @@ func problem(units: Array[GameUnit]) -> String:
 	if units.is_empty():
 		return "Not available"
 	if not units.any(_is_ready):
-		return "Ready in %d s" % maxi(1, ceili(cooldown_of(units)))
+		var wait := cooldown_of(units)
+		return "Ready in %d s" % ceili(wait) if wait > 0.0 else "Already on its way"
 	if not _world.ledger.missing(units[0].team, cost_of(units[0])).is_empty():
 		return REASONS["CostRejected"]
 	return ""
@@ -111,18 +183,32 @@ func cooldown_of(units: Array[GameUnit]) -> float:
 	return shortest
 
 
-## The effect on `unit`, or null.
+## The latest effect on `unit`, or null.
 func effect_on(unit: GameUnit) -> EffectData:
-	var active := _effects.get_effects(unit.entity_id)
-	return _data_of[active[0]["effect"]] if not active.is_empty() else null
+	var active := effects_on(unit)
+	return active[-1] if not active.is_empty() else null
+
+
+## Every effect on `unit`, the latest last.
+func effects_on(unit: GameUnit) -> Array[EffectData]:
+	var found: Array[EffectData] = []
+	for active in _effects.get_effects(unit.entity_id):
+		found.append(_data_of[active["effect"]])
+	return found
 
 
 ## Once per simulation tick, before movement and combat.
 func tick() -> void:
 	_tick += 1
 	_effects.tick(_tick)
+	if not _requested.is_empty():
+		_publish_targets()
 	_requested.clear()
 	_runtime.tick(_tick)
+	for activation in _accepted:
+		_carry_out(activation)
+	_accepted.clear()
+	_move_spotters()
 	for result: Dictionary in _runtime.drain_results():
 		var unit := _world.registry.resolve(result["owner"]) as GameUnit
 		if unit != null and result["outcome"] != "Succeeded":
@@ -130,15 +216,88 @@ func tick() -> void:
 
 
 func _is_ready(unit: GameUnit) -> bool:
-	return not _requested.has(unit.entity_id) and _runtime.get_cooldown_remaining(unit.entity_id, SLOT) == 0
+	var is_on_its_way := unit.brain.order != null and unit.brain.order.type == UnitOrder.Type.ABILITY
+	return not is_on_its_way and not _requested.has(unit.entity_id) and _runtime.get_cooldown_remaining(unit.entity_id, SLOT) == 0
 
 
-# The effect of an activation Cohors has accepted and the ledger has paid for.
-func _carry_out(id: int, _kind: int, _target: int, _x: float, _y: float, _at: int, ability: AbilityData) -> Dictionary:
-	for active in _effects.get_effects(id):
-		_effects.remove(active["instance"])
-	_effects.apply(ability.id, id, id)
+func _publish_targets() -> void:
+	var ids := PackedInt64Array()
+	var states := PackedFloat32Array()
+	for unit in _world.units:
+		var at := unit.global_position
+		ids.append(unit.entity_id)
+		states.append_array([at.x, at.z, at.y, unit.team, float(unit.is_alive()), unit.get_target_layer()])
+	_runtime.set_target_states(ids, states)
+
+
+# Cohors has accepted the activation and the ledger has paid for it.
+func _accept(id: int, _kind: int, target: int, x: float, y: float, _at: int, ability: AbilityData) -> Dictionary:
+	_accepted.append({"caster": id, "target": target, "point": Vector2(x, y), "ability": ability})
 	return {"ok": true}
+
+
+func _carry_out(activation: Dictionary) -> void:
+	var ability: AbilityData = activation["ability"]
+	var caster := _world.registry.resolve(activation["caster"]) as GameUnit
+	var target := _world.registry.resolve(activation["target"]) as GameUnit
+	if caster == null or not caster.is_alive():
+		return
+	var victims: Array[BaseEntity] = []
+	match ability.target:
+		AbilityData.Target.SELF:
+			victims.append(caster)
+		AbilityData.Target.POINT:
+			victims = _hostile_around(activation["point"], ability.radius, caster)
+		_:
+			if target != null and target.is_alive():
+				victims.append(target)
+	used.emit(caster, ability, target, target.ground() if target != null else activation["point"])
+	for victim in victims:
+		if victim is GameBuilding and ability.building_damage > 0:
+			_world.combat.hit(victim, ability.building_damage, caster.entity_id, ability.building_damage_type)
+		elif victim is GameUnit and ability.unit_damage > 0:
+			_world.combat.hit(victim, ability.unit_damage, caster.entity_id, ability.unit_damage_type)
+		if victim is GameUnit and victim.is_alive():
+			if not ability.effect.is_empty():
+				_effects.apply(ability.id, victim.entity_id, caster.entity_id)
+			if ability.reveal_seconds > 0.0:
+				_reveal(victim, caster.team, ability.reveal_seconds)
+
+
+# Buildings are reached at their edge, units at their centre.
+func _hostile_around(point: Vector2, radius: float, caster: GameUnit) -> Array[BaseEntity]:
+	var found: Array[BaseEntity] = []
+	for unit in _world.units:
+		if unit.team != caster.team and unit.is_alive() and unit.ground().distance_to(point) <= radius \
+				and TargetLayers.accepts(caster.data.target_layers, unit.get_target_layer()):
+			found.append(unit)
+	for building in _world.buildings:
+		if building.team != caster.team and building.is_alive() and NavigationService.distance_to(building.footprint(), point) <= radius:
+			found.append(building)
+	return found
+
+
+func _reveal(target: GameUnit, team: int, seconds: float) -> void:
+	var key := "%d/%d" % [target.entity_id, team]
+	if not _spotters.has(key):
+		var spotter := Spotter.new()
+		spotter.team = team
+		spotter.target = target
+		_world.entities_root.add_child(spotter)
+		_world.registry.register(spotter)
+		_spotters[key] = spotter
+	_spotters[key].until = _tick + _ticks(seconds)
+
+
+func _move_spotters() -> void:
+	for key: String in _spotters.keys():
+		var spotter: Spotter = _spotters[key]
+		if _tick < spotter.until and is_instance_valid(spotter.target) and spotter.target.is_alive():
+			spotter.position = spotter.target.position + Vector3(0, SPOTTER_HEIGHT, 0)
+			continue
+		_spotters.erase(key)
+		_world.registry.unregister(_world.registry.register(spotter))
+		spotter.queue_free()
 
 
 func _register_effect(id: String, effect_id: StringName, seconds: float) -> void:
@@ -159,14 +318,39 @@ func _on_effect_ended(effect: Dictionary, reason: String) -> void:
 	if reason == "Expired" and _data_of.has(effect["effect"] + AFTERMATH):
 		_effects.apply(effect["effect"] + AFTERMATH, effect["target"], effect["source"])
 	else:
-		_show(effect["target"], null)
+		_refresh(effect["target"])
 
 
-# The weapon keeps its running cooldown, in proportion.
-func _show(id: int, effect: EffectData) -> void:
-	var unit: GameUnit = _world.registry.resolve(id)
-	unit.weapon.cooldown = unit.data.cooldown * (effect.attack_cooldown if effect != null else 1.0)
-	effect_changed.emit(unit, effect)
+# Brings the weapon, the armor and the marker of a unit in line with the effects on it. The weapon keeps its running
+# cooldown, in proportion.
+func _refresh(id: int) -> void:
+	var unit := _world.registry.resolve(id) as GameUnit
+	if unit == null:
+		return
+	var cooldown := unit.data.cooldown
+	var matrix := _world.catalog.damage_matrix
+	for effect in effects_on(unit):
+		cooldown *= effect.attack_cooldown
+		if effect.damage_taken != 1.0:
+			matrix = _matrix_with(effect)
+	unit.weapon.cooldown = cooldown
+	if unit.health.damage_types != matrix:
+		unit.health.damage_types = matrix
+	effect_changed.emit(unit, effect_on(unit))
+
+
+# The damage matrix with the row of one damage type multiplied, so that a hit is still rounded once.
+func _matrix_with(effect: EffectData) -> Resource:
+	if not _matrices.has(effect.id):
+		var matrix: Resource = _world.catalog.damage_matrix.duplicate()
+		var cells: PackedFloat32Array = matrix.Multipliers
+		var columns: int = matrix.ArmorClasses.size()
+		var row: int = matrix.DamageTypes.find(String(effect.damage_taken_type))
+		for column in columns:
+			cells[row * columns + column] *= effect.damage_taken
+		matrix.Multipliers = cells
+		_matrices[effect.id] = matrix
+	return _matrices[effect.id]
 
 
 func _reserve(id: int, _ability: String, cost: int) -> int:

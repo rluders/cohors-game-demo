@@ -8,3 +8,5 @@ id = &"overdrive"
 display_name = "Overdrive"
 speed = 1.25
 attack_cooldown = 0.83
+damage_taken = 1.0
+damage_taken_type = &""
