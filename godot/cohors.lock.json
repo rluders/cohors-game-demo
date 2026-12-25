@@ -1,12 +1,12 @@
 {
   "source": "git",
   "repository": "https://github.com/rluders/cohors.git",
-  "commit": "7af607186f798357f1e65a13f450d72419d5aaab",
+  "commit": "41f65dca28c4aadfbf113aa0f66f2ddd050329fb",
   "version": "0.1.0-dev",
   "addons": {
     "cohors": {
       "path": "godot/addons/cohors",
-      "tree": "8313e034d8bfd4f3d7aca86d13c9240e736bdc04"
+      "tree": "df0d78e4abe2ac5fa25c986900360b1648cc6831"
     },
     "gdUnit4": {
       "path": "godot/addons/gdUnit4",

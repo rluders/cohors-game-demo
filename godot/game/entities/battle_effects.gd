@@ -3,8 +3,8 @@ extends Node3D
 ## Everything that flashes, burns and explodes in a match, driven by the events of the world. Cohors' CombatFx3D
 ## draws muzzle flashes, tracers and impacts; explosions and the lightning of the Rift are added here.
 
-## CombatFx3D sizes its particles for a camera closer than ours.
-const PARTICLE_SIZE := 2.2
+## CombatFx3D is made for a camera closer than ours.
+const EFFECT_SCALE := 1.5
 const LIGHTNING_SECONDS := 4.0
 const LIGHTNING_SCALE := 1.6
 const ARCH_HEIGHT := 7.0
@@ -25,10 +25,10 @@ func setup(world: MatchWorld) -> void:
 	_combat.combat_channel = world.combat_events
 	_combat.registry = world.registry
 	_combat.vision = world.vision
+	_combat.effect_scale = EFFECT_SCALE
 	add_child(_combat)
 	add_child(Debris.ground(world.map.size))
 	_combat.core.position_of = _position_of
-	_adapt_particles()
 	_combat.bind_projectiles(world.combat.presenter)
 	world.units.map(_watch)
 	world.unit_spawned.connect(_watch)
@@ -137,15 +137,6 @@ func _is_seen(at: Vector3) -> bool:
 func _explode(at: Vector3, radius: float, ground: float) -> void:
 	if _is_seen(at):
 		Explosion.spawn(self, at, radius, ground)
-
-
-# Enlarges the particles of CombatFx3D for our camera and gives them a soft texture.
-func _adapt_particles() -> void:
-	for emitter: CPUParticles3D in _combat.find_children("*", "CPUParticles3D", true, false):
-		var material := (emitter.mesh as QuadMesh).material as StandardMaterial3D
-		material.albedo_texture = load(Explosion.SMOKE)
-		emitter.scale_amount_min *= PARTICLE_SIZE
-		emitter.scale_amount_max *= PARTICLE_SIZE
 
 
 # Effects appear at chest height of a unit and on the roof of a building, not at their feet.
