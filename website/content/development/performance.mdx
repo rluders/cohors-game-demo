@@ -11,10 +11,10 @@ Two armies fight at the Rift Site and nobody dies, so the load stays constant. M
 
 | Units | Mean | 95 % | Vision | Orders | Movement | Combat | Work |
 |---:|---:|---:|---:|---:|---:|---:|---:|
-| 50 | 2.7 | 4.1 | 0.7 | 0.2 | 0.8 | 0.7 | 0.3 |
-| 100 | 3.8 | 6.1 | 1.0 | 0.3 | 1.2 | 1.1 | 0.2 |
-| 200 | 6.8 | 10.9 | 1.8 | 0.5 | 2.0 | 2.1 | 0.3 |
-| 300 | 9.9 | 15.7 | 2.6 | 0.8 | 2.9 | 3.1 | 0.4 |
+| 50 | 2.7 | 4.1 | 0.6 | 0.2 | 0.8 | 0.8 | 0.3 |
+| 100 | 3.9 | 6.2 | 1.0 | 0.4 | 1.1 | 1.2 | 0.3 |
+| 200 | 7.0 | 11.2 | 1.8 | 0.7 | 2.0 | 2.2 | 0.3 |
+| 300 | 10.0 | 15.9 | 2.6 | 1.0 | 2.9 | 3.2 | 0.4 |
 
 Vision runs in every third tick only, so the tick that has it costs three times the value shown. That is most of the distance between the mean and the 95 % column.
 
@@ -24,11 +24,11 @@ The same fight in view, with interface, fog and effects, at 1920×1080.
 
 | Units | Frames/s | Mean ms | 95 % ms | Graphics card ms | Draw calls | Nodes |
 |---:|---:|---:|---:|---:|---:|---:|
-| 50 | 751 | 1.3 | 1.8 | 0.7 | 627 | 2,020 |
-| 100 | 585 | 1.7 | 4.3 | 0.8 | 657 | 2,811 |
-| 200 | 394 | 2.5 | 8.1 | 1.2 | 715 | 4,295 |
+| 50 | 734 | 1.4 | 1.7 | 0.7 | 691 | 2,179 |
+| 100 | 606 | 1.7 | 4.2 | 0.8 | 715 | 2,916 |
+| 200 | 370 | 2.7 | 8.3 | 1.2 | 794 | 4,468 |
 
-Measured on 25 December 2026 with a Ryzen 9 5900X and a Radeon RX 7900 XTX, while a virtual machine was running on the same computer; both tables will be measured again on an idle one. That is a fast computer: nothing here says how the game runs on a weaker one. Units are drawn as pictures until their models are approved, so expect these values to grow.
+Measured on 25 December 2026 with a Ryzen 9 5900X and a Radeon RX 7900 XTX, with cover and sound in the game and no virtual machine or build running. That is a fast computer: nothing here says how the game runs on a weaker one. Units are drawn as pictures until their models are approved, so expect these values to grow.
 
 ## Measure it again
 

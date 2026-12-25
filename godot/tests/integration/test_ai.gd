@@ -44,6 +44,20 @@ func test_it_moves_to_an_outer_deposit_when_its_own_runs_out() -> void:
 	assert_bool(world.buildings.any(func(b: GameBuilding) -> bool: return b.team == 1 and b.data.id == &"war_forge" and b.ground().x > 130)).is_true()
 
 
+func test_defenders_are_not_interrupted_while_they_fight() -> void:
+	var fixture := MatchFixture.create(self, [1])
+	var intruder := fixture.unit(&"heavy_tank", 0, Vector2(150, 96))
+	intruder.weapon.projectile.damage = 0
+	intruder.brain.give(UnitOrder.hold())
+	var defender := fixture.unit(&"warrior", 1, Vector2(160, 96))
+	fixture.run(1.5)
+	var order := defender.brain.order
+	assert_int(order.type).is_equal(UnitOrder.Type.ATTACK_MOVE)
+	fixture.run(3.0)
+	assert_bool(defender.is_alive()).is_true()
+	assert_object(defender.brain.order).is_same(order)
+
+
 func test_no_worker_goes_to_a_deposit_of_the_enemy() -> void:
 	var fixture := MatchFixture.create(self, [1])
 	var world := fixture.world

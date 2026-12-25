@@ -14,6 +14,8 @@ const QUEUE_DEPTH := 2
 const SAVING_ARMY := 4
 const DEFENSE_RADIUS := 35.0
 const RIFT_GROUP := 5
+## Defenders get a new order only when the threat has moved further than this.
+const SAME_PLACE := 12.0
 const FIRST_ATTACK := 8
 const LARGEST_ATTACK := 16
 ## An attack leaves the Rift Site when this share of it is there, or after this long.
@@ -199,7 +201,7 @@ func _run_army() -> void:
 	_attackers = _attackers.filter(func(u: Variant) -> bool: return is_instance_valid(u) and u.is_alive())
 	if threat != null:
 		for unit: GameUnit in army:
-			if unit.brain.is_idle() or not _attackers.has(unit):
+			if unit.brain.is_idle() or (not _attackers.has(unit) and not _is_advancing_on(unit, threat.ground())):
 				_advance(unit, threat.ground())
 		return
 	var reserves := army.filter(func(u: GameUnit) -> bool: return u.brain.is_idle() and not _attackers.has(u))
@@ -410,6 +412,12 @@ func _visible_enemy_near(point: Vector2, radius: float) -> GameUnit:
 func _visible_enemies_near(point: Vector2, radius: float) -> int:
 	return _world.units.filter(func(u: GameUnit) -> bool:
 		return u.team != _team and u.ground().distance_to(point) <= radius and _world.is_visible_to(_team, u)).size()
+
+
+# A new order makes a unit drop its target, so one that is on its way to about the same place is left alone.
+func _is_advancing_on(unit: GameUnit, point: Vector2) -> bool:
+	var order := unit.brain.order
+	return order != null and order.type == UnitOrder.Type.ATTACK_MOVE and order.point.distance_to(point) <= SAME_PLACE
 
 
 func _advance(unit: GameUnit, point: Vector2) -> void:
