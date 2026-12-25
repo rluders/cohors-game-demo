@@ -86,7 +86,7 @@ func _on_order(event: GameEvent) -> void:
 		var is_hostile: bool = target.team == GameIds.ENEMY
 		_flash(target.global_position, is_hostile, 2.2)
 	elif event.target is Vector3:
-		_flash(event.target, type == Command.ATTACK_MOVE, 1.0)
+		_flash(event.target, type in [Command.ATTACK_MOVE, Command.ABILITY], 1.0)
 
 
 func _flash(at: Vector3, is_attack: bool, size: float) -> void:

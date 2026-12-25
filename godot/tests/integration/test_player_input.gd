@@ -145,6 +145,31 @@ func test_an_ability_waits_for_the_click_on_its_target() -> void:
 	assert_array(_match.selection.get_selected_ids()).is_equal([marksman.entity_id])
 
 
+func test_aiming_can_miss_and_be_cancelled() -> void:
+	_world.ledger.deposit(GameIds.PLAYER, GameIds.AETHER, 100)
+	var marksman := _world.spawn_unit(_world.catalog.unit(&"marksman"), GameIds.PLAYER, Vector2(33, 98))
+	await _frames(5)
+	_match.selection.select_ids([marksman.entity_id] as Array[int])
+	await _frames(SETTLE)
+	var ground := _screen(Vector3(33, 0, 104))
+	await _key(KEY_Q)
+	await _click(ground, SELECT)
+	assert_bool(_match._cursor.is_targeting).is_false()
+	assert_str(_match.hud._alert.text).contains("Needs a visible enemy")
+	assert_int(_world.ledger.amount(GameIds.PLAYER, GameIds.AETHER)).is_equal(100)
+	# Escape ends the aiming and does not open the menu.
+	_match._on_order_pressed(Command.ATTACK_MOVE)
+	assert_bool(_match._cursor.is_targeting).is_true()
+	await _key(KEY_ESCAPE)
+	assert_bool(_match._cursor.is_targeting).is_false()
+	assert_bool(get_tree().paused).is_false()
+	_match._on_order_pressed(Command.ATTACK_MOVE)
+	await _click(ground, SELECT)
+	await _frames(3)
+	assert_int(marksman.brain.order.type).is_equal(UnitOrder.Type.ATTACK_MOVE)
+	assert_array(_match.selection.get_selected_ids()).is_equal([marksman.entity_id])
+
+
 func test_a_changed_key_works_and_changes_places() -> void:
 	Settings.file = "user://test_settings.cfg"
 	var marine := _world.spawn_unit(_world.catalog.unit(&"infantry"), GameIds.PLAYER, Vector2(33, 98))
