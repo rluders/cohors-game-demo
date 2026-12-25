@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/rluders/cohors-game-demo/security/advisories/new
+    about: Report security problems privately, not as an issue.
+  - name: Cohors Framework issue
+    url: https://github.com/rluders/cohors/issues
+    about: Problems in the framework itself belong in its repository.
+  - name: Documentation
+    url: https://rluders.github.io/cohors-game-demo/
+    about: Design, production and integration documentation.

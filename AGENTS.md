@@ -1,6 +1,6 @@
 # Agent and contributor guidance
 
-This file is the shared project guidance for humans and automated coding agents. Read it before making changes, then consult the relevant project documentation and source code.
+This file is the shared project guidance for humans and automated coding agents. Contributors should also read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [Code of Conduct](./CODE_OF_CONDUCT.md). Read it before making changes, then consult the relevant project documentation and source code.
 
 ## Project purpose
 

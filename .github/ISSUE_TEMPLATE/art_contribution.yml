@@ -1,0 +1,44 @@
+name: Art, audio or animation contribution
+description: Claim a brief slot (concept, model, texture, animation, audio, UI, VFX) before you start.
+labels: ["area:art"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing art! Read the [art section of CONTRIBUTING.md](https://github.com/rluders/cohors-game-demo/blob/main/CONTRIBUTING.md#for-artists-and-sound-designers), the [Art Direction](https://rluders.github.io/cohors-game-demo/docs/art-direction) and the asset's brief first.
+  - type: input
+    id: asset
+    attributes:
+      label: Asset ID and slot
+      placeholder: "O-CLN-BLD-02 · MOD-02 game-ready model"
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: Your approach, tools, and a sketch or work-in-progress image if you have one.
+    validations:
+      required: true
+  - type: dropdown
+    id: origin
+    attributes:
+      label: Origin of the work
+      options:
+        - Original work made by me
+        - Made with AI assistance (tools and prompts will be listed in the manifest)
+        - Third-party material under a redistributable license (source and license will be listed)
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Credit as
+      description: Name and optional link for CREDITS.md.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Rights
+      options:
+        - label: I have the right to contribute this work under the project's licenses (see CONTRIBUTING.md)
+          required: true

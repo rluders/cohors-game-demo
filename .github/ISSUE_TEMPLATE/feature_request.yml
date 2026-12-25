@@ -1,0 +1,33 @@
+name: Feature or design proposal
+description: Propose a feature, a rule or balance change, a framework integration or a docs improvement.
+labels: ["proposal"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What it changes for the player or the project, and why it matters for a Cohors tech demo.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The change. For rules or balance, the values and the reasoning or evidence.
+    validations:
+      required: true
+  - type: textarea
+    id: systems
+    attributes:
+      label: Systems and pages affected
+      description: Design pages, game systems, Cohors capabilities involved.
+  - type: textarea
+    id: test
+    attributes:
+      label: How could it be tested?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to work on this

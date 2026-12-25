@@ -20,3 +20,7 @@ The source artwork is the authority for shape, texture, and color. Do not redraw
 - Orc Clans Crimson: `#851D1D`
 
 The metallic textures in the master artwork contain many tonal variations; the palette above is a practical UI subset.
+
+## License
+
+The Cohors names, wordmark and emblem are project brand marks. They are not covered by the CC BY 4.0 asset license: use them to refer to the project, not as your own branding or to imply endorsement (see [LICENSE-ASSETS.md](../../../LICENSE-ASSETS.md)).

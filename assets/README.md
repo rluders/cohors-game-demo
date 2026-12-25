@@ -44,3 +44,7 @@ Never create a preview copy before a real asset exists. A documented pending slo
 Every non-original asset must record creator, source URL, license, attribution requirements, date acquired and permitted modifications in a sidecar manifest. The root MIT license does not automatically apply to third-party content. Do not add assets whose license or redistribution rights are unclear.
 
 Git does not track empty directories. Add a README or a real manifest when a category is first used. Do not add fake binaries or zero-byte images to represent missing work. Missing deliverables belong in the documentation asset registry and per-asset slot tables.
+
+## License
+
+Assets here are licensed under CC BY 4.0 ([LICENSE-ASSETS.md](../LICENSE-ASSETS.md)) unless a notice next to a file or folder says otherwise. Third-party material keeps its own license; record it in the asset manifest and a folder notice.

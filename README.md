@@ -97,18 +97,24 @@ Community contributions are welcome. You can help improve the framework integrat
 
 You are also welcome to take the project further—add content, experiment with new systems, or evolve it toward a more complete game. That direction is community-driven; the purpose of this repository remains to provide a useful, playable demonstration of Cohors.
 
-Before opening a pull request:
+Developers, artists, sound designers, writers and designers are all welcome:
 
-1. Read the relevant [game design and production documentation](https://rluders.github.io/cohors-game-demo/).
-2. Check existing [issues](https://github.com/rluders/cohors-game-demo/issues) and pull requests to avoid duplicated work.
-3. Explain the motivation, scope and validation performed in your contribution.
-4. Keep framework changes in the [Cohors Framework repository](https://github.com/rluders/cohors) and game-specific changes here.
+| Guide | For |
+|---|---|
+| [CONTRIBUTING.md](./CONTRIBUTING.md) | how to contribute code, art, audio, docs and design; PR process; licensing; credits |
+| [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md) | community guidelines and how to report problems |
+| [CREDITS.md](./CREDITS.md) | contributors and the third-party work the project builds on |
+| [SUPPORT.md](./SUPPORT.md) | where to ask questions |
+| [SECURITY.md](./SECURITY.md) | reporting vulnerabilities privately |
+| [AGENTS.md](./AGENTS.md) | shared working rules for people and coding agents |
+
+Keep framework changes in the [Cohors Framework repository](https://github.com/rluders/cohors) and game-specific changes here.
 
 ## License
 
 The project is licensed under the [MIT License](./LICENSE).
 
-The MIT license applies to the project code and documentation unless a more specific notice says otherwise. **Some assets, files or third-party materials may have different licensing terms.** Their applicable license and attribution requirements are documented alongside them in their respective directories; always check those notices before reusing or redistributing such material.
+The MIT license applies to the project code and documentation unless a more specific notice says otherwise. Art, audio and animation are licensed under [CC BY 4.0](./LICENSE-ASSETS.md); the project names and logos are not licensed as your own branding. **Some assets, files or third-party materials may have different licensing terms.** Their applicable license and attribution requirements are documented alongside them in their respective directories; always check those notices before reusing or redistributing such material.
 
 ---
 

@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in the game, the docs or the tools does not work as described.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Start a skirmish as Orc Clans\n2. Select a worker and ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Game (godot/), Documentation site, Asset tools (art-production/), CI or build, Other]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, Godot version, commit hash or release"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: text
