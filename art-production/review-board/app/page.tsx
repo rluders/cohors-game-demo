@@ -42,6 +42,9 @@ export default function Board() {
   const [kind, setKind] = useState("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [askComment, setAskComment] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
+  const [overCol, setOverCol] = useState<Status | null>(null);
 
   const load = useCallback(async () => {
     const r = await fetch("/api/items", { cache: "no-store" });
@@ -61,6 +64,35 @@ export default function Board() {
     const r = await (await fetch("/api/scan", { method: "POST" })).json();
     toast.success(`Scanned: ${r.found} items, ${r.added} new${r.gone ? `, ${r.gone} no longer on disk` : ""}`);
     load();
+  };
+
+  /** Drag and drop: a card dropped on a column is a verdict. "Changes requested" needs a note, so it opens the card. */
+  const moveTo = async (id: string, status: Status, undoable = true) => {
+    const it = items.find((i) => i.id === id);
+    if (!it || it.status === status) return;
+    if (status === "changes_requested") {
+      setAskComment(true);
+      setOpenId(id);
+      toast.info("Write what should change, then press Request changes.");
+      return;
+    }
+    const before = it.status;
+    setItems((all) => all.map((x) => (x.id === id ? { ...x, status } : x)));
+    const r = await fetch(`/api/items/${encodeURIComponent(id)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ verdict: status, comment: "", actor: "owner" }),
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      setItems((all) => all.map((x) => (x.id === id ? { ...x, status: before } : x)));
+      return toast.error(d.error);
+    }
+    setItems((all) => all.map((x) => (x.id === id ? { ...x, ...d.item } : x)));
+    toast.success(`${it.asset_id} ${it.slot}: ${status.replace("_", " ")}`, {
+      action: undoable && before !== "changes_requested" ? { label: "Undo", onClick: () => moveTo(id, before, false) } : undefined,
+      duration: undoable ? 10_000 : undefined,
+    });
   };
 
   const categories = useMemo(() => ["all", ...Array.from(new Set(items.map((i) => i.category)))], [items]);
@@ -111,7 +143,28 @@ export default function Board() {
         {COLUMNS.map((col) => {
           const list = visible.filter((i) => i.status === col.status);
           return (
-            <div key={col.status} className="flex min-h-0 flex-col rounded-lg bg-muted/40">
+            <div
+              key={col.status}
+              onDragOver={(e) => {
+                if (!dragId) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                if (overCol !== col.status) setOverCol(col.status);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) setOverCol(null);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                const id = e.dataTransfer.getData("text/x-review-item") || dragId;
+                setOverCol(null);
+                setDragId(null);
+                if (id) moveTo(id, col.status);
+              }}
+              className={`flex min-h-0 flex-col rounded-lg bg-muted/40 transition ${
+                overCol === col.status && items.find((i) => i.id === dragId)?.status !== col.status ? "ring-2 ring-primary/70 bg-muted/70" : ""
+              }`}
+            >
               <div className="flex items-baseline justify-between px-3 pb-2 pt-3">
                 <div>
                   <h2 className="text-sm font-medium">{col.title}</h2>
@@ -122,7 +175,17 @@ export default function Board() {
               <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
                 {loading && <p className="p-3 text-sm text-muted-foreground">Loading…</p>}
                 {list.map((i) => (
-                  <Card key={i.id} item={i} onOpen={() => setOpenId(i.id)} />
+                  <Card
+                    key={i.id}
+                    item={i}
+                    dragging={dragId === i.id}
+                    onOpen={() => setOpenId(i.id)}
+                    onDragStart={() => setDragId(i.id)}
+                    onDragEnd={() => {
+                      setDragId(null);
+                      setOverCol(null);
+                    }}
+                  />
                 ))}
               </div>
             </div>
@@ -134,7 +197,11 @@ export default function Board() {
         <ReviewDialog
           key={open.id}
           item={open}
-          onClose={() => setOpenId(null)}
+          focusComment={askComment}
+          onClose={() => {
+            setOpenId(null);
+            setAskComment(false);
+          }}
           onStep={(d) => {
             const at = column.findIndex((i) => i.id === open.id);
             const next = column[at + d];
@@ -149,14 +216,38 @@ export default function Board() {
   );
 }
 
-function Card({ item, onOpen }: { item: Row; onOpen: () => void }) {
+function Card({
+  item,
+  dragging,
+  onOpen,
+  onDragStart,
+  onDragEnd,
+}: {
+  item: Row;
+  dragging: boolean;
+  onOpen: () => void;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+}) {
   const Icon = KIND_ICON[item.kind] ?? ImageIcon;
   return (
-    <button onClick={onOpen} className="group shrink-0 overflow-hidden rounded-md border bg-card text-left transition hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <button
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.setData("text/x-review-item", item.id);
+        e.dataTransfer.effectAllowed = "move";
+        onDragStart();
+      }}
+      onDragEnd={onDragEnd}
+      onClick={onOpen}
+      className={`group shrink-0 cursor-grab overflow-hidden rounded-md border bg-card text-left transition hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
+        dragging ? "opacity-40" : ""
+      }`}
+    >
       <div className="flex aspect-[16/9] items-center justify-center bg-black/30">
         {item.thumb ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={fileUrl(item.thumb)} alt="" loading="lazy" className="h-full w-full object-contain" />
+          <img src={fileUrl(item.thumb)} alt="" loading="lazy" draggable={false} className="h-full w-full object-contain" />
         ) : (
           <Icon className="size-8 text-muted-foreground" />
         )}
@@ -179,11 +270,13 @@ function Card({ item, onOpen }: { item: Row; onOpen: () => void }) {
 
 function ReviewDialog({
   item,
+  focusComment,
   onClose,
   onStep,
   onChanged,
 }: {
   item: Row;
+  focusComment?: boolean;
   onClose: () => void;
   onStep: (d: number) => void;
   onChanged: (i: Item) => void;
@@ -280,6 +373,8 @@ function ReviewDialog({
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 rows={4}
+                autoFocus={focusComment}
+                className={focusComment && !comment ? "ring-2 ring-primary/70" : undefined}
               />
               <div className="grid grid-cols-2 gap-2">
                 <Button disabled={busy} onClick={() => decide("approved")} className="bg-emerald-600 text-white hover:bg-emerald-500">

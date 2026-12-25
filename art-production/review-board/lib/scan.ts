@@ -269,6 +269,10 @@ export function scan(): { found: number; added: number; gone: number } {
       added++;
     }
   }
+  // agent submissions are not found by the scan: keep them while their file is still on disk
+  const submitted = db.prepare("SELECT id, path FROM items WHERE present = 0 AND pipeline_status = 'submitted'").all() as { id: string; path: string }[];
+  const keep = db.prepare("UPDATE items SET present = 1 WHERE id = ?");
+  for (const s of submitted) if (exists(path.join(REPO, s.path))) keep.run(s.id);
   db.exec("COMMIT");
   const gone = Number((db.prepare("SELECT COUNT(*) AS n FROM items WHERE present = 0").get() as { n: number }).n);
   return { found: found.length, added, gone };
