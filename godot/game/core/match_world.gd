@@ -13,8 +13,6 @@ signal match_ended(winner: int)
 const HEADQUARTERS_TAG := "hq"
 ## Sight is recomputed this often, in ticks.
 const VISION_TICKS := 3
-## Value of the Cohors enum OcclusionState, which GDScript cannot name.
-const OCCLUDER := 2
 
 @export var registry: EntityRegistry
 @export var movement: MovementSystem
@@ -196,46 +194,14 @@ func _configure_vision() -> void:
 	vision.auto_step = false
 	vision.resize(Vector2(map.size))
 	vision.height_aware = true
-	vision.default_blocker_height = map.ridge_height
 	var cells: Array[Vector2i] = []
 	var cell_size := vision.grid_cell_size
 	for y in int(map.size.y / cell_size):
 		for x in int(map.size.x / cell_size):
 			if map.is_ridge(Vector2i((Vector2(x, y) + Vector2(0.5, 0.5)) * cell_size)):
 				cells.append(Vector2i(x, y))
-	vision.set_blocked_cells(cells)
-	vision.environment = _create_sight_geometry(cells)
-
-
-# Without this geometry Cohors ignores heights and a ridge blinds even the aircraft above it. It has to have the
-# cells of the vision grid, so the 1 m grids of the navigation do not fit.
-func _create_sight_geometry(ridge_cells: Array[Vector2i]) -> Node:
-	var size := Vector2i(map.size / vision.grid_cell_size)
-	var count := size.x * size.y
-	var cost := PackedInt32Array()
-	cost.resize(count)
-	cost.fill(100)
-	var elevation := PackedFloat32Array()
-	elevation.resize(count)
-	var blocked := PackedByteArray()
-	blocked.resize(count)
-	var resource := NavigationGridResource.new()
-	var error: String = resource.set_cells(size.x, size.y, vision.grid_cell_size, NavigationService.CHUNK, Vector2.ZERO, cost, elevation, blocked)
-	assert(error.is_empty(), error)
-	var grid := NavigationGridRuntime.new()
-	grid.name = "SightGrid"
-	grid.Grid = resource
-	add_child(grid)
-	var geometry := EnvironmentGeometryRuntime.new()
-	geometry.name = "SightGeometry"
-	geometry.Navigation = grid
-	add_child(geometry)
-	# The first commit binds the grid; only then are edits accepted.
-	geometry.commit()
-	for cell in ridge_cells:
-		geometry.stage_occlusion(cell, OCCLUDER, map.ridge_height)
-	geometry.commit()
-	return geometry
+	# With a height, an aircraft sees over a ridge that hides everything from the ground.
+	vision.set_blocked_cells(cells, true, map.ridge_height)
 
 
 func _place_map_objects() -> void:

@@ -41,9 +41,8 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 
 ## Workarounds
 
-What we had to go around, and the Cohors issue or pull request that removes the need. When one is merged, move the pin and delete the workaround. Ten earlier ones are gone since Cohors resolved their issues ([#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389)).
+What we had to go around, and the Cohors issue or pull request that removes the need. When one is merged, move the pin and delete the workaround. Eleven earlier ones are gone since Cohors resolved their issues ([#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), and [#421](https://github.com/rluders/cohors/issues/421)).
 
 | # | Observation | Workaround | Would help | Cohors |
 |---|---|---|---|---|
 | 1 | `CombatFx3D` sizes its particles for a closer camera | `BattleEffects` enlarges the emitters | A size factor | [#376](https://github.com/rluders/cohors/issues/376) |
-| 2 | `VisionManager.height_aware` has no effect until `environment` is set, and nothing says so while the game runs: ridges blinded our aircraft | The match builds a second grid with the cells of the vision grid, only to carry the ridge heights | A warning, and a way to give heights to blocked cells directly | [#421](https://github.com/rluders/cohors/issues/421) |

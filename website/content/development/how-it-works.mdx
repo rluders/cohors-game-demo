@@ -83,7 +83,7 @@ Placing pays the cost, reserves the ground and spawns the unfinished building. I
 
 `VisionManager` from Cohors divides the map into cells of 2 m and works out, ten times per second, which cells each team sees. A sight line is blocked where a ridge is higher than the line. The eyes of a soldier are 1.6 m above the ground and a ridge is 4 m high, so the soldier sees only its near side. An aircraft flies at 8 m and looks over it. Just behind the ridge a strip stays hidden, because the line to it still passes through the rock.
 
-The map gives Cohors these heights in `MatchWorld._create_sight_geometry()`. The result feeds everything that depends on sight: the fog, the minimap, target acquisition, orders, placement and the AI.
+The map gives Cohors these heights in `MatchWorld._configure_vision()`. The result feeds everything that depends on sight: the fog, the minimap, target acquisition, orders, placement and the AI.
 
 **Code:** `game/core/match_world.gd`
 
