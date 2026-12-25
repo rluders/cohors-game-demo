@@ -8,6 +8,7 @@ const LOCKED_TINT := Color(0.42, 0.42, 0.46)
 var _picture: TextureRect
 var _lock: TextureRect
 var _key: Label
+var _count: Label
 var _costs: HBoxContainer
 var _bar: ProgressBar
 var _sweep: Control
@@ -29,6 +30,15 @@ static func create(side: float) -> SlotButton:
 	slot._key.add_theme_constant_override("outline_size", 6)
 	slot._key.position = Vector2(8, 4)
 	slot.add_child(slot._key)
+	slot._count = Label.new()
+	slot._count.theme_type_variation = &"NumberLabel"
+	slot._count.add_theme_font_size_override("font_size", 16)
+	slot._count.add_theme_constant_override("outline_size", 6)
+	slot._count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	slot.add_child(slot._count)
+	slot._count.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	slot._count.offset_top = 4
+	slot._count.offset_right = -8
 	slot._sweep = Control.new()
 	slot._sweep.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	slot._sweep.draw.connect(slot._draw_sweep)
@@ -65,6 +75,7 @@ func clear() -> void:
 	_picture.texture = null
 	_lock.visible = false
 	_key.text = ""
+	_count.text = ""
 	_bar.visible = false
 	set_sweep(0.0)
 	set_cost({})
@@ -83,6 +94,11 @@ func set_key(key: Key, is_shortcut: bool) -> void:
 		shortcut = Shortcut.new()
 		shortcut.events = [event]
 		shortcut_in_tooltip = false
+
+
+## How many units the slot stands for, opposite the key.
+func set_count(count: int) -> void:
+	_count.text = "×%d" % count
 
 
 ## `problem` is why the slot cannot be used now; empty when it can.

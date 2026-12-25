@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "impacts": _impacts, "hits": _hits,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	# The pictures show the defaults, and leave the settings of this computer alone.
@@ -99,6 +99,19 @@ func _clans() -> void:
 	_select(_units(0).slice(0, 1))
 	_look(Vector2(30, 97), 38)
 	await _wait(2.0)
+
+
+func _groups() -> void:
+	await _open(GameIds.DOMINION)
+	_squad(&"infantry", 6, 0, Vector2(34, 92))
+	_squad(&"marksman", 3, 0, Vector2(34, 100))
+	_squad(&"heavy_tank", 2, 0, Vector2(42, 96))
+	await _wait(0.5)
+	for group: Array in [[1, &"infantry"], [2, &"marksman"], [3, &"heavy_tank"]]:
+		_select(_units(0).filter(func(u: GameUnit) -> bool: return u.data.id == group[1]))
+		_game.selection.save_control_group(group[0])
+	_look(Vector2(36, 96), 34)
+	await _wait(1.0)
 
 
 func _upgrades() -> void:

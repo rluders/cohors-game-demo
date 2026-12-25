@@ -179,6 +179,26 @@ func test_the_settings_open_over_the_paused_match() -> void:
 	assert_bool(get_tree().paused).is_true()
 
 
+func test_a_saved_group_is_shown_and_a_click_recalls_it() -> void:
+	var units: Array[GameUnit] = []
+	var ids: Array[int] = []
+	for i in 3:
+		units.append(_world.spawn_unit(_world.catalog.unit(&"infantry"), GameIds.PLAYER, Vector2(33, 98 + 2 * i)))
+		ids.append(units[i].entity_id)
+	_match.selection.select_ids(ids)
+	_match.selection.save_control_group(3)
+	await _frames(SETTLE)
+	var slot: SlotButton = _match.hud._groups._slots[3]
+	assert_bool(slot.is_visible_in_tree()).is_true()
+	assert_bool(_match.hud._groups._slots[4].visible).is_false()
+	units[0].health.apply_damage(100000)
+	await _frames(SETTLE)
+	assert_str(slot._count.text).is_equal("×2")
+	_match.selection.clear_selection()
+	await _click(slot.get_global_rect().get_center(), SELECT)
+	assert_array(_match.selection.get_selected_ids()).contains_exactly_in_any_order([units[1].entity_id, units[2].entity_id])
+
+
 func test_pausing() -> void:
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_true()

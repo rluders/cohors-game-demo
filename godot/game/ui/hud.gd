@@ -40,6 +40,7 @@ var _overlay: Control
 var _overlay_title: Label
 var _overlay_text: Label
 var _overlay_buttons: VBoxContainer
+var _groups := GroupBar.new()
 var _alert_left := 0.0
 var _attack_alert_left := 0.0
 var _refresh_left := 0.0
@@ -133,6 +134,7 @@ func _refresh() -> void:
 		show_alert("Storage full")
 	_storage_warned = is_storage_full
 	_show_rift()
+	_groups.refresh()
 	_refresh_selection()
 
 
@@ -377,6 +379,11 @@ func _build() -> void:
 	_selection_panel.queue_pressed.connect(func(building: GameBuilding, index: int) -> void:
 		if is_instance_valid(building):
 			_world.production.cancel(building, index))
+	_groups.setup(_world, _selection)
+	_place(_groups, PRESET_BOTTOM_LEFT)
+	_groups.grow_horizontal = GROW_DIRECTION_END
+	_groups.offset_top -= MINIMAP_SIZE + 3 * EDGE
+	_groups.offset_bottom -= MINIMAP_SIZE + 3 * EDGE
 	_card = CommandCard.new()
 	_place(_card, PRESET_BOTTOM_RIGHT)
 	_build_overlay()
