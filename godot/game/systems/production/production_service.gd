@@ -37,7 +37,7 @@ func open(building: GameBuilding) -> void:
 	building.production.placement_world = exits
 	building.production.use_population(_world.ledger.population, building.team)
 	# Advanced from tick(), with the rest of the simulation.
-	building.production.set_physics_process(false)
+	building.production.auto_step = false
 	building.production.production_completed.connect(_on_completed.bind(building))
 
 

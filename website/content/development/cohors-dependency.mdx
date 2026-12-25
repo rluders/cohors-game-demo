@@ -27,7 +27,7 @@ Set `COHORS_REPOSITORY` to install from a local clone or a mirror. The hashes st
 | | |
 |---|---|
 | Version | 0.1.0-dev |
-| Commit | `7ce6b71fce7eff8aa7d13ae6b6bda96622ce8753` |
+| Commit | `72df8615eb0ee0ea80fbdbe7fe6d6a3bbeabdf60` |
 | Why a commit | Cohors has no release yet, and its `dev` build is replaced in place, so it cannot be pinned |
 | Native libraries | Not in the Git source. Cohors falls back to its C# implementation, which is enough for this game |
 
@@ -70,4 +70,4 @@ The package path has been written against the planned archive but could not be t
 ## Boundaries
 
 - Only the services above call Cohors systems. The interface, the AI and the unit logic call the services.
-- The game uses public classes, methods and signals. The one exception is `SelectionManager._process`, listed under *Workarounds*.
+- The game uses public classes, methods and signals.

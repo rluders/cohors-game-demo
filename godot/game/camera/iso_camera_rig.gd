@@ -1,14 +1,12 @@
 class_name IsoCameraRig
 extends CameraController
-## The orthographic isometric camera (GDD: Controls). It keeps the Cohors CameraController interface, which the
-## minimap and control groups use, and replaces its perspective zoom.
+## The orthographic isometric camera (GDD: Controls): a Cohors CameraController with a fixed angle. Zoom is the
+## visible height of the world, in metres.
 
 const YAW := 45.0
 const PITCH := -35.264
 const DISTANCE := 150.0
 const KEYBOARD_SPEED := 45.0
-
-var _zoom_tween: Tween
 
 
 func _ready() -> void:
@@ -37,6 +35,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# The keyboard also works while the pointer is elsewhere; the edges and the wheel do not.
+	edge_scroll_enabled = window_focused
 	handle_movement(delta)
 	if window_focused:
 		handle_zoom(delta)
@@ -45,30 +45,6 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		window_focused = true
-
-
-## Arrow keys and screen edges. Replaces the Cohors version, which compares the mouse position in canvas units
-## with the window size in pixels and so scrolls too early whenever the interface is scaled.
-func handle_movement(delta: float) -> void:
-	var direction := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-	if window_focused:
-		var area := get_viewport().get_visible_rect().size
-		var mouse := get_viewport().get_mouse_position()
-		direction.x += float(mouse.x > area.x - edge_scroll_margin) - float(mouse.x < edge_scroll_margin)
-		direction.y += float(mouse.y > area.y - edge_scroll_margin) - float(mouse.y < edge_scroll_margin)
-	if direction.is_zero_approx():
-		return
-	position += Vector3(direction.x, 0, direction.y).normalized().rotated(Vector3.UP, rotation.y) * move_speed * delta
-	clamp_to_map_bounds()
-
-
-## Visible height of the world, in metres.
-func zoom_to(target_zoom: float) -> void:
-	current_zoom = clampf(target_zoom, min_zoom, max_zoom)
-	if _zoom_tween != null:
-		_zoom_tween.kill()
-	_zoom_tween = create_tween()
-	_zoom_tween.tween_property(camera, "size", current_zoom, tween_duration)
 
 
 ## The yaw is fixed: the minimap, the briefs and every asset assume it.

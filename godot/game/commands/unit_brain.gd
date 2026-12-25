@@ -213,8 +213,8 @@ func _engage(target: Node3D) -> void:
 			_halt()
 
 
-# Cohors acquires by the distance between centres, which never brings a melee unit into range of a wide
-# building, so structures are acquired here by the distance to their edge. True while one is engaged.
+# Units come before structures: the Cohors feed only offers units, and structures are looked for here while it has
+# none. True while one is engaged.
 func _engage_structures(reach: float) -> bool:
 	if _unit.data.is_worker() or _unit.weapon.get_acquired_target() != null:
 		_structure = null

@@ -32,9 +32,6 @@ func setup(world: MatchWorld) -> void:
 	_combat.bind_projectiles(world.combat.presenter)
 	world.units.map(_watch)
 	world.unit_spawned.connect(_watch)
-	world.combat.structure_attacked.connect(func(unit: GameUnit, building: GameBuilding) -> void:
-		if _has_tracer(unit):
-			_combat.on_attack(unit.entity_id, building.entity_id, true))
 	world.combat.presenter.effect.connect(_on_projectile)
 	world.unit_died.connect(_on_unit_died)
 	world.building_destroyed.connect(func(building: GameBuilding) -> void:
@@ -142,12 +139,10 @@ func _explode(at: Vector3, radius: float, ground: float) -> void:
 		Explosion.spawn(self, at, radius, ground)
 
 
-# CombatFx3D draws every particle one metre wide, because its material ignores the scale of the particles. See
-# the framework capability map.
+# Enlarges the particles of CombatFx3D for our camera and gives them a soft texture.
 func _adapt_particles() -> void:
 	for emitter: CPUParticles3D in _combat.find_children("*", "CPUParticles3D", true, false):
 		var material := (emitter.mesh as QuadMesh).material as StandardMaterial3D
-		material.billboard_keep_scale = true
 		material.albedo_texture = load(Explosion.SMOKE)
 		emitter.scale_amount_min *= PARTICLE_SIZE
 		emitter.scale_amount_max *= PARTICLE_SIZE

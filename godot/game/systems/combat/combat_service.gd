@@ -1,16 +1,10 @@
 class_name CombatService
 extends Node3D
-## Wires Cohors combat to the match: weapons, target acquisition, projectiles and blasts. The game adds what
-## Cohors does not have: attacks measured to the edge of a building footprint.
+## Wires Cohors combat to the match: weapons, target acquisition, projectiles and blasts.
 
 enum Attack { FIRED, WAITING, TOO_FAR, BLOCKED, IMPOSSIBLE }
 
 const SECONDS_PER_TICK := 1.0 / GameIds.TICKS_PER_SECOND
-## Smaller than any tick: what adding up seconds may be off by.
-const ROUNDING := 0.0001
-
-## A unit fired at a building. Cohors reports every other attack through the unit's AttackComponent.
-signal structure_attacked(unit: GameUnit, building: GameBuilding)
 
 var feed := TargetAcquisitionFeed.new()
 
@@ -21,8 +15,6 @@ var _world: MatchWorld
 var _projectiles := ProjectileSimulationBridge.new()
 var _areas := AreaDamageBridge.new()
 var _tick := 0
-# Unit id -> seconds until it may shoot at a structure again.
-var _structure_wait := {}
 
 
 func setup(world: MatchWorld) -> void:
@@ -65,22 +57,16 @@ func create_weapon(data: UnitData) -> AttackComponent:
 	weapon.defensive_leash = data.leash
 	weapon.stance = UnitStances.Stance.PASSIVE
 	weapon.acquisition = feed
+	# Advanced from tick(), with the rest of the simulation.
+	weapon.auto_step = false
 	return weapon
-
-
-func forget(unit: GameUnit) -> void:
-	_structure_wait.erase(unit.entity_id)
 
 
 ## Once per simulation tick, after movement.
 func tick(units: Array[GameUnit], buildings: Array[GameBuilding]) -> void:
 	_tick += 1
 	for unit in units:
-		# Effects change how fast a weapon recovers, not its values: setting those would restart the cooldown.
-		var elapsed := SECONDS_PER_TICK * _world.abilities.attack_rate(unit)
-		unit.weapon.tick(elapsed)
-		if _structure_wait.has(unit.entity_id):
-			_structure_wait[unit.entity_id] -= elapsed
+		unit.weapon.tick(SECONDS_PER_TICK)
 	feed.step(units, _tick)
 	_publish_targets(units, buildings)
 	_projectiles.step(SECONDS_PER_TICK)
@@ -89,8 +75,6 @@ func tick(units: Array[GameUnit], buildings: Array[GameBuilding]) -> void:
 
 ## Attacks `target` now if the rules allow it, and says what stands in the way otherwise.
 func try_attack(unit: GameUnit, target: Node3D) -> Attack:
-	if target is GameBuilding:
-		return _attack_structure(unit, target)
 	var weapon := unit.weapon
 	match weapon.check_target(target):
 		"":
@@ -124,27 +108,6 @@ func nearest_structure(unit: GameUnit, reach: float) -> GameBuilding:
 			best = building
 			best_distance = distance
 	return best
-
-
-func _attack_structure(unit: GameUnit, building: GameBuilding) -> Attack:
-	var data := unit.data
-	if not TargetLayers.accepts(data.target_layers, TargetLayers.STRUCTURE) or not building.is_alive():
-		return Attack.IMPOSSIBLE
-	var edge := NavigationService.edge_point(building.footprint(), unit.ground())
-	if unit.ground().distance_to(edge) > data.attack_range:
-		return Attack.TOO_FAR
-	if data.fire_policy == UnitData.FirePolicy.DIRECT \
-			and not _world.navigation.has_line_of_fire(unit.global_position, Vector3(edge.x, 0, edge.y)):
-		return Attack.BLOCKED
-	if _structure_wait.get(unit.entity_id, 0.0) > ROUNDING or unit.weapon.get_cooldown_remaining() > 0.0:
-		return Attack.WAITING
-	_structure_wait[unit.entity_id] = data.cooldown
-	if unit.weapon is ProjectileAttackComponent:
-		unit.weapon.launch(_projectiles, building.entity_id)
-	else:
-		building.health.apply_damage(data.damage, unit.entity_id, data.damage_type)
-		structure_attacked.emit(unit, building)
-	return Attack.FIRED
 
 
 func _publish_targets(units: Array[GameUnit], buildings: Array[GameBuilding]) -> void:

@@ -37,13 +37,13 @@ func test_the_effect_and_its_aftermath_leave_no_trace() -> void:
 	assert_str(_world.abilities.use(units)).is_empty()
 	_fixture.run(1)
 	assert_float(_pace(units[0])).is_equal_approx(speed * 1.2, 0.1)
-	assert_float(_world.abilities.attack_rate(units[0])).is_equal_approx(1 / 0.77, 0.001)
+	assert_float(units[0].weapon.cooldown).is_equal_approx(units[0].data.cooldown * 0.77, 0.001)
 	_fixture.run(3)
 	assert_str(_world.abilities.effect_on(units[0]).id).is_equal("fatigued")
 	assert_float(_pace(units[0])).is_equal_approx(speed * 0.8, 0.1)
 	_fixture.run(2)
 	assert_object(_world.abilities.effect_on(units[0])).is_null()
-	assert_float(_world.abilities.attack_rate(units[0])).is_equal(1.0)
+	assert_float(units[0].weapon.cooldown).is_equal(units[0].data.cooldown)
 	assert_float(_pace(units[0])).is_equal_approx(speed, 0.1)
 
 

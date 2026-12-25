@@ -24,6 +24,8 @@ var _visual: Node3D
 func setup(owner_team: int, center: Vector2, world: MatchWorld) -> void:
 	team = owner_team
 	building_type = data.id
+	# Attacks are measured to the edge of the footprint.
+	target_size = data.footprint
 	position = Vector3(center.x, 0, center.y)
 	sight_range = SITE_SIGHT
 	var root := EntityParts.component_root(self)

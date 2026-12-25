@@ -96,7 +96,7 @@ The map gives Cohors these heights in `MatchWorld._create_sight_geometry()`. The
 3. **Fire.** An instant weapon hurts its target at once. Others launch a projectile that `ProjectileSimulationBridge` moves in each step.
 4. **Hurt.** `DamageableComponent` multiplies the damage by the entry for damage type and armour in the matrix, and subtracts it.
 
-Buildings are the exception. Cohors measures range to the centre of a target, and a warrior with an axe never reaches the centre of a barracks. `CombatService` therefore attacks buildings by the distance to their edge. It is one of the [workarounds](/docs/development/framework-capability-map#workarounds) that became an issue for Cohors.
+Range is measured to the edge of a building, not to its centre; a warrior with an axe would never reach the centre of a barracks. `GameBuilding` tells Cohors the size of its footprint in `target_size`, and the rules above do the rest.
 
 **Code:** `game/systems/combat/`
 
@@ -106,7 +106,7 @@ Buildings are the exception. Cohors measures range to the centre of a target, an
 
 `AbilityRuntimeBridge` from Cohors checks the activation and keeps the cooldown. Paying happens in two parts: it asks the game to **reserve** the Aether, and to **commit** or **release** it once the outcome is known. A refused ability therefore costs nothing.
 
-`AbilityService` then starts the effect. Speed is a modifier in the Cohors `AttributeBridge`, which movement reads. For the attack rate, the service makes time run faster for that weapon. When the effect ends, the modifier is removed and the original values are back, because they were never changed.
+`AbilityService` then applies the effect through the Cohors `StatusEffectBridge`, which counts its time and adds the speed modifier that movement reads. The service changes the cooldown of the weapon itself, and a cooldown that is already running shortens in proportion. When the effect ends, Cohors removes the modifier and the service starts the aftermath or restores the weapon.
 
 **Code:** `game/systems/abilities/`
 

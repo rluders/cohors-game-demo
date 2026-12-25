@@ -380,12 +380,7 @@ func _build_minimap() -> void:
 	minimap.minimap_clicked.connect(func(point: Vector2, button: int) -> void:
 		if button == MOUSE_BUTTON_RIGHT:
 			minimap_ordered.emit(point))
-	# The Cohors minimap multiplies the fog over a plain rectangle; the terrain is drawn on that rectangle.
-	var picture := TextureRect.new()
-	picture.texture = _world.map_view.overview
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	minimap.get_node("CombinedViewport/ColorRect").add_child(picture)
-	picture.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	minimap.background_texture = _world.map_view.overview
 
 
 func _build_overlay() -> void:

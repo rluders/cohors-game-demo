@@ -49,12 +49,6 @@ func setup(owner_team: int, at: Vector2, world: MatchWorld) -> void:
 	brain = UnitBrain.new(self, world)
 
 
-func _ready() -> void:
-	super()
-	# The cooldown is advanced by the simulation tick, not by the frame.
-	weapon.set_process(false)
-
-
 func ground() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 

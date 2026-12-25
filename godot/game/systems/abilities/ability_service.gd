@@ -1,8 +1,8 @@
 class_name AbilityService
 extends RefCounted
 ## Abilities and the status effects they cause (GDD: Abilities and effects). Cohors validates activations and
-## owns cooldowns (AbilityRuntimeBridge) and speed modifiers (AttributeBridge); this class pays in Aether, and
-## starts and ends the effects, because Cohors' effect system has no GDScript access yet.
+## owns cooldowns (AbilityRuntimeBridge), effect times (StatusEffectBridge) and speed modifiers (AttributeBridge).
+## This class pays in Aether, starts the aftermath, and changes the weapon cooldown while an effect lasts.
 
 ## A unit's effect started, changed or, with null, ended.
 signal effect_changed(unit: GameUnit, effect: EffectData)
@@ -10,11 +10,10 @@ signal effect_changed(unit: GameUnit, effect: EffectData)
 signal refused(unit: GameUnit, reason: String)
 
 const SPEED := "movement_speed"
-## Values of the Cohors enums AbilityTargetKind, ModifierOp and SourceKind, which GDScript cannot name.
+## Values of the Cohors enums AbilityTargetKind and ModifierOp, which GDScript cannot name.
 const TARGET_SELF := 1
 const MULTIPLY := 1
-const SOURCE_ENTITY := 1
-const NEVER := 9223372036854775807
+const AFTERMATH := "/aftermath"
 ## Every unit has at most one ability, so it is always in the first slot.
 const SLOT := 0
 const REASONS := {"CostRejected": "Not enough Aether", "OnCooldown": "Not ready"}
@@ -22,10 +21,10 @@ const REASONS := {"CostRejected": "Not enough Aether", "OnCooldown": "Not ready"
 var _world: MatchWorld
 var _runtime := AbilityRuntimeBridge.new()
 var _attributes := AttributeBridge.new()
-var _speed_id := -1
+var _effects := StatusEffectBridge.new()
 var _tick := 0
-# Unit id -> {effect, until (tick), modifiers, next (EffectData or null), next_ticks}.
-var _active := {}
+# Id of a Cohors effect -> its EffectData. An ability has two: its own id, and that with AFTERMATH behind it.
+var _data_of := {}
 # Units with an activation that is carried out in the next tick.
 var _requested := {}
 # Reservation id -> [team, cost], until Cohors commits or releases it.
@@ -37,15 +36,20 @@ func _init(world: MatchWorld) -> void:
 	_world = world
 	var error := _attributes.configure([{"id": 0, "key": SPEED, "unit": "m/s", "default": 0.0, "min": 0.0, "max": 100.0}])
 	assert(error.is_empty(), error)
-	_speed_id = _attributes.get_attribute_id(SPEED)
 	error = world.movement.bind_attributes(_attributes, SPEED)
 	assert(error.is_empty(), error)
+	error = _effects.configure(_attributes)
+	assert(error.is_empty(), error)
+	_effects.effect_started.connect(func(effect: Dictionary) -> void: _show(effect["target"], _data_of[effect["effect"]]))
+	_effects.effect_ended.connect(_on_effect_ended)
 	_runtime.set_cost_callables(_reserve, _commit, _release)
 	for ability in world.catalog.abilities():
 		var definition := {"id": String(ability.id), "target_kind": TARGET_SELF, "cost": ability.cost_aether,
 			"cooldown_ticks": _ticks(ability.cooldown), "payload": ability}
 		var registered := _runtime.register_ability(definition, _carry_out)
 		assert(registered, "cannot register %s" % ability.id)
+		_register_effect(ability.id, ability.effect, ability.effect_seconds)
+		_register_effect(ability.id + AFTERMATH, ability.aftermath, ability.aftermath_seconds)
 
 
 ## Gives a new unit the ability of its type, if it has one.
@@ -57,8 +61,8 @@ func open(unit: GameUnit) -> void:
 
 func forget(unit: GameUnit) -> void:
 	_runtime.remove_owner(unit.entity_id)
+	_effects.entities_destroyed([unit.entity_id])
 	_attributes.remove_entities([unit.entity_id])
-	_active.erase(unit.entity_id)
 	_requested.erase(unit.entity_id)
 
 
@@ -97,25 +101,14 @@ func cooldown_of(units: Array[GameUnit]) -> float:
 
 ## The effect on `unit`, or null.
 func effect_on(unit: GameUnit) -> EffectData:
-	return _active[unit.entity_id]["effect"] if _active.has(unit.entity_id) else null
-
-
-## How fast the unit's weapon recovers, 1 being normal.
-func attack_rate(unit: GameUnit) -> float:
-	var effect := effect_on(unit)
-	return 1.0 / effect.attack_cooldown if effect != null else 1.0
+	var active := _effects.get_effects(unit.entity_id)
+	return _data_of[active[0]["effect"]] if not active.is_empty() else null
 
 
 ## Once per simulation tick, before movement and combat.
 func tick() -> void:
 	_tick += 1
-	for id: int in _active.keys():
-		var entry: Dictionary = _active[id]
-		if entry["until"] <= _tick:
-			_end(id)
-			if entry["next"] != null:
-				_start(id, entry["next"], entry["next_ticks"])
-			effect_changed.emit(_world.registry.resolve(id), entry["next"])
+	_effects.tick(_tick)
 	_requested.clear()
 	_runtime.tick(_tick)
 	for result: Dictionary in _runtime.drain_results():
@@ -130,22 +123,38 @@ func _is_ready(unit: GameUnit) -> bool:
 
 # The effect of an activation Cohors has accepted and the ledger has paid for.
 func _carry_out(id: int, _kind: int, _target: int, _x: float, _y: float, _at: int, ability: AbilityData) -> Dictionary:
-	var effect := _world.catalog.effect(ability.effect)
-	_end(id)
-	_start(id, effect, _ticks(ability.effect_seconds), _world.catalog.effect(ability.aftermath), _ticks(ability.aftermath_seconds))
-	effect_changed.emit(_world.registry.resolve(id), effect)
+	for active in _effects.get_effects(id):
+		_effects.remove(active["instance"])
+	_effects.apply(ability.id, id, id)
 	return {"ok": true}
 
 
-func _start(id: int, effect: EffectData, ticks: int, next: EffectData = null, next_ticks := 0) -> void:
-	var modifiers := _attributes.add_modifier_batch([id], _speed_id, MULTIPLY, effect.speed, id, SOURCE_ENTITY, 0, NEVER)
-	_active[id] = {"effect": effect, "until": _tick + ticks, "modifiers": modifiers, "next": next, "next_ticks": next_ticks}
+func _register_effect(id: String, effect_id: StringName, seconds: float) -> void:
+	var effect := _world.catalog.effect(effect_id)
+	var definition := StatusEffectData.new()
+	definition.Id = id
+	definition.DurationTicks = _ticks(seconds)
+	definition.Stacking = "replace"
+	definition.Modifiers = [{"attribute": SPEED, "op": MULTIPLY, "value": effect.speed}]
+	var error := _effects.register_effect(definition)
+	assert(error.is_empty(), error)
+	_data_of[id] = effect
 
 
-func _end(id: int) -> void:
-	if _active.has(id):
-		_attributes.remove_modifier_batch(_active[id]["modifiers"])
-		_active.erase(id)
+func _on_effect_ended(effect: Dictionary, reason: String) -> void:
+	if reason == "TargetDestroyed":
+		return
+	if reason == "Expired" and _data_of.has(effect["effect"] + AFTERMATH):
+		_effects.apply(effect["effect"] + AFTERMATH, effect["target"], effect["source"])
+	else:
+		_show(effect["target"], null)
+
+
+# The weapon keeps its running cooldown, in proportion.
+func _show(id: int, effect: EffectData) -> void:
+	var unit: GameUnit = _world.registry.resolve(id)
+	unit.weapon.cooldown = unit.data.cooldown * (effect.attack_cooldown if effect != null else 1.0)
+	effect_changed.emit(unit, effect)
 
 
 func _reserve(id: int, _ability: String, cost: int) -> int:

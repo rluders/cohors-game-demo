@@ -193,7 +193,7 @@ func elapsed_seconds() -> int:
 
 
 func _configure_vision() -> void:
-	vision.set_physics_process(false)
+	vision.auto_step = false
 	vision.resize(Vector2(map.size))
 	vision.height_aware = true
 	vision.default_blocker_height = map.ridge_height
@@ -283,7 +283,6 @@ func _nearest_node(from: Vector2, type: StringName) -> ResourceNode:
 func _on_unit_died(unit: GameUnit) -> void:
 	units.erase(unit)
 	harvest.forget(unit)
-	combat.forget(unit)
 	abilities.forget(unit)
 	ledger.population.remove(unit.entity_id)
 	unit_died.emit(unit)

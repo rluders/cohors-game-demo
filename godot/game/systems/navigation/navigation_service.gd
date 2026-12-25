@@ -90,11 +90,6 @@ static func distance_to(area: Rect2, from: Vector2) -> float:
 	return from.distance_to(edge_point(area, from))
 
 
-## True when nothing opaque is on the straight line between two positions.
-func has_line_of_fire(from: Vector3, to: Vector3) -> bool:
-	return line_of_fire.query_batch(PackedVector3Array([from]), PackedVector3Array([to]))[0] == 0
-
-
 func _point_on(area: Rect2, distance: float) -> Vector2:
 	if distance < area.size.x:
 		return area.position + Vector2(distance, 0)

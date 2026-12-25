@@ -5,19 +5,15 @@ extends RefCounted
 signal stock_changed(team: int)
 signal supply_changed(team: int)
 
-# EconomyModule and PopulationModule, the Cohors C# classes. They are not global classes, so GDScript sees
-# them as RefCounted.
-var economy: RefCounted = preload("res://addons/cohors/dotnet/Economy/EconomyModule.cs").new()
-var population: RefCounted = preload("res://addons/cohors/dotnet/Economy/PopulationModule.cs").new()
+var economy := EconomyModule.new()
+var population := PopulationModule.new()
 var _stocks := {}
-var _capacity := {}
 
 
 func _init(supply_cap: int) -> void:
 	population.set_hard_maximum(supply_cap)
 	population.population_changed.connect(func(team: int, _used: int, _capacity_now: int) -> void: supply_changed.emit(team))
 	for team in GameIds.TEAMS:
-		_capacity[team] = 0
 		_stocks[team] = economy.create_stock(0)
 
 
@@ -26,28 +22,23 @@ func amount(team: int, type: StringName) -> int:
 
 
 func capacity(team: int) -> int:
-	return _capacity[team]
+	return economy.stock_capacity(_stocks[team])
 
 
 func room(team: int, type: StringName) -> int:
-	return _capacity[team] - amount(team, type)
+	return capacity(team) - amount(team, type)
 
 
-## The EconomyModule stock that deliveries go into. It changes when the capacity does: do not keep it.
+## The EconomyModule stock that deliveries go into.
 func stock_of(team: int) -> int:
 	return _stocks[team]
 
 
 ## Changes the storage cap by `delta`; what does not fit any more is lost.
 func add_capacity(team: int, delta: int) -> void:
-	# An EconomyModule stock has a fixed capacity, so a new cap means a new stock with the old contents.
-	var previous: int = _stocks[team]
-	_capacity[team] += delta
-	_stocks[team] = economy.create_stock(_capacity[team])
+	economy.set_stock_capacity(_stocks[team], capacity(team) + delta)
 	for type in GameIds.RESOURCES:
-		var kept := mini(economy.stock_amount(previous, type), _capacity[team])
-		economy.withdraw(previous, type, economy.stock_amount(previous, type))
-		economy.deposit(_stocks[team], type, kept)
+		economy.withdraw(_stocks[team], type, maxi(0, -room(team, type)))
 	stock_changed.emit(team)
 
 

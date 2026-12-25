@@ -10,8 +10,6 @@ extends Node
 @onready var hud: Hud = %Hud
 
 var _cursor := MatchCursor.new()
-# The mouse press that placed a building or gave an order, until it is released.
-var _used_click := false
 
 
 func _ready() -> void:
@@ -27,7 +25,6 @@ func _ready() -> void:
 	var home := map.starts[GameIds.PLAYER]
 	camera_rig.position = camera_rig.centering_position(Vector3(home.x, 0, home.y))
 	selection.camera = camera_rig
-	selection.set_process(false)
 	selection.picking_profile.select_mask = GameIds.LAYER_UNITS | GameIds.LAYER_BUILDINGS
 	commands.picking_profile.command_mask = GameIds.LAYER_TERRAIN | GameIds.LAYER_UNITS | GameIds.LAYER_BUILDINGS | GameIds.LAYER_RESOURCES
 	var validator := OrderValidator.new()
@@ -35,7 +32,6 @@ func _ready() -> void:
 	commands.validator = validator
 	commands.map_bounds = map.bounds()
 	placement.setup(world)
-	placement.finished.connect(func() -> void: _used_click = true)
 	hud.setup(world, selection, placement)
 	hud.minimap_ordered.connect(_order_move)
 	hud.order_pressed.connect(_on_order_pressed)
@@ -55,15 +51,9 @@ func _ready() -> void:
 	add_child(_cursor)
 
 
-func _process(delta: float) -> void:
-	# SelectionManager polls the mouse button and would also take clicks on the HUD and on the building ghost,
-	# or the release of such a click. It only runs for a press that began on the world, until its release.
-	if _used_click:
-		_used_click = Input.is_action_pressed("select")
-		return
-	var busy := placement.is_active() or get_viewport().gui_get_hovered_control() != null
-	if selection.is_dragging or (not busy and Input.is_action_just_pressed("select")):
-		selection._process(delta)
+func _process(_delta: float) -> void:
+	# While a building is being placed, clicks belong to the placement.
+	selection.set_process_unhandled_input(not placement.is_active())
 
 
 # _input, so that the click of an attack-move neither selects nor gives another order.
@@ -73,7 +63,6 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("select") and get_viewport().gui_get_hovered_control() == null:
 		get_viewport().set_input_as_handled()
 		_cursor.is_targeting = false
-		_used_click = true
 		commands.issue_at((event as InputEventMouse).position, commands.input_policy(), Command.ATTACK_MOVE)
 	elif event.is_action_pressed("command") or event.is_action_pressed("pause_match"):
 		get_viewport().set_input_as_handled()
