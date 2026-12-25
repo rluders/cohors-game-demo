@@ -7,22 +7,23 @@ signal supply_changed(team: int)
 
 var economy := EconomyModule.new()
 var population := PopulationModule.new()
-var _stocks := {}
 
 
 func _init(supply_cap: int) -> void:
 	population.set_hard_maximum(supply_cap)
 	population.population_changed.connect(func(team: int, _used: int, _capacity_now: int) -> void: supply_changed.emit(team))
 	for team in GameIds.TEAMS:
-		_stocks[team] = economy.create_stock(0)
+		economy.create_team_stock(team, 0)
+	economy.stock_changed.connect(func(stock: int, _type: String, _amount: int, _delta: int) -> void:
+		stock_changed.emit(economy.team_of_stock(stock)))
 
 
 func amount(team: int, type: StringName) -> int:
-	return economy.stock_amount(_stocks[team], type)
+	return economy.stock_amount(stock_of(team), type)
 
 
 func capacity(team: int) -> int:
-	return economy.stock_capacity(_stocks[team])
+	return economy.stock_capacity(stock_of(team))
 
 
 func room(team: int, type: StringName) -> int:
@@ -31,23 +32,20 @@ func room(team: int, type: StringName) -> int:
 
 ## The EconomyModule stock that deliveries go into.
 func stock_of(team: int) -> int:
-	return _stocks[team]
+	return economy.stock_of_team(team)
 
 
 ## Changes the storage cap by `delta`; what does not fit any more is lost.
 func add_capacity(team: int, delta: int) -> void:
-	economy.set_stock_capacity(_stocks[team], capacity(team) + delta)
+	economy.set_stock_capacity(stock_of(team), capacity(team) + delta)
 	for type in GameIds.RESOURCES:
-		economy.withdraw(_stocks[team], type, maxi(0, -room(team, type)))
+		economy.withdraw(stock_of(team), type, maxi(0, -room(team, type)))
 	stock_changed.emit(team)
 
 
 ## Adds up to the free space and returns what was added.
 func deposit(team: int, type: StringName, value: int) -> int:
-	var added: int = economy.deposit(_stocks[team], type, value) if value > 0 else 0
-	if added > 0:
-		stock_changed.emit(team)
-	return added
+	return economy.deposit(stock_of(team), type, value) if value > 0 else 0
 
 
 ## The first resource `cost` ({type: amount}) cannot be paid with, or empty.
@@ -64,8 +62,7 @@ func spend(team: int, cost: Dictionary) -> bool:
 		return false
 	for type: StringName in cost:
 		if cost[type] > 0:
-			economy.withdraw(_stocks[team], type, cost[type])
-	stock_changed.emit(team)
+			economy.withdraw(stock_of(team), type, cost[type])
 	return true
 
 
