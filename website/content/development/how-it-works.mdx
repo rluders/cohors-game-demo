@@ -122,7 +122,7 @@ In each step the game tells the Cohors `ControlPointsBridge` which units stand i
 
 ![A tank and a depot explode into debris while a barracks burns](/screenshots/destruction.webp)
 
-`BattleEffects` listens to the match and draws; it never changes anything. Shots and impacts come from the Cohors `CombatFx3D`. Explosions, fire, lightning and wind come from free packs that are [installed by a script](/docs/asset-production/effects#where-effects-come-from), and each has a simpler version for when its pack is missing. Nothing is drawn where the player has no sight.
+`BattleEffects` listens to the match and draws; it never changes anything. Shots come from the Cohors `CombatFx3D`, impacts from one shader that draws them all in a single draw call. Explosions, fire, lightning and wind come from free packs that are [installed by a script](/docs/asset-production/effects#where-effects-come-from), and each has a simpler version for when its pack is missing. Nothing is drawn where the player has no sight.
 
 Models work the same way: the approved model, else a preview, else a flat picture for units and a [greybox](/docs/asset-production/asset-integration).
 

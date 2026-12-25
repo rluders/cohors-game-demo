@@ -8,6 +8,9 @@ const SMOKE := "res://assets/vfx/smoke.png"
 const FIRE_SECONDS := 0.7
 const SMOKE_SECONDS := 2.2
 const LIGHT_SECONDS := 0.25
+## The smoke of a shell, which must not hide the fight around it.
+const SHELL_SMOKE_SECONDS := 1.0
+const SHELL_SMOKE_OPACITY := 0.3
 const SCORCH_SECONDS := 12.0
 ## PyroluxExplosion3D.Style.
 const STYLE_GROUND := 0
@@ -17,17 +20,18 @@ static var _materials := {}
 
 
 ## `radius` is the reach of the fire in metres. `ground` is the height of the ground below, or NAN in the air.
-static func spawn(parent: Node, at: Vector3, radius: float, ground := NAN) -> void:
+## `is_shell` leaves less smoke than something that is destroyed.
+static func spawn(parent: Node, at: Vector3, radius: float, ground := NAN, is_shell := false) -> void:
 	if not EffectPacks.is_drawing():
 		return
 	var pack := EffectPacks.instantiate(EffectPacks.EXPLOSION)
 	if pack != null:
-		_spawn_pack(pack, parent, at, radius, ground)
+		_spawn_pack(pack, parent, at, radius, ground, is_shell)
 		return
 	var explosion := Explosion.new()
 	explosion.position = at
-	explosion.add_child(_cloud(radius * 1.7, 14, SMOKE_SECONDS, Vector3(0, 0.9, 0), false,
-		[Color(0.13, 0.11, 0.1, 0.0), Color(0.12, 0.105, 0.1, 0.75), Color(0.3, 0.28, 0.26, 0.0)]))
+	explosion.add_child(_cloud(radius * 1.7, 14, SHELL_SMOKE_SECONDS if is_shell else SMOKE_SECONDS, Vector3(0, 0.9, 0), false,
+		[Color(0.13, 0.11, 0.1, 0.0), Color(0.12, 0.105, 0.1, SHELL_SMOKE_OPACITY if is_shell else 0.75), Color(0.3, 0.28, 0.26, 0.0)]))
 	explosion.add_child(_cloud(radius * 1.6, 16, FIRE_SECONDS, Vector3.ZERO, true,
 		[Color(3.2, 1.9, 0.8, 1.0), Color(2.6, 0.8, 0.12, 0.9), Color(0.8, 0.12, 0.0, 0.0)]))
 	var light := OmniLight3D.new()
@@ -44,11 +48,15 @@ static func spawn(parent: Node, at: Vector3, radius: float, ground := NAN) -> vo
 
 
 # The Pyrolux explosion, by property names because the script may not be installed.
-static func _spawn_pack(pack: Node3D, parent: Node, at: Vector3, radius: float, ground: float) -> void:
+static func _spawn_pack(pack: Node3D, parent: Node, at: Vector3, radius: float, ground: float, is_shell: bool) -> void:
 	var is_grounded := not is_nan(ground)
 	pack.set("style", STYLE_GROUND if is_grounded else STYLE_AIR)
 	pack.set("radius", radius)
 	pack.set("scorch_time", SCORCH_SECONDS)
+	if is_shell:
+		pack.set("smoke_time", SHELL_SMOKE_SECONDS)
+		pack.set("smoke_opacity", SHELL_SMOKE_OPACITY)
+		pack.set("burn_time", 0.0)
 	pack.position = Vector3(at.x, ground, at.z) if is_grounded else at
 	pack.connect("finished", pack.queue_free)
 	parent.add_child(pack)

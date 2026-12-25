@@ -119,6 +119,8 @@ func spawn_unit(data: UnitData, team: int, at: Vector2) -> GameUnit:
 	units.append(unit)
 	ledger.population.add(unit.entity_id, team, 0, data.supply)
 	abilities.open(unit)
+	# Without an order it is idle, and an idle unit defends itself.
+	unit.brain.stop()
 	unit.died.connect(_on_unit_died)
 	unit.health.on_damage.connect(func(_amount: int) -> void: entity_attacked.emit(unit))
 	unit_spawned.emit(unit)

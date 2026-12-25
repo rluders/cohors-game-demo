@@ -45,7 +45,7 @@ def main() -> int:
         sys.exit("no suite matches")
     REPORTS.mkdir(exist_ok=True)
     failed = 0
-    jobs = max(1, min(4, (os.cpu_count() or 2) // 2))
+    jobs = max(1, min(8, (os.cpu_count() or 2) // 3))
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for suite, code, output in pool.map(lambda s: run(godot, s), suites):
             (REPORTS / f"{suite.stem}.log").write_text(output)

@@ -35,3 +35,11 @@ func test_the_map_is_symmetric() -> void:
 	for areas in [map.water, map.ridges, map.coastal_pads]:
 		for area: Rect2i in areas:
 			assert_bool(areas.has(Rect2i(map.size.x - area.end.x, area.position.y, area.size.x, area.size.y))).is_true()
+
+
+func test_every_damage_type_has_an_impact() -> void:
+	var matrix := ContentCatalog.load_default().damage_matrix
+	for type: String in matrix.DamageTypes:
+		assert_bool(Impacts.SHAPES.has(StringName(type))).override_failure_message("no impact for %s" % type).is_true()
+	assert_str(Impacts.shape_of(&"Kinetic", 0.55)).is_equal(Impacts.DEFLECTED)
+	assert_str(Impacts.shape_of(&"Kinetic", 0.85)).is_equal("Kinetic")

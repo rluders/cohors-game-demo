@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	var wanted := OS.get_cmdline_user_args()
@@ -139,6 +139,45 @@ func _abilities() -> void:
 		_world.abilities.use(warriors)
 		await _wait(0.2)
 	await _wait(0.6)
+
+
+# One row for each shape, from its first moment to its last.
+func _impacts() -> void:
+	await _open(GameIds.DOMINION)
+	_enrich()
+	for x in [66, 80]:
+		_squad(&"interceptor", 2, 0, Vector2(x, 122))
+	_look(Vector2(74, 116), 15)
+	await _wait(0.4)
+	var row := 0
+	for type: StringName in Impacts.SHAPES:
+		var impacts := Impacts.new()
+		_game.add_child(impacts)
+		impacts.set_process(false)
+		var material: ShaderMaterial = impacts.multimesh.mesh.surface_get_material(0)
+		material.set_shader_parameter("now", 0.0)
+		for moment in 5:
+			var along := Vector3(1, 0, -1) * (moment - 2) * 2.0
+			var down := Vector3(1, 0, 1) * (row - 3) * 1.75
+			impacts._now = -(0.08 + moment * 0.2) * float(Impacts.SHAPES[type][1])
+			impacts.play(type, Vector3(73, 1.2, 115) + along + down, Vector3(1, 0, -1))
+		row += 1
+	await _wait(0.1)
+
+
+# A fight with every damage type in it.
+func _hits() -> void:
+	await _open(GameIds.DOMINION)
+	_enrich()
+	_squad(&"infantry", 6, 0, Vector2(72, 116))
+	_squad(&"marksman", 3, 0, Vector2(70, 120))
+	_squad(&"heavy_tank", 2, 0, Vector2(68, 112))
+	_squad(&"warrior", 6, 1, Vector2(77, 114))
+	_squad(&"annihilator", 3, 1, Vector2(82, 118))
+	_squad(&"storm_roc", 1, 1, Vector2(80, 112))
+	_squad(&"colossus", 1, 1, Vector2(85, 113))
+	_look(Vector2(76, 116), 17)
+	await _wait(2.6)
 
 
 func _slam() -> void:

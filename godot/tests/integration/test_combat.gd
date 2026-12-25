@@ -24,6 +24,9 @@ func test_time_to_kill(attacker: StringName, target: StringName, hits: int, seco
 	else:
 		victim = fixture.unit(target, 0, FIELD + Vector2(1.5, 0))
 		victim.weapon.damage = 0
+		if victim.weapon is ProjectileAttackComponent:
+			victim.weapon.projectile.damage = 0
+		victim.brain.give(UnitOrder.hold())
 	var damage_events: Array[float] = []
 	var clock := [0.0]
 	victim.health.on_damage.connect(func(_amount: int) -> void: damage_events.append(clock[0]))
@@ -59,6 +62,16 @@ func test_direct_fire_needs_a_line_and_indirect_fire_needs_a_spotter() -> void:
 	fixture.unit(&"storm_roc", 1, Vector2(82.5, 74)).weapon.damage = 0
 	fixture.run(8)
 	assert_int(tank.health.current_health).is_less(tank.data.max_health)
+
+
+func test_a_new_unit_defends_itself() -> void:
+	var fixture := MatchFixture.create(self)
+	fixture.clear_units()
+	var soldier := fixture.unit(&"infantry", 0, FIELD)
+	var attacker := fixture.unit(&"warrior", 1, FIELD + Vector2(5, 0))
+	fixture.run(3)
+	assert_int(attacker.health.current_health).is_less(attacker.data.max_health)
+	assert_int(soldier.health.current_health).is_less(soldier.data.max_health)
 
 
 func test_target_layers() -> void:

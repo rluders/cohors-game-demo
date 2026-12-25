@@ -7,7 +7,7 @@ Effects explain what happened; they never decide it. Order markers, ability shap
 
 ## Where effects come from
 
-1. **Cohors.** `CombatFx3D` draws muzzle flashes, tracers, impacts and smoke on damaged entities.
+1. **Cohors.** `CombatFx3D` draws muzzle flashes, tracers and smoke on damaged entities.
 2. **A free asset.** Look in the Godot Asset Store first; [Store Assets](/docs/asset-production/store-assets) has the rules and what was evaluated.
 3. **Our own.** Write the brief, then make or request it.
 
@@ -24,6 +24,7 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | VFX-BLD-01 | Blood splat | In the game |
 | VFX-WND-01 | Wind over the basin | In the game |
 | VFX-ABL-01 | Abilities with a target | In the game |
+| VFX-IMP-01 | Impacts | In the game |
 
 ### VFX-EXP-01 — Explosion
 
@@ -32,7 +33,7 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | Used for | Blast weapons, destroyed vehicles and aircraft, destroyed buildings |
 | Look | Flash, sparks and a shock ring, an orange fireball that turns into dark smoke, a scorch mark on the ground. In the air: no scorch mark |
 | Size | Radius in metres: 0.5 × the blast radius, 1.1 × the unit radius, 0.45 × the building width |
-| Limits | One flash only. Not drawn where the player has no sight |
+| Limits | One flash only. Not drawn where the player has no sight. A shell leaves thin smoke for one second, so that the fight stays visible; only something destroyed leaves a dark cloud |
 | Source | PYROLUX Lite, `explosion_grenade` |
 | Without the pack | `game/entities/explosion.gd` with `assets/vfx/smoke.png`: light, fire and smoke, at most 30 particles |
 
@@ -97,3 +98,23 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | Limits | Not drawn where the player has no sight, unless their own unit used it |
 | Source | VFX-EXP-01 and Cohors `CombatFx3D`; the ring is our own |
 | Accept when | A player who is hit can tell the area from the ring alone |
+
+### VFX-IMP-01 — Impacts
+
+| Damage type | Shape | Colour | Seconds |
+|---|---|---|---:|
+| Kinetic | Sparks to all sides | Yellow | 0.25 |
+| Piercing | A needle through the target, a narrow ring, and a spray behind it | White | 0.3 |
+| Explosive | A small ball of fire with a torn edge | Orange | 0.5 |
+| Siege | Lumps of earth over a wide cloud of dust | Brown | 0.8 |
+| Melee | A crescent, the path of the blade | Cream | 0.3 |
+| Aether | A star with four points in a growing diamond | Cyan | 0.45 |
+| Deflected | A short plate across the way of the hit, sparks back towards the shooter | Steel | 0.3 |
+
+| | |
+|---|---|
+| Used for | Every hit, at the side of the target that faces the shooter. Deflected replaces the type when the armor lets less than 60 % through |
+| Size | 0.7 to 1.6 m, more on large targets |
+| Limits | 128 at once, in one draw call. Not drawn where the player has no sight. A shot that misses raises a little dust |
+| Source | Our own shader, `game/entities/impact.gdshader`, without textures |
+| Accept when | The seven are told apart by shape alone, without their colour |

@@ -1,7 +1,7 @@
 class_name BattleEffects
 extends Node3D
 ## Everything that flashes, burns and explodes in a match, driven by the events of the world. Cohors' CombatFx3D
-## draws muzzle flashes, tracers and impacts; explosions and the lightning of the Rift are added here.
+## draws muzzle flashes, tracers and smoke; impacts, explosions and the lightning of the Rift are added here.
 
 ## CombatFx3D is made for a camera closer than ours.
 const EFFECT_SCALE := 1.5
@@ -21,6 +21,7 @@ const VOLLEY_INTERVAL := 0.05
 
 var _world: MatchWorld
 var _combat := CombatFx3D.new()
+var _impacts := Impacts.new()
 var _blood: ShaderMaterial
 
 
@@ -30,7 +31,10 @@ func setup(world: MatchWorld) -> void:
 	_combat.registry = world.registry
 	_combat.vision = world.vision
 	_combat.effect_scale = EFFECT_SCALE
+	_combat.impact_scene = _nothing()
 	add_child(_combat)
+	add_child(_impacts)
+	world.combat_events.subscribe(_on_combat_event)
 	add_child(Debris.ground(world.map.size))
 	_combat.core.position_of = _position_of
 	_combat.bind_projectiles(world.combat.presenter)
@@ -58,8 +62,47 @@ func _has_tracer(unit: GameUnit) -> bool:
 
 func _on_projectile(outcome: String, at: Vector3, event: Dictionary) -> void:
 	var shooter := _world.registry.resolve(int(event.get("source", EntityId.INVALID))) as GameUnit
-	if outcome == "hit" and shooter != null and shooter.data.blast_radius > 0.0:
-		_explode(at, shooter.data.blast_radius * 0.5, 0.0)
+	if outcome != "hit":
+		_hit(&"Siege", at, Vector3.DOWN, 0.5)
+	elif shooter != null and shooter.data.blast_radius > 0.0:
+		_explode(at, shooter.data.blast_radius * 0.5, 0.0, true)
+
+
+func _on_combat_event(event: GameEvent) -> void:
+	if event.name != GameEvents.DAMAGE_APPLIED or not EffectPacks.is_drawing():
+		return
+	var type := StringName(event.payload.get("damage_type", &""))
+	var target := _world.registry.resolve(event.subject) as BaseEntity
+	if target == null or not Impacts.SHAPES.has(type):
+		return
+	var shooter := _world.registry.resolve(event.other) as Node3D
+	var from := _position_of(shooter) if shooter != null else target.global_position + Vector3(0, 5, 0)
+	var at := _surface_of(target, from)
+	var multiplier: float = _world.catalog.damage_matrix.get_multiplier(type, target.data.armor_class)
+	_hit(Impacts.shape_of(type, multiplier), at, at - from, clampf(target.data.radius, 0.8, 1.5) if target is GameUnit else 1.5)
+
+
+# Where a hit from `from` meets the entity: the side of a unit, the nearest wall of a building.
+func _surface_of(target: BaseEntity, from: Vector3) -> Vector3:
+	if target is GameBuilding:
+		var wall := NavigationService.edge_point(target.footprint(), Vector2(from.x, from.z))
+		return Vector3(wall.x, maxf(1.2, from.y), wall.y)
+	var center := _position_of(target)
+	return center + (from - center).normalized() * (target as GameUnit).data.radius * 0.8
+
+
+func _hit(type: StringName, at: Vector3, direction: Vector3, size: float) -> void:
+	if EffectPacks.is_drawing() and _is_seen(at):
+		_impacts.play(type, at, direction, size)
+
+
+# Cohors has one impact for all hits; an empty scene in its place leaves ours alone.
+static func _nothing() -> PackedScene:
+	var root := Node3D.new()
+	var scene := PackedScene.new()
+	scene.pack(root)
+	root.free()
+	return scene
 
 
 func _on_unit_died(unit: GameUnit) -> void:
@@ -77,7 +120,7 @@ func _on_ability(unit: GameUnit, ability: AbilityData, target: GameUnit, point: 
 	if not EffectPacks.is_drawing() or ability.target == AbilityData.Target.SELF or not (_is_seen(at) or unit.team == GameIds.PLAYER):
 		return
 	if ability.target == AbilityData.Target.POINT and ability.unit_damage > 0:
-		_explode(at, ability.radius * 0.6, 0.0)
+		_explode(at, ability.radius * 0.6, 0.0, true)
 		_send_wave(at, SLAM_COLOR, ability.radius, SLAM_SECONDS)
 	elif ability.target == AbilityData.Target.POINT:
 		for i in VOLLEY_SHOTS:
@@ -90,7 +133,7 @@ func _on_ability(unit: GameUnit, ability: AbilityData, target: GameUnit, point: 
 
 func _shoot(unit: GameUnit, at: Vector3) -> void:
 	_combat.core.play(CombatFxCore.Kind.TRACER, unit.team, _position_of(unit), at)
-	_combat.core.play(CombatFxCore.Kind.IMPACT, unit.team, at)
+	_hit(unit.data.damage_type, at, at - _position_of(unit), 1.0)
 
 
 # Lightning strikes the arches and a wave in the colour of the new owner runs out. It is seen from everywhere, like
@@ -160,9 +203,9 @@ func _is_seen(at: Vector3) -> bool:
 	return _world.is_ground_visible_to(GameIds.PLAYER, Vector2(at.x, at.z))
 
 
-func _explode(at: Vector3, radius: float, ground: float) -> void:
+func _explode(at: Vector3, radius: float, ground: float, is_shell := false) -> void:
 	if _is_seen(at):
-		Explosion.spawn(self, at, radius, ground)
+		Explosion.spawn(self, at, radius, ground, is_shell)
 
 
 # Effects appear at chest height of a unit and on the roof of a building, not at their feet.
