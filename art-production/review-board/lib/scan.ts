@@ -222,10 +222,11 @@ export function scan(): { found: number; added: number; gone: number } {
   for (const root of [path.join(ART, "audio"), path.join(REPO, "assets", "audio")]) {
     for (const f of walk(root).filter((f) => AUDIO.test(f))) {
       const name = path.basename(f).replace(AUDIO, "");
+      const event = name.split("-")[0]; // generated clips are <event>-<stamp>-s<seed>
       found.push({
         id: `AUDIO|${rel(f)}`,
-        asset_id: name.split("_").slice(0, 2).join("_").toUpperCase(),
-        asset_name: name,
+        asset_id: event.toUpperCase(),
+        asset_name: event.replaceAll("_", " "),
         category: "audio",
         slot: "AUDIO",
         kind: "audio",

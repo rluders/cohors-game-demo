@@ -64,6 +64,8 @@ People whose bug reports, playtests, reviews or design ideas shaped the game.
   - [BiRefNet](https://huggingface.co/fashn-ai/BiRefNet);
   - [Qwen-Image 2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1), Qwen Research License (non-commercial), local 2D
     reference generation for this non-commercial demo. Built with Qwen.
+  - [Stable Audio 3](https://huggingface.co/stabilityai/stable-audio-3-medium), Stability AI Community License,
+    local sound and music candidates; the graph is adapted from the Ep19 text-to-audio workflow. Powered by Stability AI.
 
 ### Optional downloads (not in the repository)
 
