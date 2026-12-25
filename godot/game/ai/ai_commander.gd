@@ -339,7 +339,7 @@ func _expansion_node() -> ResourceNode:
 			continue
 		if drop_offs.any(func(b: GameBuilding) -> bool: return b.ground().distance_to(node.ground()) <= DROP_OFF_REACH):
 			left += _world.ledger.economy.remaining(node.entity_id)
-		elif node.ground().distance_to(home) < node.ground().distance_to(_world.map.starts[_enemy()]) + DROP_OFF_REACH \
+		elif _is_on_our_side(node) \
 				and (best == null or node.ground().distance_to(home) < best.ground().distance_to(home)) \
 				and _visible_enemy_near(node.ground(), DROP_OFF_REACH) == null:
 			best = node
@@ -378,13 +378,18 @@ func _gathers(worker: GameUnit, type: StringName) -> bool:
 	return order != null and order.type == UnitOrder.Type.GATHER and order.target_exists() and order.target.type == type
 
 
+# Never a deposit on the enemy side of the map: workers do not come back from there.
 func _nearest_node(type: StringName) -> ResourceNode:
 	var home := _world.headquarters_of(_team).ground()
 	var best: ResourceNode
 	for node in _world.resource_nodes:
-		if node.type == type and (best == null or home.distance_to(node.ground()) < home.distance_to(best.ground())):
+		if node.type == type and _is_on_our_side(node) and (best == null or home.distance_to(node.ground()) < home.distance_to(best.ground())):
 			best = node
 	return best
+
+
+func _is_on_our_side(node: ResourceNode) -> bool:
+	return node.ground().distance_to(_world.map.starts[_team]) < node.ground().distance_to(_world.map.starts[_enemy()]) + DROP_OFF_REACH
 
 
 func _nearest_to(candidates: Array[GameUnit], point: Vector2) -> GameUnit:

@@ -44,6 +44,17 @@ func test_it_moves_to_an_outer_deposit_when_its_own_runs_out() -> void:
 	assert_bool(world.buildings.any(func(b: GameBuilding) -> bool: return b.team == 1 and b.data.id == &"war_forge" and b.ground().x > 130)).is_true()
 
 
+func test_no_worker_goes_to_a_deposit_of_the_enemy() -> void:
+	var fixture := MatchFixture.create(self, [1])
+	var world := fixture.world
+	for node in world.resource_nodes:
+		if node.type == GameIds.AETHER and node.ground().x > 150:
+			world.ledger.economy.extract(node.entity_id, GameIds.AETHER, 390, 0)
+	var strays := func() -> bool: return fixture.workers(1).any(func(w: GameUnit) -> bool: return w.ground().x < 130)
+	assert_float(fixture.run_until(strays, 200.0)).is_equal(-1.0)
+	assert_int(world.resource_nodes.filter(func(n: ResourceNode) -> bool: return n.type == GameIds.AETHER).size()).is_equal(1)
+
+
 func test_a_match_repeats_exactly_at_any_frame_rate() -> void:
 	var first := await _play(0)
 	assert_str(await _play(1)).is_equal(first)
