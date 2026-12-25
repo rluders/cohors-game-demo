@@ -1,9 +1,12 @@
 extends Node
 ## Plays whole matches between two computer players and prints who won. Headless, one match each run, so that several
 ## can run at the same time: `godot --headless --path . res://tests/benchmarks/bench_balance.tscn -- <number>`.
-## The number changes the match: odd numbers swap the sides, and it moves the start of the armies' thinking.
+## The number changes the match: 2n and 2n + 1 have the same start with the factions on opposite sides.
 
 const LIMIT_SECONDS := 30 * 60
+## Each side starts with up to this much extra, drawn from the number of the match. With the same gift for both, all
+## matches of a series take the same course, and a small change of a value turns all of them at once.
+const LARGEST_GIFT := {GameIds.MATERIALS: 200, GameIds.AETHER: 60}
 
 
 func _ready() -> void:
@@ -15,9 +18,11 @@ func _ready() -> void:
 	# Only now: a node switches its callbacks on when it enters the tree.
 	world.set_physics_process(false)
 	world.start(load("res://content/maps/rift_basin.tres"), factions, [0, 1] as Array[int])
-	# The same small gift to both: enough to make every match go its own way.
+	var random := RandomNumberGenerator.new()
+	random.seed = hash(number / 2)
 	for team in GameIds.TEAMS:
-		world.ledger.deposit(team, GameIds.MATERIALS, 10 * (number / 2))
+		for resource: StringName in LARGEST_GIFT:
+			world.ledger.deposit(team, resource, 5 * random.randi_range(0, LARGEST_GIFT[resource] / 5))
 	var winner := [GameIds.NEUTRAL]
 	world.match_ended.connect(func(team: int) -> void: winner[0] = team)
 	var made := {}
