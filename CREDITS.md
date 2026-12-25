@@ -62,7 +62,8 @@ People whose bug reports, playtests, reviews or design ideas shaped the game.
   - [Pixal3D](https://huggingface.co/Comfy-Org/Pixal3D);
   - [MoGe](https://huggingface.co/Comfy-Org/MoGe);
   - [BiRefNet](https://huggingface.co/fashn-ai/BiRefNet);
-  - [Qwen-Image 2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1) (planned).
+  - [Qwen-Image 2.1](https://huggingface.co/Comfy-Org/Qwen-Image-2.1), Qwen Research License (non-commercial), local 2D
+    reference generation for this non-commercial demo. Built with Qwen.
 
 ### Optional downloads (not in the repository)
 
