@@ -1,0 +1,47 @@
+---
+title: Performance
+description: The budgets, what a tick and a frame cost, and how to measure them.
+---
+
+The simulation runs 30 ticks per second, so a tick may take 33 ms at most. The target is a tick below 12 ms and a frame below 16.7 ms with 200 units in a fight, which is more than the supply cap lets two players build.
+
+## What a tick costs
+
+Two armies fight at the Rift Site and nobody dies, so the load stays constant. Milliseconds per tick, on average; the columns to the right split the mean by system.
+
+| Units | Mean | 95 % | Vision | Orders | Movement | Combat | Work |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 2.7 | 4.4 | 0.7 | 0.2 | 0.8 | 0.7 | 0.3 |
+| 100 | 4.2 | 7.2 | 1.0 | 0.3 | 1.3 | 1.3 | 0.3 |
+| 200 | 7.8 | 13.2 | 1.9 | 0.6 | 2.3 | 2.5 | 0.4 |
+| 300 | 10.3 | 16.7 | 2.6 | 0.9 | 3.1 | 3.3 | 0.4 |
+
+Vision runs in every third tick only, so the tick that has it costs three times the value shown. That is most of the distance between the mean and the 95 % column.
+
+## What a frame costs
+
+The same fight in view, with interface, fog and effects, at 1920×1080.
+
+| Units | Frames/s | Mean ms | 95 % ms | Graphics card ms | Draw calls | Nodes |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 874 | 1.1 | 1.4 | 0.7 | 591 | 1,942 |
+| 100 | 703 | 1.4 | 1.7 | 0.7 | 616 | 2,679 |
+| 200 | 445 | 2.3 | 7.1 | 1.0 | 673 | 4,167 |
+
+Measured on 25 December 2026 with a Ryzen 9 5900X and a Radeon RX 7900 XTX. That is a fast computer: nothing here says how the game runs on a weaker one. Units are drawn as pictures until their models are approved, so expect these values to grow.
+
+## Measure it again
+
+```sh
+cd godot
+godot --headless --path . res://tests/benchmarks/bench_match.tscn
+godot --path . --disable-vsync --resolution 1920x1080 res://tests/benchmarks/bench_frame.tscn
+```
+
+Each takes about half a minute and prints the table. Measure before and after a change that touches a system above, on the same computer.
+
+## Rules
+
+- Nothing searches all units for every unit. Cohors keeps the spatial index for sight and targets.
+- Effects are pooled or limited, and are not created without a window.
+- A search that can wait runs every few ticks: structures in reach every 10, a new path to a moving target every 10, waiting workers every 15.

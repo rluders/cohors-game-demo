@@ -1,0 +1,74 @@
+name: Game checks
+
+on:
+  push:
+    branches:
+      - main
+    paths: &paths
+      - "godot/**"
+      # The game data and the stats blocks are generated from these pages.
+      - "website/content/game-design/**"
+      - ".github/workflows/godot-checks.yml"
+  pull_request:
+    branches:
+      - main
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore Godot from the cache
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot.zip
+          key: godot-${{ env.GODOT_VERSION }}-mono-${{ env.GODOT_SHA256 }}
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: >
+          curl --fail --location --retry 3 --silent --show-error --output ~/godot.zip
+          "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+
+      - name: Install Godot
+        run: |
+          echo "$GODOT_SHA256  $HOME/godot.zip" | sha256sum --check --strict -
+          unzip -q ~/godot.zip -d ~/godot
+          echo "GODOT=$(find ~/godot -maxdepth 2 -type f -name 'Godot_v*_mono_linux.x86_64')" >> "$GITHUB_ENV"
+
+      - name: Install the pinned Cohors
+        run: python3 godot/tools/sync_addons.py
+
+      - name: Run every check
+        run: godot/tools/check.sh
+
+      - name: Keep the logs of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: godot/reports/*.log
