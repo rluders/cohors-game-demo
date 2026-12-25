@@ -6,6 +6,7 @@ signal closed
 
 const ROW_HEIGHT := 46.0
 const TITLES := {
+	&"volume": "Volume", &"interface_volume": "Interface sounds",
 	&"interface_scale": "Interface size", &"scroll_speed": "Scroll speed",
 	&"edge_scrolling": "Scroll at the screen edge", &"fullscreen": "Full screen",
 }

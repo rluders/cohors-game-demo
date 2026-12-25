@@ -14,7 +14,7 @@ static func instantiate(path: String) -> Node3D:
 	if not is_drawing() or not ResourceLoader.exists(path):
 		return null
 	var effect := (load(path) as PackedScene).instantiate() as Node3D
-	# The game has no sound mix yet; see the audio design.
+	# The game plays its own sounds, through its own mix.
 	for player in effect.find_children("*", "AudioStreamPlayer3D", true, false):
 		player.free()
 	return effect

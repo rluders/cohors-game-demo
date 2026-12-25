@@ -55,10 +55,10 @@ func setup(world: MatchWorld, selection: SelectionManager, placement: PlacementC
 	theme = UiTheme.of(world.factions[GameIds.PLAYER])
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_build()
-	placement.refused.connect(show_alert)
+	placement.refused.connect(report)
 	world.abilities.refused.connect(func(unit: GameUnit, reason: String) -> void:
 		if unit.team == GameIds.PLAYER:
-			show_alert(reason))
+			report(reason))
 	world.entity_attacked.connect(_on_attacked)
 	world.building_completed.connect(func(building: GameBuilding) -> void:
 		if building.team == GameIds.PLAYER:
@@ -87,7 +87,8 @@ func _process(delta: float) -> void:
 
 
 ## News is shown plainly; a warning is amber and carries the alert sign.
-func show_alert(text: String, is_warning := true) -> void:
+func show_alert(text: String, is_warning := true, sound := &"") -> void:
+	Sound.play(sound if not sound.is_empty() else (&"ui_alert" if is_warning else &"ui_news"))
 	_alert.text = text
 	_alert.modulate = UiPalette.WARNING if is_warning else Color.WHITE
 	_alert_icon.visible = is_warning
@@ -321,7 +322,7 @@ func _begin_placement(data: BuildingData) -> void:
 ## Shows why an action was refused; nothing when it was not.
 func report(problem: String) -> void:
 	if not problem.is_empty():
-		show_alert(problem)
+		show_alert(problem, true, &"ui_refused")
 
 
 # --- Alerts and result --------------------------------------------------------------------------------------

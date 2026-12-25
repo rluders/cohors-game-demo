@@ -97,6 +97,7 @@ func _place() -> void:
 		refused.emit(_problem)
 		return
 	var site := _world.construction.place(GameIds.PLAYER, _data, _center)
+	Sound.play(&"ui_place")
 	for builder in _builders:
 		if is_instance_valid(builder) and builder.is_alive():
 			builder.brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, site))

@@ -5,7 +5,7 @@ description: Sound events, priorities, mix and announcer lines.
 
 **Purpose.** Tell the player what happens outside the view, and make weapons and factions recognisable with eyes closed.
 
-**Status.** Specified, not implemented. No audio asset exists. There are no placeholder sounds.
+**Status.** The mix and the sound effects are implemented; the last column of the table shows what is still silent. The sounds are not approved yet, so they are not in the repository: `python3 tools/build_audio.py` in `godot/` makes them. Without them the game is silent.
 
 ## Rules
 
@@ -26,27 +26,38 @@ description: Sound events, priorities, mix and announcer lines.
 | Ambience | Wind, water, Rift hum | 3 | – |
 | Music | One track per state | 1 | Announcer, slightly |
 
-When a bus is full, the quietest sound stops. Position decides volume: full at the centre of the view, silent 40 m beyond its edge.
+Announcer, Responses and Music, and the ducking, come with their first sounds. When a bus is full, the quietest sound stops. The same event plays once within 45 ms, so a salvo is one shot. A limiter keeps the sum below −1 dB. Position decides volume: full at the centre of the view, silent 40 m beyond its edge.
 
 ## Events
 
 File names are `<event>_<variant>.ogg`.
 
-| Event | Bus | Variants | Trigger |
-|---|---|---:|---|
-| `ui_click`, `ui_refused` | Interface | 1 | Button pressed; action refused |
-| `ui_place` | Interface | 1 | Building placed |
-| `voice_<unit>_select`, `voice_<unit>_order` | Responses | 3 | Unit selected; order given |
-| `weapon_<unit>_fire` | Combat | 3 | Attack fired |
-| `impact_<damage type>` | Combat | 3 | Hit. One per damage type, not per weapon |
-| `death_<unit>`, `collapse_<faction>` | Combat | 2 | Unit dies; building destroyed |
-| `harvest_materials`, `harvest_aether` | World | 3 | Each harvest step |
-| `build_loop_<faction>`, `build_done_<faction>` | World | 1 | Construction |
-| `produce_done_<faction>` | World | 1 | Unit leaves its building |
-| `rift_capture_loop`, `rift_captured` | World | 1 | Rift Site changes |
-| `announcer_<faction>_<alert>` | Announcer | 2 | Each alert in [Feedback](/docs/game-design/interface/feedback-and-accessibility#alerts), victory and defeat |
-| `ambience_basin`, `ambience_water`, `ambience_rift` | Ambience | 1 | Camera position |
-| `music_calm`, `music_battle`, `music_end` | Music | 1 | See below |
+| Event | Bus | Variants | Trigger | State |
+|---|---|---:|---|---|
+| `ui_click`, `ui_refused` | Interface | 1 | Button pressed; action refused | Done |
+| `ui_place` | Interface | 1 | Building placed | Done |
+| `ui_alert`, `ui_news` | Interface | 1 | A warning or good news appears, until the announcer speaks | Done |
+| `voice_<unit>_select`, `voice_<unit>_order` | Responses | 3 | Unit selected; order given | Silent |
+| `weapon_<unit>_fire` | Combat | 3 | Attack fired | Done |
+| `impact_<damage type>` | Combat | 3 | Hit. One per damage type, not per weapon; `impact_deflected` when the armour stops most of it | Done |
+| `death_infantry`, `death_vehicle`, `collapse_<faction>` | Combat | 2 | Unit dies; building destroyed | Done |
+| `harvest_materials`, `harvest_aether` | World | 3 | Every 1.1 s while a worker in view gathers | Done |
+| `build_loop_<faction>`, `build_done_<faction>` | World | 1 | Construction | Only the end |
+| `produce_done_<faction>` | World | 1 | Unit leaves its building | Done |
+| `rift_capture_loop`, `rift_captured` | World | 1 | Rift Site changes | Only the capture |
+| `announcer_<faction>_<alert>` | Announcer | 2 | Each alert in [Feedback](/docs/game-design/interface/feedback-and-accessibility#alerts), victory and defeat | Silent |
+| `ambience_basin`, `ambience_water`, `ambience_rift` | Ambience | 1 | Camera position | Only the Rift |
+| `music_calm`, `music_battle`, `music_end` | Music | 1 | See below | Silent |
+
+## How it works
+
+| Part | File |
+|---|---|
+| Buses, voices, loudness by view, `play` and `play_at` | `game/audio/game_audio.gd`, the autoload `Sound` |
+| Turns the signals of the match into events | `game/audio/match_sounds.gd` |
+| Recipes that mix each file from CC0 sounds by [Kenney](https://kenney.nl) | `tools/build_audio.py` |
+
+An event finds its files by name, so a better recording replaces a sound without a change in the code.
 
 ## Music states
 

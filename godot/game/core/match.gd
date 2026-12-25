@@ -47,6 +47,10 @@ func _ready() -> void:
 	effects.name = "BattleEffects"
 	add_child(effects)
 	effects.setup(world)
+	var sounds := MatchSounds.new()
+	sounds.name = "MatchSounds"
+	add_child(sounds)
+	sounds.setup(world)
 	var ambience := Ambience.new()
 	ambience.name = "Ambience"
 	add_child(ambience)

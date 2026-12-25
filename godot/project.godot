@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 
 GameSession="*res://game/core/game_session.gd"
 Settings="*res://game/core/game_settings.gd"
+Sound="*res://game/audio/game_audio.gd"
 
 [display]
 
