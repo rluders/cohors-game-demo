@@ -30,6 +30,15 @@ const LARGEST_PRODUCER_COUNT := 3
 const RESEARCH_ARMY := 6
 ## An ability with an area waits for this many enemies in it.
 const AREA_VICTIMS := 3
+## A scout leaves at this army size, and the next one this long after it.
+const SCOUTING_ARMY := 3
+const SCOUT_SECONDS := 150
+## How far in front of the enemy headquarters a scout turns back.
+const SCOUT_DISTANCE := 28.0
+## Workers do not walk further than this from a deposit to a drop-off.
+const DROP_OFF_REACH := 30.0
+## It builds a drop-off at an outer deposit when less than this share is left in those it uses.
+const EXPANSION_SHARE := 0.2
 
 var _world: MatchWorld
 var _team: int
@@ -40,6 +49,8 @@ var _attackers: Array[GameUnit] = []
 var _known_enemies := {}
 # The attackers wait for each other at the Rift Site until this tick; 0 once they are on their way.
 var _gather_until := 0
+var _scout: GameUnit
+var _next_scout := 0
 
 
 func _init(world: MatchWorld, team: int) -> void:
@@ -59,6 +70,7 @@ func tick() -> void:
 	_run_construction(workers)
 	_run_research()
 	_run_production(workers)
+	_run_scouting()
 	_run_army()
 	_run_abilities()
 
@@ -98,7 +110,13 @@ func _run_construction(workers: Array[GameUnit]) -> void:
 	var next := _next_building()
 	if next == null or not _world.ledger.missing(_team, next.cost()).is_empty():
 		return
-	var at := _find_place(next)
+	var outer := _expansion_node() if next.is_drop_off else null
+	if outer != null and not _world.is_ground_visible_to(_team, outer.ground()):
+		# Nothing can be built out of sight, so a worker goes ahead and starts to gather there.
+		if not workers.any(func(w: GameUnit) -> bool: return w.brain.order != null and w.brain.order.target == outer):
+			_nearest_to(workers, outer.ground()).brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, outer))
+		return
+	var at := _find_place(next, outer.ground() if outer != null else _world.headquarters_of(_team).ground())
 	if at == Vector2.INF:
 		return
 	var site := _world.construction.place(_team, next, at)
@@ -146,8 +164,36 @@ func _run_production(workers: Array[GameUnit]) -> void:
 			reserve += choice.cost_materials
 
 
+# The fastest idle soldier looks at the outer deposits and at the front of the enemy base, then comes home. It does not
+# fight: what it sees decides which units the AI buys.
+func _run_scouting() -> void:
+	if is_instance_valid(_scout) and _scout.is_alive() and not _scout.brain.is_idle():
+		return
+	_scout = null
+	var idle := _own_units(false).filter(func(u: GameUnit) -> bool:
+		return u.data.domain == GameIds.GROUND and u.brain.is_idle() and not _attackers.has(u))
+	if _ticks < _next_scout or idle.is_empty() or _own_units(false).size() < SCOUTING_ARMY:
+		return
+	_scout = idle[0]
+	for unit: GameUnit in idle:
+		if unit.data.speed > _scout.data.speed:
+			_scout = unit
+	_next_scout = _ticks + SCOUT_SECONDS * GameIds.TICKS_PER_SECOND
+	var home := _world.headquarters_of(_team).ground()
+	var enemy := _world.map.starts[_enemy()]
+	var points: Array[Vector2] = []
+	for node in _world.resource_nodes:
+		if node.type == GameIds.MATERIALS and minf(node.ground().distance_to(home), node.ground().distance_to(enemy)) > DEFENSE_RADIUS:
+			points.append(node.ground())
+	points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+	points.insert(points.size() / 2, enemy + (home - enemy).normalized() * SCOUT_DISTANCE)
+	points.append(home + (enemy - home).normalized() * PLACEMENT_RINGS)
+	for i in points.size():
+		_scout.brain.give(UnitOrder.to_point(UnitOrder.Type.MOVE, points[i]), i > 0)
+
+
 func _run_army() -> void:
-	var army := _own_units(false).filter(func(u: GameUnit) -> bool: return u.data.domain == GameIds.GROUND)
+	var army := _own_units(false).filter(func(u: GameUnit) -> bool: return u.data.domain == GameIds.GROUND and u != _scout)
 	var home := _world.headquarters_of(_team).ground()
 	var threat := _visible_enemy_near(home, DEFENSE_RADIUS)
 	_attackers = _attackers.filter(func(u: Variant) -> bool: return is_instance_valid(u) and u.is_alive())
@@ -198,7 +244,7 @@ func _run_abilities() -> void:
 
 # --- Decisions ----------------------------------------------------------------------------------------------
 
-# First production, then supply as needed, then the second tier, one structure at a time.
+# First production, then new deposits and supply as needed, then the second tier, one structure at a time.
 func _next_building() -> BuildingData:
 	var catalog := _world.catalog
 	var owned := {}
@@ -208,6 +254,10 @@ func _next_building() -> BuildingData:
 	for data in options:
 		if data.requires == catalog.headquarters_of(_world.factions[_team]).id and not data.produces.is_empty() and not owned.has(data.id):
 			return data
+	if _expansion_node() != null:
+		for data in options:
+			if data.is_drop_off and not data.is_headquarters():
+				return data
 	var ledger := _world.ledger
 	if ledger.supply_capacity(_team) < catalog.rules.supply_cap and ledger.supply_capacity(_team) - ledger.supply_used(_team) < SUPPLY_MARGIN:
 		for data in options:
@@ -278,8 +328,26 @@ func _wants_aether() -> bool:
 		return data.cost_aether > 0 and _world.has_completed(_team, data.requires))
 
 
-func _find_place(data: BuildingData) -> Vector2:
+# The deposit of Materials that needs a drop-off next: null while those in reach of one last, or when none is safe.
+func _expansion_node() -> ResourceNode:
+	var drop_offs := _own_buildings().filter(func(b: GameBuilding) -> bool: return b.data.is_drop_off)
+	var left := 0
 	var home := _world.headquarters_of(_team).ground()
+	var best: ResourceNode
+	for node in _world.resource_nodes:
+		if node.type != GameIds.MATERIALS:
+			continue
+		if drop_offs.any(func(b: GameBuilding) -> bool: return b.ground().distance_to(node.ground()) <= DROP_OFF_REACH):
+			left += _world.ledger.economy.remaining(node.entity_id)
+		elif node.ground().distance_to(home) < node.ground().distance_to(_world.map.starts[_enemy()]) + DROP_OFF_REACH \
+				and (best == null or node.ground().distance_to(home) < best.ground().distance_to(home)) \
+				and _visible_enemy_near(node.ground(), DROP_OFF_REACH) == null:
+			best = node
+	# A base starts with two deposits.
+	return best if left < 2 * _world.catalog.rules.materials_node_amount * EXPANSION_SHARE else null
+
+
+func _find_place(data: BuildingData, home: Vector2) -> Vector2:
 	# Away from the enemy first, so the base grows behind the headquarters and keeps its front open.
 	var back := (home - _world.map.starts[_enemy()]).normalized()
 	for ring in range(2, PLACEMENT_RINGS):

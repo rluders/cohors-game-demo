@@ -31,6 +31,7 @@ var placement: PlacementWorld
 var ledger: TeamLedger
 var combat: CombatService
 var harvest: HarvestService
+var _depleted: Array[int] = []
 var abilities: AbilityService
 var upgrades: UpgradeService
 var construction: ConstructionService
@@ -106,6 +107,8 @@ func step() -> void:
 	movement.step(1.0 / GameIds.TICKS_PER_SECOND)
 	combat.tick(units, buildings)
 	harvest.tick()
+	_depleted.map(_remove_node)
+	_depleted.clear()
 	construction.tick()
 	production.tick(buildings)
 	rift_site.tick(units)
@@ -274,8 +277,9 @@ func _on_building_destroyed(building: GameBuilding) -> void:
 
 
 func _on_node_depleted(id: int, _type: String) -> void:
-	# Raised in the middle of a harvest step: the worker still needs the node to finish it.
-	_remove_node.call_deferred(id)
+	# Raised in the middle of a harvest step: the worker still needs the node to finish it. Removed in the same tick
+	# and not in the next frame, or a match would depend on the frame rate.
+	_depleted.append(id)
 
 
 func _remove_node(id: int) -> void:
