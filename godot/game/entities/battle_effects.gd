@@ -71,6 +71,9 @@ func _on_projectile(outcome: String, at: Vector3, event: Dictionary) -> void:
 func _on_combat_event(event: GameEvent) -> void:
 	if event.name != GameEvents.DAMAGE_APPLIED or not EffectPacks.is_drawing():
 		return
+	# A blast has its explosion already.
+	if event.payload.get("kind") == DamageableComponent.DamageSource.AREA:
+		return
 	var type := StringName(event.payload.get("damage_type", &""))
 	var target := _world.registry.resolve(event.subject) as BaseEntity
 	if target == null or not Impacts.SHAPES.has(type):

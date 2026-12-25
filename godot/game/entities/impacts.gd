@@ -31,8 +31,8 @@ func _init() -> void:
 	for i in CAPACITY:
 		multimesh.set_instance_custom_data(i, Color(0, -100, 0, 0))
 	cast_shadow = SHADOW_CASTING_SETTING_OFF
-	# Instances are moved all over the map; the bounds would have to be computed again for each.
-	custom_aabb = AABB(Vector3(-1000, -100, -1000), Vector3(3000, 200, 3000))
+	# Otherwise the bounds are computed again for every impact.
+	multimesh.custom_aabb = AABB(Vector3(-1000, -100, -1000), Vector3(3000, 200, 3000))
 
 
 func _process(delta: float) -> void:

@@ -113,7 +113,7 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 
 | | |
 |---|---|
-| Used for | Every hit, at the side of the target that faces the shooter. Deflected replaces the type when the armor lets less than 60 % through |
+| Used for | Every hit, at the side of the target that faces the shooter, except for blasts: they have their [explosion](#vfx-exp-01--explosion). Deflected replaces the type when the armor lets less than 60 % through |
 | Size | 0.7 to 1.6 m, more on large targets |
 | Limits | 128 at once, in one draw call. Not drawn where the player has no sight. A shot that misses raises a little dust |
 | Source | Our own shader, `game/entities/impact.gdshader`, without textures |
