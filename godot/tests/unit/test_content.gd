@@ -32,7 +32,7 @@ func test_the_map_is_symmetric() -> void:
 	for nodes in [map.materials_nodes, map.aether_nodes, map.starts]:
 		for at: Vector2 in nodes:
 			assert_bool(nodes.has(Vector2(map.size.x - at.x, at.y))).is_true()
-	for areas in [map.water, map.ridges, map.coastal_pads]:
+	for areas in [map.water, map.ridges, map.low_walls, map.coastal_pads]:
 		for area: Rect2i in areas:
 			assert_bool(areas.has(Rect2i(map.size.x - area.end.x, area.position.y, area.size.x, area.size.y))).is_true()
 

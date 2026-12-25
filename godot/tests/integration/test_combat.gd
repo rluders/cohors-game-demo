@@ -100,3 +100,40 @@ func test_blasts_spare_the_shooters_team() -> void:
 	fixture.run(4)
 	assert_int(target.health.current_health).is_less(target.data.max_health)
 	assert_int(friend.health.current_health).is_equal(friend.data.max_health)
+
+
+# The wall covers x 86 to 87 and y 90 to 94.
+func test_a_wall_protects_from_the_front_and_not_from_the_flank() -> void:
+	var fixture := MatchFixture.create(self)
+	fixture.clear_units()
+	var soldier := fixture.unit(&"infantry", 0, Vector2(85.4, 92))
+	var front := fixture.unit(&"annihilator", 1, Vector2(93, 92))
+	var flank := fixture.unit(&"annihilator", 1, Vector2(85.4, 85.5))
+	var tank := fixture.unit(&"heavy_tank", 1, Vector2(93, 92))
+	var cover := fixture.world.cover
+	assert_float(cover.exposure(front, soldier)).is_equal(0.0)
+	assert_float(cover.exposure(flank, soldier)).is_equal(1.0)
+	assert_float(cover.exposure(soldier, tank)).is_equal(1.0)
+	assert_int(cover.reduce(20, front, soldier)).is_equal(10)
+	assert_int(cover.reduce(20, flank, soldier)).is_equal(20)
+
+
+func test_riflemen_take_separate_places_in_cover() -> void:
+	var fixture := MatchFixture.create(self)
+	fixture.clear_units()
+	var enemy := fixture.unit(&"annihilator", 1, Vector2(90, 92))
+	enemy.brain.give(UnitOrder.hold())
+	enemy.weapon.damage = 0
+	enemy.weapon.projectile.damage = 0
+	var squad: Array[GameUnit] = [fixture.unit(&"infantry", 0, Vector2(83.5, 90.5)), fixture.unit(&"infantry", 0, Vector2(83.5, 93.5))]
+	var holding := fixture.unit(&"infantry", 0, Vector2(83.5, 92))
+	holding.brain.give(UnitOrder.hold())
+	fixture.run(3)
+	for soldier in squad:
+		assert_float(fixture.world.cover.exposure(enemy, soldier)).is_less(0.5)
+	assert_float(squad[0].ground().distance_to(squad[1].ground())).is_greater(0.8)
+	assert_float(holding.ground().distance_to(Vector2(83.5, 92))).is_less(0.3)
+	assert_int(enemy.health.current_health).is_less(enemy.data.max_health)
+	assert_bool(squad[0].brain.is_in_cover()).is_true()
+	fixture.give(squad[0], UnitOrder.Type.MOVE, Vector2(80, 92))
+	assert_bool(squad[0].brain.is_in_cover()).is_false()

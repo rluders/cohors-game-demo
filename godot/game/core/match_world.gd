@@ -30,6 +30,7 @@ var navigation: NavigationService
 var placement: PlacementWorld
 var ledger: TeamLedger
 var combat: CombatService
+var cover: CoverService
 var harvest: HarvestService
 var _depleted: Array[int] = []
 var abilities: AbilityService
@@ -66,6 +67,7 @@ func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array
 	_configure_vision()
 	placement = PlacementWorld.new(map)
 	ledger = TeamLedger.new(catalog.rules.supply_cap)
+	cover = CoverService.new(self)
 	combat = CombatService.new()
 	combat.name = "Combat"
 	add_child(combat)
@@ -212,6 +214,8 @@ func _configure_vision() -> void:
 
 
 func _place_map_objects() -> void:
+	for wall in map.low_walls:
+		placement.occupy(wall)
 	for type in GameIds.RESOURCES:
 		var positions := map.materials_nodes if type == GameIds.MATERIALS else map.aether_nodes
 		var amount := catalog.rules.materials_node_amount if type == GameIds.MATERIALS else catalog.rules.aether_node_amount
@@ -256,6 +260,7 @@ func _nearest_node(from: Vector2, type: StringName) -> ResourceNode:
 func _on_unit_died(unit: GameUnit) -> void:
 	units.erase(unit)
 	harvest.forget(unit)
+	cover.release(unit)
 	abilities.forget(unit)
 	ledger.population.remove(unit.entity_id)
 	unit_died.emit(unit)

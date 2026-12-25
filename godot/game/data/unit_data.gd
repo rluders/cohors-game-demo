@@ -50,6 +50,16 @@ func is_worker() -> bool:
 	return kind == Kind.WORKER
 
 
+## Only people on foot are low enough for the walls.
+func takes_cover() -> bool:
+	return kind in [Kind.WORKER, Kind.SOLDIER]
+
+
+## Direct shots are; blasts, indirect fire and blows are not.
+func is_stopped_by_cover() -> bool:
+	return fire_policy == FirePolicy.DIRECT and blast_radius == 0.0
+
+
 func is_repairable() -> bool:
 	return kind == Kind.VEHICLE
 

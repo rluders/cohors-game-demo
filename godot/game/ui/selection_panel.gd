@@ -153,7 +153,9 @@ func _state_of(entity: BaseEntity) -> String:
 		var load := _world.harvest.carried(entity)
 		return "Carrying %d %s" % [load, String(_world.harvest.carried_type(entity)).capitalize()] if load > 0 else "Worker"
 	var effect := _world.abilities.effect_on(entity)
-	return effect.display_name if effect != null else entity.data.weapon_name
+	if effect != null:
+		return effect.display_name
+	return entity.data.weapon_name + (", in cover" if entity.brain.is_in_cover() else "")
 
 
 func _show_group(selected: Array[BaseEntity]) -> void:

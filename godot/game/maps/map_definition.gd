@@ -11,6 +11,9 @@ extends Resource
 ## Impassable, opaque terrain.
 @export var ridges: Array[Rect2i]
 @export var ridge_height: float = 4.0
+## One cell thick: ground units go around them, everyone sees and shoots over them (GDD: Cover).
+@export var low_walls: Array[Rect2i]
+@export var low_wall_height: float = 1.2
 ## Headquarters centre of each team, by team id.
 @export var starts: PackedVector2Array
 @export var materials_nodes: PackedVector2Array

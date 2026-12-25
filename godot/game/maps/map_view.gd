@@ -34,6 +34,7 @@ func build(map: MapDefinition) -> void:
 	_build_ground()
 	_build_ridges()
 	_build_pads()
+	_build_low_walls()
 	_scatter_shore()
 	_scatter_loose()
 	_plant_trees()
@@ -73,6 +74,8 @@ func _build_ground() -> void:
 				color = VisualRegistry.TEXTURE_COLORS[&"shallows"].lerp(VisualRegistry.TEXTURE_COLORS[&"water"], clampf(-shore / 5.0, 0, 1))
 			elif ridge <= 0.0:
 				color = VisualRegistry.TEXTURE_COLORS[&"gravel"].lightened(0.12 * _broad_noise(at))
+			elif _distance(at, _map.low_walls) <= 0.0:
+				color = Color("c9c0a8")
 			elif shore < 2.0:
 				color = VisualRegistry.TEXTURE_COLORS[&"sand"]
 			plan.set_pixel(x, y, color)
@@ -126,6 +129,22 @@ func _build_pads() -> void:
 		var center := Rect2(area).get_center()
 		pad.position = Vector3(center.x, 0.03, center.y)
 		add_child(pad)
+
+
+# Broken courses of ancient stone, one block per metre.
+func _build_low_walls() -> void:
+	for wall in _map.low_walls:
+		for y in range(wall.position.y, wall.end.y):
+			for x in range(wall.position.x, wall.end.x):
+				var box := BoxMesh.new()
+				var height := _map.low_wall_height * _random.randf_range(0.85, 1.12)
+				box.size = Vector3(1, height, 1) * Vector3(_random.randf_range(0.86, 1.0), 1, _random.randf_range(0.86, 1.0))
+				var block := MeshInstance3D.new()
+				block.mesh = box
+				block.material_override = VisualRegistry.surface(&"ancient", 2.5)
+				block.position = Vector3(x + 0.5, height / 2.0 - 0.05, y + 0.5)
+				block.rotation.y = _random.randf_range(-0.07, 0.07)
+				add_child(block)
 
 
 # Low rocks in the water along the shore, away from the places where ships are launched.
@@ -224,7 +243,7 @@ func _random_point() -> Vector2:
 
 # Open ground without traffic: not water, ridge, base, deposit or objective.
 func _is_open(at: Vector2) -> bool:
-	return _distance(at, _map.water) > 1.5 and _distance(at, _map.ridges) > 0.3 and _distance(at, _map.coastal_pads) > 0.5 and _wear(at) < 0.35
+	return _distance(at, _map.water) > 1.5 and _distance(at, _map.ridges) > 0.3 and _distance(at, _map.low_walls) > 0.3 and _distance(at, _map.coastal_pads) > 0.5 and _wear(at) < 0.35
 
 
 # 1 where feet have worn the ground: around bases, deposits and the Rift Site.

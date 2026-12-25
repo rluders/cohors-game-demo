@@ -14,7 +14,8 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 GDD = PROJECT.parent / "website" / "content" / "game-design"
 CONTENT = PROJECT / "content"
-RULE_PAGES = ["systems/economy.mdx", "systems/construction.mdx", "systems/production.mdx", "systems/rift-site.mdx"]
+RULE_PAGES = ["systems/economy.mdx", "systems/construction.mdx", "systems/production.mdx", "systems/rift-site.mdx",
+              "systems/combat-model.mdx"]
 
 FACTIONS = {"Dominion": "dominion", "Clans": "clans"}
 DOMAINS = {"Ground": "ground", "Naval": "water", "Air": "air"}
@@ -215,6 +216,8 @@ def rules() -> dict:
     values = {}
     for page in RULE_PAGES:
         for rows in tables(page):
+            if "Key" not in rows[0]:
+                continue  # the damage matrix
             for row in rows:
                 key = code(row["Key"])
                 if key not in kinds or key in values:
@@ -229,7 +232,7 @@ def rules() -> dict:
 
 
 def damage_matrix() -> dict:
-    (rows,) = tables("systems/combat-model.mdx")
+    (rows,) = [t for t in tables("systems/combat-model.mdx") if "Key" not in t[0]]
     corner = next(iter(rows[0]))
     armors = [key for key in rows[0] if key != corner]
     names = lambda values: Raw("PackedStringArray(%s)" % ", ".join(f'"{v}"' for v in values))

@@ -25,6 +25,10 @@ extends Resource
 @export var repair_health_per_second: int
 @export var repair_health_per_material: int
 
+@export_group("Cover")
+@export var cover_damage_percent: int
+@export var cover_search_radius: float
+
 @export_group("Production")
 @export var production_queue_size: int
 @export var production_refund_percent: int

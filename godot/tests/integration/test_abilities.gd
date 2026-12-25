@@ -29,9 +29,10 @@ func _pace(unit: GameUnit) -> float:
 
 
 func test_the_effect_and_its_aftermath_leave_no_trace() -> void:
-	var units := _warriors(1)
+	# A lane without walls, long enough for the whole run.
+	var units := _one(&"warrior", 1, Vector2(60, 118))
 	var speed := units[0].data.speed
-	_fixture.give(units[0], UnitOrder.Type.MOVE, FIELD + Vector2(60, 0))
+	_fixture.give(units[0], UnitOrder.Type.MOVE, Vector2(130, 118))
 	_fixture.run(1)
 	assert_float(_pace(units[0])).is_equal_approx(speed, 0.1)
 	assert_str(_world.abilities.use(units)).is_empty()

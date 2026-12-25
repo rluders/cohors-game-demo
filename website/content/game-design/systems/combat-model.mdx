@@ -64,6 +64,26 @@ A blast hurts every enemy on the weapon's layers within its radius, falling line
 
 **Decision:** ridges, ancient walls and wreckage block direct fire. Player-built structures do **not** in this slice. A building would otherwise block shots at itself, and bases would become accidental fortresses before that has been designed. Revisit after the first playtest.
 
+## Cover
+
+Low walls stand where fights are expected ([Rift Basin](/docs/maps/rift-basin#layout)). Units walk around them; everyone sees and shoots over them.
+
+![Infantry fires from behind a low wall at an Annihilator](/screenshots/cover.webp)
+
+- Workers and soldiers behind a wall take less damage from **direct** fire that crosses it. How much of the body a shot can reach decides how much gets through.
+- Cover has a direction. A shot from the flank or from behind does full damage, and so does one from an aircraft or from right across the wall.
+- Blasts, indirect fire, abilities and melee ignore cover. Siege weapons and flanking are the answers to a defended wall.
+- Riflemen use it by themselves: idle or on an attack-move, one that has an enemy in range goes to the nearest free place behind a wall from which it can still fire, one soldier per metre. When the enemy comes around the wall, it looks for another place. Units that hold position, or were told to move or to attack a target, do as they were told.
+
+### Cover rules (game data)
+
+| Rule | Key | Value |
+|---|---|---:|
+| Damage of a shot at a fully covered target, in percent | `cover_damage_percent` | 50 |
+| How far a soldier goes for a place in cover, in metres | `cover_search_radius` | 6 |
+
+The values are provisional. Cohors answers how exposed a target is; the rest is game code until Cohors can [find places in cover](https://github.com/rluders/cohors/issues/452) itself.
+
 ## Target acquisition
 
 An idle unit takes the nearest valid target inside its acquisition distance and may chase up to its leash, then returns. Priority:
@@ -101,6 +121,8 @@ All of this is implemented.
 - The game reproduces every row of the time-to-kill table on the stat page.
 - A Marksman behind a ridge does not fire; a Colossus in the same place does if a teammate sees the target.
 - An Interceptor never damages ground; a Heavy Tank never damages aircraft.
+- A wall halves the damage of a rifle from the front and changes nothing from the flank.
+- Two soldiers never take the same place in cover.
 - Blasts never hurt the shooter's team.
 
 ## What to measure in playtests

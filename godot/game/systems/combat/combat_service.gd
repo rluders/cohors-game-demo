@@ -39,7 +39,8 @@ func _process(_delta: float) -> void:
 func create_weapon(data: UnitData) -> AttackComponent:
 	var weapon: AttackComponent
 	if data.delivery == UnitData.Delivery.INSTANT:
-		weapon = AttackComponent.new()
+		weapon = InstantWeapon.new()
+		weapon.combat = self
 	else:
 		var ranged := ProjectileAttackComponent.new()
 		ranged.projectile = _projectile_of(data)
@@ -115,6 +116,11 @@ func hit(target: BaseEntity, amount: int, source: int, damage_type: StringName) 
 	_apply(target.entity_id, amount, source, damage_type, DamageableComponent.DamageSource.ABILITY)
 
 
+## The hit of an instant weapon.
+func strike(attacker: GameUnit, target: BaseEntity) -> int:
+	return _apply(target.entity_id, attacker.weapon.damage, attacker.entity_id, attacker.data.damage_type, DamageableComponent.DamageSource.ATTACK)
+
+
 func _publish_targets(units: Array[GameUnit], buildings: Array[GameBuilding]) -> void:
 	var ids := PackedInt64Array()
 	var positions := PackedVector3Array()
@@ -153,6 +159,10 @@ func _apply(target: int, amount: int, source: int, damage_type: StringName, kind
 		return 0
 	if entity is GameBuilding:
 		amount = _world.upgrades.against_structure(source, amount)
+	elif entity is GameUnit and kind in [DamageableComponent.DamageSource.ATTACK, DamageableComponent.DamageSource.PROJECTILE]:
+		var shooter := _world.registry.resolve(source) as GameUnit
+		if shooter != null and shooter.data.is_stopped_by_cover():
+			amount = _world.cover.reduce(amount, shooter, entity)
 	var applied: int = entity.health.apply_damage(amount, source, damage_type, kind)
 	if applied > 0 and entity is GameUnit:
 		feed.notify_attacked(target, source)

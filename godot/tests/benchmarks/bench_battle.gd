@@ -7,6 +7,8 @@ const AETHER_WORTH := 2
 const LIMIT_SECONDS := 120
 const SPACING := 1.6
 const RANK := 8
+## The middle of a field without low walls.
+const FIELD := Vector2(96, 119)
 ## Name -> [Dominion army, Clan army].
 const BATTLES := {
 	"First contact": [{&"infantry": 4, &"marksman": 3}, {&"warrior": 5, &"annihilator": 1}],
@@ -51,9 +53,9 @@ func _fight(armies: Array, swapped: bool) -> Dictionary:
 		for id: StringName in armies[side]:
 			for i in armies[side][id]:
 				var data := world.catalog.unit(id)
-				var at := Vector2(96 + direction * (13 + place / RANK * SPACING * 2.0), 108 + (place % RANK - RANK / 2.0) * SPACING * 1.5)
+				var at := FIELD + Vector2(direction * (13 + place / RANK * SPACING * 2.0), (place % RANK - RANK / 2.0) * SPACING * 1.5)
 				var unit := world.spawn_unit(data, teams[side], world.navigation.nearest_free(GameIds.GROUND, at))
-				unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, Vector2(96 - direction * 10, 108)))
+				unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, FIELD - Vector2(direction * 10, 0)))
 				fighters[side].append(unit)
 				price[side] += _price(data)
 				place += 1
@@ -65,7 +67,7 @@ func _fight(armies: Array, swapped: bool) -> Dictionary:
 			fighters[side] = fighters[side].filter(func(u: GameUnit) -> bool: return u.is_alive())
 			for unit: GameUnit in fighters[side]:
 				if unit.brain.is_idle():
-					unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, Vector2(96, 108)))
+					unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, FIELD))
 		seconds += 1
 	var left := [_left(fighters[0]) / price[0], _left(fighters[1]) / price[1]]
 	world.free()

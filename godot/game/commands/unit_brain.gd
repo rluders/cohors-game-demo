@@ -8,6 +8,8 @@ const REPATH_TICKS := 10
 ## A chased target must move this far before a new path is requested.
 const REPATH_DISTANCE := 1.0
 const APPROACH_GAP := 0.7
+## A soldier in a fight looks again whether its place protects it this often.
+const COVER_TICKS := 15
 
 signal order_changed
 
@@ -24,6 +26,8 @@ var _mode_pending := false
 var _structure: GameBuilding
 var _last_seen := Vector2.INF
 var _repair_health := 0.0
+# The place behind a wall the unit goes to or stands on.
+var _cover := Vector2.INF
 
 
 func _init(unit: GameUnit, world: MatchWorld) -> void:
@@ -31,6 +35,10 @@ func _init(unit: GameUnit, world: MatchWorld) -> void:
 	_world = world
 	_unit.weapon.acquisition_move_requested.connect(_on_chase)
 	_unit.weapon.acquisition_stopped.connect(func() -> void: _halt())
+
+
+func is_in_cover() -> bool:
+	return _cover != Vector2.INF and _unit.ground().distance_to(_cover) < 0.5
 
 
 func is_idle() -> bool:
@@ -101,6 +109,7 @@ func tick() -> void:
 	if _mode_pending:
 		_apply_order_mode()
 	if order == null:
+		_use_cover(_unit.weapon.get_acquired_target())
 		_engage_structures(_unit.data.acquisition_radius)
 		return
 	match order.type:
@@ -132,6 +141,7 @@ func _begin(new_order: UnitOrder) -> void:
 	_last_seen = Vector2.INF
 	_path_goal = Vector2.INF
 	_repair_health = 0.0
+	_leave_cover()
 	_unit.stop()
 	_apply_stance()
 	if order != null:
@@ -176,6 +186,8 @@ func _on_chase(point: Vector2, _target: Node) -> void:
 
 func _tick_attack_move() -> void:
 	var enemy := _unit.weapon.get_acquired_target()
+	if _use_cover(enemy):
+		return
 	if enemy != null:
 		_structure = null
 		# In range: stand and fire. Out of range: Cohors asks for the chase through _on_chase.
@@ -207,6 +219,27 @@ func _tick_attack() -> void:
 		return
 	_last_seen = order.target.ground()
 	_engage(order.target)
+
+
+# In a fight a rifleman looks for a place behind a wall and fires from there. True while it has one.
+func _use_cover(target: Node) -> bool:
+	var enemy := target as GameUnit
+	if enemy == null or not _unit.data.takes_cover() or _unit.data.fire_policy != UnitData.FirePolicy.DIRECT or not enemy.data.is_stopped_by_cover() \
+			or not _unit.weapon.target_in_range(enemy):
+		_leave_cover()
+		return false
+	if (_tick + _unit.entity_id) % COVER_TICKS == 0 and not (_cover != Vector2.INF and _world.cover.protects(_cover, _unit, enemy)):
+		_cover = _world.cover.take_place(_unit, enemy)
+		if _cover != Vector2.INF:
+			_travel(_cover)
+	return _cover != Vector2.INF
+
+
+func _leave_cover() -> void:
+	if _cover != Vector2.INF:
+		_cover = Vector2.INF
+		_path_goal = Vector2.INF
+		_world.cover.release(_unit)
 
 
 # Closes in until the ability can be used, uses it, and is done.

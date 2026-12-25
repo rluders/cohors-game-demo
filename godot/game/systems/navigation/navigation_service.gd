@@ -115,6 +115,7 @@ func _create_backend(domain: StringName) -> Node:
 		GameIds.GROUND:
 			_fill(blocked, _map.water, 1)
 			_fill(blocked, _map.ridges, 1)
+			_fill(blocked, _map.low_walls, 1)
 		GameIds.WATER:
 			blocked.fill(1)
 			_fill(blocked, _map.water, 0)

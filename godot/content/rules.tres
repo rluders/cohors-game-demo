@@ -35,3 +35,5 @@ rift_neutralize_rate = 4
 rift_decay_rate = 1
 rift_grant_amount = 10
 rift_grant_seconds = 10
+cover_damage_percent = 50
+cover_search_radius = 6.0
