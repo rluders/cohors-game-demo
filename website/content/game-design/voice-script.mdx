@@ -1,0 +1,310 @@
+---
+title: Voice Script
+description: "Every voice line to record: announcers and unit responses, with direction, mood and file names."
+---
+
+**Purpose.** Give voice actors everything they need to record without a call: who speaks, how they sound, what they say and where the line plays.
+
+**Status.** Written; no recordings exist. Lines may change after the first listening test. Events and buses are on the [Audio](/docs/game-design/audio) page; the announcers are described in [Commanders](/docs/game-design/factions/commanders).
+
+## How the lines are used
+
+| Kind | Event | Plays when | Variants |
+|---|---|---|---:|
+| Select | `voice_<unit>_select` | The player selects the unit or a group led by it | 3 |
+| Move | `voice_<unit>_order` | The player gives a move or work order | 3 |
+| Attack | `voice_<unit>_attack` | The player gives an attack order | 3 |
+| Annoyed | `voice_<unit>_annoyed` | The player selects the same unit five times within 3 s; lines play in order, then start again | 4 |
+| Announcer | `announcer_<faction>_<alert>` | An [alert](/docs/game-design/interface/feedback-and-accessibility#alerts) appears, and at victory and defeat | 2 |
+
+A group answers with one voice, the unit the player clicked first. A line never repeats twice in a row.
+
+## Tone rules
+
+1. **Alerts are facts.** Announcer alerts are six words or fewer, say something the player can act on, and are never jokes. The text on screen is the same for both factions, so nothing depends on hearing the voice.
+2. **Units have character, briefly.** Responses are two to six words, so the player can click again within a second.
+3. **Jokes only in Annoyed lines.** They are a reward for players who click too often. They may break the fourth wall, never the rules: no insults to the player, no real-world politics, no slurs, nothing a twelve-year-old should not hear.
+4. **Original lines only.** The nods below borrow a tradition of the genre, never a quote, a catchphrase or a character.
+5. **No cloned voices.** Every voice is a person who agreed to record it, or a synthetic voice that imitates no one.
+
+### Nods to the classics
+
+The genre has habits players love. These lines keep the habit and write their own words.
+
+| Tradition | Started or made famous by | Where it shows here |
+|---|---|---|
+| Units grow annoyed when clicked again and again | Warcraft II (1995) and later Blizzard RTS | Every unit's Annoyed lines |
+| A calm, neutral announcer reports the base | Command & Conquer (1995) | Marshal Varn's report style |
+| Units answer like soldiers on a radio | StarCraft (1998) | Every Dominion unit; the radio filter |
+| A worker who is clearly underpaid | Warcraft's peasants and peons | Engineer and Builder Annoyed lines |
+| A big machine that talks back slowly | Tank and walker units of the 1990s | Heavy Tank and Colossus |
+| A character who knows it is in a game | Annoyed lines of many RTS games | One line per faction, marked *(4th wall)* |
+
+## Recording
+
+- WAV, 48 kHz, 24-bit, mono, a quiet room, 20–30 cm from the microphone. Leave half a second of silence before and after.
+- Three takes of each line, varied: neutral, more energy, less energy.
+- File name: `<faction>_<role>_<line-id>_take<N>.wav`, for example `dom_infantry_select-01_take2.wav`. Faction is `dom` or `cln`; role is the unit's short name or `announcer`.
+- Record the plain voice. The radio sound of the Dominion and the deeper Clan voices are added afterwards (see the voice processing issue on GitHub). Do not imitate a radio with your mouth.
+- Shouting is fine; clipping is not. Back off the microphone for loud lines.
+
+## Human Dominion
+
+**Faction voice.** Professional soldiers of an expedition far from home. Clipped, calm under fire, dry humour. Every Dominion response is heard through a field radio.
+
+### Marshal Ilse Varn (announcer)
+
+**Direction.** Fifties, low and even. Chief of operations reading a report. Never raises her voice, not even at defeat. A touch of warmth only at victory.
+
+| Alert | Line ID | Line 1 | Line 2 |
+|---|---|---|---|
+| Units under attack | `units-attacked` | "Contact. Our units are engaged." | "Units under fire." |
+| Base under attack | `base-attacked` | "Contact at the perimeter." | "The base is under attack." |
+| Building completed | `building-done` | "Construction complete." | "Structure ready." |
+| Unit ready | `unit-ready` | "Unit ready." | "Reinforcements available." |
+| Storage full | `storage-full` | "Stores at capacity." | "Storage full. Spend or build." |
+| Not enough Materials | `no-materials` | "Insufficient Materials." | "We need more Materials." |
+| Not enough Aether | `no-aether` | "Insufficient Aether." | "Aether reserves too low." |
+| Queue full | `queue-full` | "Production queue full." | "Queue at capacity." |
+| Cannot build there | `cannot-build` | "Unable to build there." | "Site unsuitable." |
+| Rift Site captured | `rift-captured` | "Rift contained. Drawing Aether." | "Rift Site secured." |
+| Rift Site lost | `rift-lost` | "We have lost the Rift." | "Rift Site lost." |
+| Rift Site held by the enemy | `rift-enemy` | "The enemy holds the Rift." | "Hostiles control the Rift Site." |
+| Victory | `victory` | "Objective secured. Well commanded." | "The field is ours, Commander." |
+| Defeat | `defeat` | "We are overrun. Fall back." | "Mission failed. Withdraw." |
+
+### Engineer
+
+**Direction.** Thirties, practical, a little tired, proud of the work. Talks like someone who has fixed this exact thing a hundred times.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Engineer." | "Tools ready." | "What needs fixing?" |
+| Move | "On my way." | "I'll get it built." | "Copy, heading out." |
+| Attack | "I'm not armed for this!" | "With a wrench? Fine." | "Doing my best here." |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "Still here. Still working." |
+| 2 | "I measure twice. You click twelve times." |
+| 3 | "Is this about the overtime form?" |
+| 4 | "Somebody upstairs has a very busy finger." *(4th wall)* |
+
+### Infantry
+
+**Direction.** Twenties, eager, by the book. The voice of a soldier who believes the briefing.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Infantry, ready." | "Awaiting orders." | "Squad here." |
+| Move | "Moving." | "Copy that." | "On the move." |
+| Attack | "Engaging!" | "Weapons free!" | "Open fire!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "Yes, sir. Still ready, sir." |
+| 2 | "Is this a drill?" |
+| 3 | "My helmet is not a button, sir." |
+| 4 | "Permission to be selected less?" |
+
+### Marksman
+
+**Direction.** Any age, quiet, close to the microphone. Speaks as if the target could hear. Never hurries.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Marksman." | "Eyes on." | "I see them." |
+| Move | "Relocating." | "Finding a line." | "Moving quiet." |
+| Attack | "Target acquired." | "One shot." | "Taking the shot." |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "You're in my sight line." |
+| 2 | "Breathe in. Breathe out. Stop clicking." |
+| 3 | "I can hit a Roc at eight hundred metres. I can't hit snooze." |
+| 4 | "I was aiming. You moved my whole screen." *(4th wall)* |
+
+### Heavy Tank
+
+**Direction.** A crew of three, heard as the commander. Forties, gravel, unhurried, the engine always under him. The tank is "she".
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Heavy armour." | "She's warmed up." | "Tank crew, ready." |
+| Move | "Rolling out." | "Treads moving." | "Give her a minute." |
+| Attack | "Main gun, fire!" | "Breaching!" | "Flatten it." |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "We heard you the first time." |
+| 2 | "Sixty tonnes. Doesn't turn on a coin." |
+| 3 | "Driver says one more click and he's walking." |
+| 4 | "She doesn't like being poked." |
+
+### Aegis Patrol Cutter
+
+**Direction.** Thirties, a naval officer on the bridge. Crisp, slightly formal, enjoys nautical words.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Cutter on station." | "Bridge here." | "Aegis, standing by." |
+| Move | "Setting course." | "Full ahead." | "Aye, underway." |
+| Attack | "Guns, engage!" | "Hostile vessel, fire!" | "Keep the range!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "Bridge acknowledges. Again." |
+| 2 | "Captain, the crew is getting seasick." |
+| 3 | "We can't go on land. We checked." |
+| 4 | "Request permission to drop anchor and nap." |
+
+### Vanguard Interceptor
+
+**Direction.** Late twenties, pilot, confident to the edge of cocky, laughs easily. Wind and engine behind the voice.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Vanguard here." | "Sky's clear." | "Ready to fly." |
+| Move | "Wheels up." | "On vector." | "Banking now." |
+| Attack | "Bird in my sights!" | "Splash one coming!" | "Engaging bandit!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "I only shoot things that fly, Commander." |
+| 2 | "Ground war? Not my department." |
+| 3 | "Is that a Roc? No. It's your cursor." |
+| 4 | "Tower, the commander is spinning me in circles." |
+
+## Orc Clans
+
+**Faction voice.** Warriors and makers who bind Aether into iron, stone and themselves. Loud, open air, chest voice, laughter in danger. Never stupid: proud, practical and quick. Avoid caricature grunting; growls are seasoning, not words.
+
+### Warcaller Gharra Ashtusk (announcer)
+
+**Direction.** Forties, big voice, a war leader enjoying herself. Calls to the pack: the threat, then a dare. Laughs at bad news, roars at good news.
+
+| Alert | Line ID | Line 1 | Line 2 |
+|---|---|---|---|
+| Units under attack | `units-attacked` | "Our warriors fight! Help them!" | "Blood in the field!" |
+| Base under attack | `base-attacked` | "They bite at our walls!" | "Enemies at the hall!" |
+| Building completed | `building-done` | "It stands!" | "Built strong. Built ours." |
+| Unit ready | `unit-ready` | "Another joins the pack." | "Ready for war!" |
+| Storage full | `storage-full` | "The stores burst! Spend!" | "No more room! Build or spend!" |
+| Not enough Materials | `no-materials` | "More Materials! Dig!" | "Not enough Materials." |
+| Not enough Aether | `no-aether` | "The Aether runs thin!" | "Not enough Aether." |
+| Queue full | `queue-full` | "The forge is full!" | "Too many orders! Wait!" |
+| Cannot build there | `cannot-build` | "Not there. Choose again." | "That ground won't hold." |
+| Rift Site captured | `rift-captured` | "The Rift is ours. Drink deep!" | "We hold the Rift!" |
+| Rift Site lost | `rift-lost` | "They took the Rift! Take it back!" | "The Rift slips away!" |
+| Rift Site held by the enemy | `rift-enemy` | "The enemy drinks our Aether!" | "They hold the Rift!" |
+| Victory | `victory` | "Their hall is ash. Sing!" | "Victory! Tell the clans!" |
+| Defeat | `defeat` | "We fall… but we remember." | "Scatter! Live to fight again!" |
+
+### Builder
+
+**Direction.** Any age, strong, busy, a little grumpy, very good at the job. Speaks between hammer blows.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Builder." | "Hands ready." | "What we making?" |
+| Move | "Going." | "I'll build it." | "Hammer's coming." |
+| Attack | "I build, I don't fight!" | "Fine! Hammer time!" | "You sure, boss?" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "Still building. Still here." |
+| 2 | "Every click is a nail I'm not hitting." |
+| 3 | "You want a hall or a hug?" |
+| 4 | "My union hears about this." |
+
+### Warrior
+
+**Direction.** Young, huge, happy to fight. Laughs a lot. The shout of someone who loves the first charge.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Warrior!" | "Point me at them." | "Who do I hit?" |
+| Move | "Moving!" | "Yes, Warcaller!" | "Out of my way!" |
+| Attack | "For the clans!" | "Smash them!" | "Ha! Fight me!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "Hit me again. Go on." |
+| 2 | "You click like a little Dominion man." |
+| 3 | "I'm warm now. Ready to fight anything." |
+| 4 | "If you keep poking, I start poking back." |
+
+### Annihilator
+
+**Direction.** Older, scarred, slow and deep. A hunter of machines who has seen many explode. Pleased by destruction, never loud about it.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Annihilator." | "Show me iron." | "Something to break?" |
+| Move | "Moving the gun." | "Slow and sure." | "I'll find a place." |
+| Attack | "Burn the metal." | "Crack the shell." | "Bring it down." |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "The cannon is heavy. You are not helping." |
+| 2 | "I break tanks. Don't make me break the mouse." *(4th wall)* |
+| 3 | "My gun has a name. It is 'Stop'." |
+| 4 | "Patience. Machines fall when they fall." |
+
+### Colossus
+
+**Direction.** The driver inside a walking fortress. Booming, very slow, enjoys the size. Each line has a beat of silence before it, as if the machine needed time to turn.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Colossus… wakes." | "Big one here." | "The ground shakes." |
+| Move | "Walking." | "Step… by step." | "Make way!" |
+| Attack | "Crush the walls!" | "Bring it down!" | "Nothing stands!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "I… heard… you." |
+| 2 | "Everything is small from up here. Even your click." |
+| 3 | "Turning this thing takes a whole season." |
+| 4 | "Step on the Builder one more time and he quits." |
+
+### Reefbreaker War Barge
+
+**Direction.** A barge captain. Weathered, jolly, sea shanty in the voice. Shouts over waves.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Reefbreaker!" | "The barge is ready." | "Who wants a swim?" |
+| Move | "Row!" | "Out to sea!" | "Riding the waves!" |
+| Attack | "Ram them!" | "Sink the ship!" | "Break the shore!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "The sea is big. Your clicks are bigger." |
+| 2 | "Careful, boss, the barge gets seasick too." |
+| 3 | "Somebody bring a bucket." |
+| 4 | "We row. We sing. You stop clicking." |
+
+### Storm Roc
+
+**Direction.** The rider, with the bird. The rider is wild and joyful, shouting over wind. Each line can carry a short bird cry, recorded separately as `cln_roc_cry_take<N>.wav`.
+
+| Kind | Line 1 | Line 2 | Line 3 |
+|---|---|---|---|
+| Select | "Storm Roc!" *(cry)* | "We fly!" | "The sky is ours!" |
+| Move | "Wings up!" | "Ride the storm!" | "Higher!" |
+| Attack | "Dive!" *(cry)* | "From the clouds!" | "Strike them!" |
+
+| Annoyed | Line |
+|---|---|
+| 1 | "She bites, you know." |
+| 2 | "Don't touch the feathers." |
+| 3 | "The Roc wants to know if you are food." |
+| 4 | "Up here, your clicks sound like thunder." *(cry)* |
+
+## Acceptance criteria
+
+- A listener tells the two factions apart from one select line each.
+- Every line fits in 2 s, except the announcer's victory and defeat lines (4 s).
+- Annoyed lines are heard only after five quick selections, and never during an alert.
+- Every file has its actor, consent and licence recorded in its manifest.

@@ -37,7 +37,8 @@ File names are `<event>_<variant>.ogg`.
 | `ui_click`, `ui_refused` | Interface | 1 | Button pressed; action refused | Done |
 | `ui_place` | Interface | 1 | Building placed | Done |
 | `ui_alert`, `ui_news` | Interface | 1 | A warning or good news appears, until the announcer speaks | Done |
-| `voice_<unit>_select`, `voice_<unit>_order` | Responses | 3 | Unit selected; order given | Silent |
+| `voice_<unit>_select`, `voice_<unit>_order`, `voice_<unit>_attack` | Responses | 3 | Unit selected; move or attack order given. Lines in the [Voice Script](/docs/game-design/voice-script) | Silent |
+| `voice_<unit>_annoyed` | Responses | 4 | The same unit selected five times within 3 s | Silent |
 | `weapon_<unit>_fire` | Combat | 3 | Attack fired | Done |
 | `impact_<damage type>` | Combat | 3 | Hit. One per damage type, not per weapon; `impact_deflected` when the armour stops most of it | Done |
 | `death_infantry`, `death_vehicle`, `collapse_<faction>` | Combat | 2 | Unit dies; building destroyed | Done |
@@ -71,7 +72,7 @@ An event finds its files by name, so a better recording replaces a sound without
 | Aether | Contained hum, sharp discharge | Growl, crackle, unstable pitch |
 | Voice | Radio, clipped | Open air, chest voice |
 
-Announcers are described in [Commanders](/docs/game-design/factions/commanders).
+Announcers are described in [Commanders](/docs/game-design/factions/commanders). Every line to record, with direction for the actors, is in the [Voice Script](/docs/game-design/voice-script).
 
 ## Acceptance criteria
 
