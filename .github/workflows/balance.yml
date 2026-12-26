@@ -1,0 +1,104 @@
+name: Balance matches
+
+# Plays the computer against itself, so that no one's own computer has to. Start it by hand, or push to a branch
+# named balance/<anything>.
+on:
+  push:
+    branches:
+      - "balance/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: balance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.8-stable
+  GODOT_SHA256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        level: [easy, normal, hard]
+        # The first match of each part. 2n and 2n + 1 share a start, so a part has an even number of them.
+        first: [300, 324, 348, 372]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore Godot from the cache
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot.zip
+          key: godot-${{ env.GODOT_VERSION }}-mono-${{ env.GODOT_SHA256 }}
+
+      - name: Download Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: >
+          curl --fail --location --retry 3 --silent --show-error --output ~/godot.zip
+          "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_mono_linux_x86_64.zip"
+
+      - name: Install Godot
+        run: |
+          echo "$GODOT_SHA256  $HOME/godot.zip" | sha256sum --check --strict -
+          unzip -q ~/godot.zip -d ~/godot
+          echo "GODOT=$(find ~/godot -maxdepth 2 -type f -name 'Godot_v*_mono_linux.x86_64')" >> "$GITHUB_ENV"
+
+      - name: Install the pinned Cohors
+        run: python3 godot/tools/sync_addons.py
+
+      - name: Build and import
+        working-directory: godot
+        run: |
+          dotnet build -v quiet
+          "$GODOT" --headless --import --path . > import.log 2>&1 || { tail -50 import.log; exit 1; }
+          if grep -A2 "SCRIPT ERROR" import.log; then exit 1; fi
+
+      - name: Play
+        working-directory: godot
+        env:
+          LEVEL: ${{ matrix.level }}
+          FIRST: ${{ matrix.first }}
+          MATCH_JOBS: "4"
+        run: |
+          set -o pipefail
+          mkdir results
+          python3 tools/play_matches.py "$FIRST" "$((FIRST + 23))" "$LEVEL" "$LEVEL" | tee "results/$LEVEL-$FIRST.txt"
+
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matches-${{ matrix.level }}-${{ matrix.first }}
+          path: godot/results
+
+  sum:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+          merge-multiple: true
+      - name: Count
+        run: |
+          for level in easy normal hard; do
+            echo "- $level: $(python3 godot/tools/play_matches.py --sum results/$level-*.txt)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
