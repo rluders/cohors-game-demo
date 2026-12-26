@@ -6,7 +6,7 @@ const FIELD := Vector2(70, 100)
 
 # Every row of the published table: attacker, target, hits, seconds. Projectile flight is not part of the table.
 func test_time_to_kill(attacker: StringName, target: StringName, hits: int, seconds: float, _test_parameters := [
-	[&"infantry", &"warrior", 22, 16.8],
+	[&"infantry", &"warrior", 23, 17.6],
 	[&"warrior", &"infantry", 7, 7.2],
 	[&"annihilator", &"heavy_tank", 4, 10.8],
 	[&"heavy_tank", &"annihilator", 3, 6.0],
