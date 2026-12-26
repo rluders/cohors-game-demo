@@ -42,6 +42,7 @@ func setup(world: MatchWorld) -> void:
 	world.unit_spawned.connect(_watch)
 	world.combat.presenter.effect.connect(_on_projectile)
 	world.unit_died.connect(_on_unit_died)
+	world.unit_downed.connect(func(unit: GameUnit) -> void: _bleed(unit.global_position))
 	world.building_destroyed.connect(func(building: GameBuilding) -> void:
 		var radius := building.data.footprint.x * 0.45
 		_explode(building.global_position, radius, 0.0)
@@ -113,7 +114,7 @@ func _on_unit_died(unit: GameUnit) -> void:
 		_explode(_position_of(unit), unit.data.radius * 1.1, NAN if unit.data.domain == &"air" else 0.0)
 		if unit.data.domain != &"water":
 			_scatter(_position_of(unit), unit.data.radius, unit.data.faction)
-	else:
+	elif unit.downed == null:
 		_bleed(unit.global_position)
 
 

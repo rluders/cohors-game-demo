@@ -4,6 +4,9 @@ extends UnitEntity
 ## the UnitBrain decides what it does next.
 
 signal died(unit: GameUnit)
+## It is down, and dies unless a comrade helps in time.
+signal went_down(unit: GameUnit)
+signal rescued(unit: GameUnit)
 
 const TURN_SPEED := 10.0
 const STEP_HEIGHT := 0.11
@@ -12,6 +15,8 @@ const STEPS_PER_METRE := 2.6
 @export var data: UnitData
 
 var health: DamageableComponent
+## Null for everything that is destroyed at once.
+var downed: DownedComponent
 var weapon: AttackComponent
 var brain: UnitBrain
 ## Read by VisionManager: what an enemy remembers about this unit (MemoryService.kind_of).
@@ -39,7 +44,15 @@ func setup(owner_team: int, at: Vector2, world: MatchWorld) -> void:
 	health = EntityParts.add_health(root, data.max_health, data.armor_class, data.is_repairable(), world)
 	health.on_destroyed.connect(func() -> void: died.emit(self))
 	var selectable := EntityParts.add_selectable(self, root, data.radius * 1.3)
-	HealthBar.attach(self, health, selectable, VisualRegistry.unit_height(data) + 0.7, 1.2 + data.radius)
+	if data.kind == UnitData.Kind.SOLDIER:
+		downed = EntityParts.add_downed(root, health, world.catalog.rules)
+		downed.downed.connect(func(_source: int) -> void:
+			_lie(true)
+			went_down.emit(self))
+		downed.rescued.connect(func(_rescuer: int) -> void:
+			_lie(false)
+			rescued.emit(self))
+	HealthBar.attach(self, health, selectable, VisualRegistry.unit_height(data) + 0.7, 1.2 + data.radius, downed)
 	_effect = EffectMarker.attach(self, VisualRegistry.unit_height(data) + 1.7, data.radius * 1.3)
 	weapon = world.combat.create_weapon(data)
 	EntityParts.add_component(root, weapon, "Weapon")
@@ -56,8 +69,13 @@ func ground() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 
 
+## Neither dead nor down.
 func is_alive() -> bool:
-	return health.is_alive()
+	return health.is_alive() and not is_down()
+
+
+func is_down() -> bool:
+	return downed != null and downed.is_downed()
 
 
 ## Shows the status effect on the unit; null for none.
@@ -71,9 +89,18 @@ func go_to(point: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
+	_visual.rotation.x = lerp_angle(_visual.rotation.x, -PI / 2.0 if is_down() else 0.0, minf(1.0, TURN_SPEED * delta))
+	if is_down():
+		return
 	if mover != null and mover.facing.length_squared() > 0.01:
 		face(mover.facing, delta)
 	_step(delta)
+
+
+func _lie(value: bool) -> void:
+	for part in _visual.find_children("*", "Sprite3D", true, false):
+		if part is SpriteStandIn:
+			part.set_lying(value)
 
 
 # Stands in for a walking animation: people rise and fall with their steps.
@@ -92,7 +119,8 @@ func face(direction: Vector2, delta: float) -> void:
 
 
 func _on_command_issued(command: String, target: Variant, context: Dictionary) -> void:
-	brain.receive_command(StringName(command), target, context.get("policy", Command.POLICY_REPLACE))
+	if is_alive():
+		brain.receive_command(StringName(command), target, context.get("policy", Command.POLICY_REPLACE))
 
 
 static func _movement_profile_of(unit_data: UnitData) -> MovementProfile:

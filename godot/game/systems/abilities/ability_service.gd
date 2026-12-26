@@ -108,11 +108,16 @@ func hold_while(field: SuppressionBridge, id: StringName, enter: float, exit: fl
 	field.add_threshold(id, enter, exit, id)
 
 
-func forget(unit: GameUnit) -> void:
+## Takes the ability away from a unit that went down, with what it has just asked for; open() gives it back.
+func close(unit: GameUnit) -> void:
 	_runtime.remove_owner(unit.entity_id)
+	_requested.erase(unit.entity_id)
+
+
+func forget(unit: GameUnit) -> void:
+	close(unit)
 	_effects.entities_destroyed([unit.entity_id])
 	_attributes.remove_entities([unit.entity_id])
-	_requested.erase(unit.entity_id)
 
 
 func of(unit: GameUnit) -> AbilityData:

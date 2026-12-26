@@ -56,6 +56,21 @@ static func add_health(root: Node, maximum: int, armor: StringName, repairable: 
 	return health
 
 
+## Lets a soldier go down instead of dying (GDD: Downed soldiers). MatchWorld advances it.
+static func add_downed(root: Node, health: DamageableComponent, rules: RulesData) -> DownedComponent:
+	var downed := DownedComponent.new()
+	downed.damageable = health
+	downed.auto_step = false
+	downed.bleed_out_ticks = roundi(rules.downed_seconds * GameIds.TICKS_PER_SECOND)
+	downed.rescue_ticks = roundi(rules.rescue_seconds * GameIds.TICKS_PER_SECOND)
+	downed.rescue_health_share = rules.rescue_health_percent / 100.0
+	downed.rescue_range = rules.rescue_range
+	downed.finish_damage = -1
+	downed.counts_while_downed = false
+	add_component(root, downed, "Downed")
+	return downed
+
+
 ## Raises maximum and current health by the same amount. A DamageableComponent can only be set up again, at full
 ## health, so the damage taken so far is put back (Cohors issue in the capability map).
 static func raise_max_health(health: DamageableComponent, maximum: int) -> void:

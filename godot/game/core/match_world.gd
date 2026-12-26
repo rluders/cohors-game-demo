@@ -5,6 +5,8 @@ extends Node3D
 
 signal unit_spawned(unit: GameUnit)
 signal unit_died(unit: GameUnit)
+signal unit_downed(unit: GameUnit)
+signal unit_rescued(unit: GameUnit)
 signal building_completed(building: GameBuilding)
 signal building_destroyed(building: GameBuilding)
 signal entity_attacked(entity: BaseEntity)
@@ -22,7 +24,10 @@ const VISION_TICKS := 3
 var catalog: ContentCatalog
 var map: BattlefieldMap
 var factions := {}
+## The units that can act.
 var units: Array[GameUnit] = []
+## The soldiers who are down (GDD: Downed soldiers). They are in no other list, so nothing in the match counts on them.
+var fallen: Array[GameUnit] = []
 var buildings: Array[GameBuilding] = []
 var resource_nodes: Array[ResourceNode] = []
 
@@ -99,8 +104,8 @@ func _physics_process(_delta: float) -> void:
 		step()
 
 
-## One simulation tick. The order is part of the design: sight, suppression, orders, abilities, movement, combat, work,
-## objectives, result. Everything that has a clock is advanced from here, so a match plays the same at any frame rate.
+## One simulation tick. The order is part of the design: sight, suppression, orders, abilities, movement, combat, the
+## fallen, work, objectives, result. Everything that has a clock is advanced from here, so a match plays the same at any frame rate.
 func step() -> void:
 	_tick += 1
 	if _tick % VISION_TICKS == 1:
@@ -114,6 +119,8 @@ func step() -> void:
 	abilities.tick()
 	movement.step(1.0 / GameIds.TICKS_PER_SECOND)
 	combat.tick(units, buildings)
+	for unit in fallen.duplicate():
+		unit.downed.tick()
 	harvest.tick()
 	_depleted.map(_remove_node)
 	_depleted.clear()
@@ -134,6 +141,8 @@ func spawn_unit(data: UnitData, team: int, at: Vector2) -> GameUnit:
 	# Without an order it is idle, and an idle unit defends itself.
 	unit.brain.stop()
 	unit.died.connect(_on_unit_died)
+	unit.went_down.connect(_on_unit_downed)
+	unit.rescued.connect(_on_unit_rescued)
 	unit.health.on_damage.connect(func(_amount: int) -> void: entity_attacked.emit(unit))
 	unit_spawned.emit(unit)
 	return unit
@@ -264,9 +273,41 @@ func _nearest_node(from: Vector2, type: StringName) -> ResourceNode:
 	return best
 
 
+## The nearest comrade within `reach` who is down and whom nobody helps or is on the way to; null without one.
+func fallen_near(helper: GameUnit, reach: float) -> GameUnit:
+	var best: GameUnit
+	for unit in fallen:
+		var distance := unit.ground().distance_to(helper.ground())
+		if unit.team == helper.team and distance <= reach and (best == null or distance < best.ground().distance_to(helper.ground())) \
+				and not units.any(func(u: GameUnit) -> bool:
+					return u != helper and u.brain.order != null and u.brain.order.type == UnitOrder.Type.RESCUE and u.brain.order.target == unit):
+			best = unit
+	return best
+
+
+func _on_unit_downed(unit: GameUnit) -> void:
+	units.erase(unit)
+	fallen.append(unit)
+	unit.brain.stop()
+	cover.release(unit)
+	abilities.close(unit)
+	memory.report_loss(unit)
+	unit_downed.emit(unit)
+
+
+func _on_unit_rescued(unit: GameUnit) -> void:
+	fallen.erase(unit)
+	units.append(unit)
+	upgrades.catch_up(unit)
+	abilities.open(unit)
+	unit.brain.stop()
+	unit_rescued.emit(unit)
+
+
 func _on_unit_died(unit: GameUnit) -> void:
 	memory.report_death(unit)
 	units.erase(unit)
+	fallen.erase(unit)
 	harvest.forget(unit)
 	cover.release(unit)
 	abilities.forget(unit)

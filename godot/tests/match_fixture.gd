@@ -56,4 +56,12 @@ func give(target: GameUnit, type: UnitOrder.Type, at: Vector2) -> void:
 ## Removes the starting workers, so that only what a test adds acts.
 func clear_units() -> void:
 	for existing in world.units.duplicate():
-		existing.health.apply_damage(100000)
+		kill(existing)
+
+
+## Beyond rescue, soldiers too.
+static func kill(victim: GameUnit) -> void:
+	victim.health.apply_damage(100000)
+	if victim.is_down():
+		victim.downed.finish_damage = 0
+		victim.health.apply_damage(1)

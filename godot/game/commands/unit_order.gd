@@ -2,7 +2,7 @@ class_name UnitOrder
 extends RefCounted
 ## One thing a unit was told to do. `target` may be freed while the order runs; check it before use.
 
-enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR, ABILITY }
+enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR, ABILITY, RESCUE }
 
 var type: Type
 var point: Vector2

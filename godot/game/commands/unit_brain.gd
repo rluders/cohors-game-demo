@@ -10,6 +10,7 @@ const REPATH_DISTANCE := 1.0
 const APPROACH_GAP := 0.7
 ## A soldier in a fight looks again whether its place protects it this often.
 const COVER_TICKS := 15
+const RESCUE_SCAN_TICKS := 10
 
 signal order_changed
 
@@ -99,6 +100,8 @@ func order_for(target: Node3D) -> UnitOrder:
 	if target is GameUnit and target != _unit:
 		if target.team != _unit.team:
 			return UnitOrder.on_target(UnitOrder.Type.ATTACK, target)
+		if target.is_down() and _can_rescue():
+			return UnitOrder.on_target(UnitOrder.Type.RESCUE, target)
 		if worker and target.data.is_repairable() and target.health.current_health < target.health.max_health:
 			return UnitOrder.on_target(UnitOrder.Type.REPAIR, target)
 	return _beside(target)
@@ -110,7 +113,8 @@ func tick() -> void:
 		_apply_order_mode()
 	if order == null:
 		_use_cover(_unit.weapon.get_acquired_target())
-		_engage_structures(_unit.data.acquisition_radius)
+		if not _engage_structures(_unit.data.acquisition_radius):
+			_look_for_the_fallen()
 		return
 	match order.type:
 		UnitOrder.Type.MOVE:
@@ -131,11 +135,15 @@ func tick() -> void:
 			_tick_repair()
 		UnitOrder.Type.ABILITY:
 			_tick_ability()
+		UnitOrder.Type.RESCUE:
+			_tick_rescue()
 
 
 func _begin(new_order: UnitOrder) -> void:
 	if order != null and order.type == UnitOrder.Type.GATHER:
 		_world.harvest.stop(_unit)
+	if order != null and order.type == UnitOrder.Type.RESCUE and order.target_exists():
+		order.target.downed.end_rescue(_unit)
 	order = new_order
 	_structure = null
 	_last_seen = Vector2.INF
@@ -196,7 +204,7 @@ func _tick_attack_move() -> void:
 		elif not _unit.is_moving() or _tick % REPATH_TICKS == 0:
 			_travel(enemy.ground())
 		return
-	if _engage_structures(_unit.data.acquisition_radius):
+	if _engage_structures(_unit.data.acquisition_radius) or _look_for_the_fallen():
 		return
 	if _path_goal != order.point:
 		_travel(order.point)
@@ -327,6 +335,40 @@ func _tick_repair() -> void:
 			_finish()
 			return
 		target.health.repair(rules.repair_health_per_material)
+
+
+# --- Rescue -------------------------------------------------------------------------------------------------
+
+func _can_rescue() -> bool:
+	return _unit.data.kind in [UnitData.Kind.SOLDIER, UnitData.Kind.WORKER]
+
+
+# A soldier with nobody to shoot at helps a comrade close by, then goes on. True when it found one.
+func _look_for_the_fallen() -> bool:
+	if _unit.data.kind != UnitData.Kind.SOLDIER or _unit.weapon.get_acquired_target() != null \
+			or (_tick + _unit.entity_id) % RESCUE_SCAN_TICKS != 0:
+		return false
+	var comrade := _world.fallen_near(_unit, _world.catalog.rules.rescue_search_radius)
+	if comrade == null:
+		return false
+	interject(UnitOrder.on_target(UnitOrder.Type.RESCUE, comrade))
+	return true
+
+
+func _tick_rescue() -> void:
+	if not order.target_exists() or not order.target.is_down():
+		_finish()
+		return
+	var comrade: GameUnit = order.target
+	if comrade.downed.get_rescuers().has(_unit.entity_id):
+		return
+	if comrade.downed.begin_rescue(_unit).is_empty():
+		_halt()
+	elif _path_goal == Vector2.INF:
+		_travel(comrade.ground())
+	elif not _unit.is_moving():
+		# As close as it gets.
+		_finish()
 
 
 # Walks to the edge of `area`; true once the unit can work on it.

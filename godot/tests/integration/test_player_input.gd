@@ -216,7 +216,7 @@ func test_a_saved_group_is_shown_and_a_click_recalls_it() -> void:
 	var slot: SlotButton = _match.hud._groups._slots[3]
 	assert_bool(slot.is_visible_in_tree()).is_true()
 	assert_bool(_match.hud._groups._slots[4].visible).is_false()
-	units[0].health.apply_damage(100000)
+	MatchFixture.kill(units[0])
 	await _frames(SETTLE)
 	assert_str(slot._count.text).is_equal("×2")
 	_match.selection.clear_selection()

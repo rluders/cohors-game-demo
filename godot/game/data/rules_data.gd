@@ -37,6 +37,13 @@ extends Resource
 @export var suppression_recovery: int
 @export var cover_suppression_percent: int
 
+@export_group("Downed")
+@export var downed_seconds: float
+@export var rescue_seconds: float
+@export var rescue_health_percent: int
+@export var rescue_range: float
+@export var rescue_search_radius: float
+
 @export_group("Memory")
 @export var memory_seconds: int
 @export var danger_seconds: int

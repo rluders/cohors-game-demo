@@ -16,7 +16,7 @@ raw damage × matrix[damage type][armor class] ─▶ round half up ─▶ at le
 ```
 
 1. The multiplier applies once. There is no second rounding, no critical hit and no miss chance.
-2. Overkill is not carried over. Death happens once, in the tick health reaches zero.
+2. Overkill is not carried over. A unit is destroyed in the tick health reaches zero; a soldier [goes down](#downed-soldiers) instead.
 3. Friendly fire is off, including blasts.
 
 ### Damage matrix (game data)
@@ -109,6 +109,31 @@ Shots keep people down even when they miss. Concentrated fire slows a charge, an
 
 What a shot adds and what a unit shrugs off are on the [stat page](/docs/game-design/units/unit-stat-baseline#body-and-weapon-delivery-game-data). All values are provisional.
 
+## Downed soldiers
+
+A soldier without health falls and can still be saved. Whoever holds the ground after a fight keeps more of the army, so winning a place matters as much as trading well.
+
+![Two soldiers are down, with the time that is left above them; a third has just been helped up](/screenshots/downed.webp)
+
+- Only soldiers go down. Workers, vehicles, ships and aircraft are destroyed at once.
+- A soldier who is down sees nothing, takes no orders, holds no Rift Site, and cannot be attacked or hurt. The place in the supply stays taken.
+- Without help the soldier dies when the time is up. The bar above the body shows how much is left.
+- Any soldier or worker of the same team can help: right-click the body. The time stops while someone helps, and the work goes on where it was left. More helpers are not faster.
+- Soldiers help by themselves when they are idle, or on an attack-move with no enemy to shoot at, and a comrade lies close by.
+- The soldier gets up with part of the health, no orders, and the ability ready.
+
+### Downed rules (game data)
+
+| Rule | Key | Value |
+|---|---|---:|
+| Seconds until a soldier without help dies | `downed_seconds` | 20 |
+| Seconds of help until the soldier gets up | `rescue_seconds` | 4 |
+| Health of a rescued soldier, in percent | `rescue_health_percent` | 30 |
+| How close a helper must be, in metres | `rescue_range` | 1.5 |
+| How far soldiers go to help by themselves, in metres | `rescue_search_radius` | 8 |
+
+All values are provisional.
+
 ## Target acquisition
 
 An idle unit takes the nearest valid target inside its acquisition distance and may chase up to its leash, then returns. Priority:
@@ -150,6 +175,7 @@ All of this is implemented.
 - A wall halves the damage of a rifle from the front and changes nothing from the flank.
 - Two soldiers never take the same place in cover.
 - Four riflemen get a soldier in the open under fire; one does not, and neither do four against a soldier behind a wall. The effect ends within three seconds after the last shot.
+- A soldier who goes down is dead 20 seconds later, or up again after four seconds of help, and is no target in between.
 - Blasts never hurt the shooter's team.
 
 ## What to measure in playtests

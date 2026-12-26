@@ -17,7 +17,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "memory": _memory, "cover": _cover, "suppression": _suppression, "impacts": _impacts, "hits": _hits,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "memory": _memory, "cover": _cover, "suppression": _suppression, "downed": _downed, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	# The pictures show the defaults, and leave the settings of this computer alone.
@@ -178,6 +178,19 @@ func _suppression() -> void:
 	_squad(&"annihilator", 3, 1, Vector2(91, 95))
 	_look(Vector2(88, 95), 15)
 	await _wait(3.4)
+
+
+# One soldier has been helped up, the other two still wait.
+func _downed() -> void:
+	await _open(GameIds.DOMINION)
+	_enrich()
+	var squad := _squad(&"infantry", 4, 0, Vector2(92, 104))
+	_look(Vector2(92, 104), 13)
+	await _wait(0.5)
+	for soldier in squad.slice(1):
+		soldier.health.apply_damage(100000)
+	_select(squad.slice(0, 1))
+	await _wait(4.5)
 
 
 func _abilities() -> void:

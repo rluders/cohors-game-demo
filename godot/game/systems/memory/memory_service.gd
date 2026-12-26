@@ -52,8 +52,14 @@ func danger(team: int, point: Vector2) -> float:
 func report_death(entity: BaseEntity) -> void:
 	var at := Vector2(entity.global_position.x, entity.global_position.z)
 	_teams.report_death(entity.entity_id, at, _world.vision.get_vision_grid())
-	if entity is GameUnit:
-		_teams.add_danger(entity.team, at, 1.0, _world.catalog.rules.danger_radius)
+	# A soldier was reported when it went down.
+	if entity is GameUnit and entity.downed == null:
+		report_loss(entity)
+
+
+## The team of `unit` remembers that this place cost it a unit.
+func report_loss(unit: GameUnit) -> void:
+	_teams.add_danger(unit.team, unit.ground(), 1.0, _world.catalog.rules.danger_radius)
 
 
 ## For what leaves the match without dying.

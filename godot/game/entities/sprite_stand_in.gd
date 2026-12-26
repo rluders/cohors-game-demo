@@ -5,6 +5,7 @@ extends Sprite3D
 
 # Units whose picture looks to the left; the others look to the right.
 const FACES_LEFT: Array[StringName] = [&"storm_roc"]
+const LYING_HEIGHT := 0.15
 const SHADOW_COLOR := Color(0, 0, 0, 0.45)
 
 static var _shadow_material: StandardMaterial3D
@@ -31,6 +32,14 @@ static func height_of(picture: Texture2D, data: UnitData) -> float:
 	if data.kind in [UnitData.Kind.WORKER, UnitData.Kind.SOLDIER]:
 		return data.height
 	return data.radius * 2.7 * picture.get_height() / picture.get_width()
+
+
+## Lets the picture follow the pose of its unit, for one that lies on the ground, or turns it to the camera again.
+func set_lying(value: bool) -> void:
+	billboard = BaseMaterial3D.BILLBOARD_DISABLED if value else BaseMaterial3D.BILLBOARD_ENABLED
+	position.z = LYING_HEIGHT if value else 0.0
+	get_child(0).visible = not value
+	set_process(not value)
 
 
 func _process(_delta: float) -> void:

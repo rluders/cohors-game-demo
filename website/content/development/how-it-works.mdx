@@ -9,7 +9,7 @@ One pattern repeats everywhere: **Cohors runs the mechanism, a small service of 
 
 ## The match step
 
-`MatchWorld` owns every unit and building. It calls `step()` 30 times per second and advances each system in a fixed order: sight, AI, suppression, unit orders, abilities, movement, combat, harvest, construction, production, Rift Site, result.
+`MatchWorld` owns every unit and building. It calls `step()` 30 times per second and advances each system in a fixed order: sight, AI, suppression, unit orders, abilities, movement, combat, downed soldiers, harvest, construction, production, Rift Site, result.
 
 The clocks that Cohors would run by itself are turned off, and `step()` advances them. This gives two things:
 

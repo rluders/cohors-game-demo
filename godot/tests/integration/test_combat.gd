@@ -34,6 +34,8 @@ func test_time_to_kill(attacker: StringName, target: StringName, hits: int, seco
 	shooter.brain.give(UnitOrder.on_target(UnitOrder.Type.ATTACK, victim))
 	var alive := [true]
 	victim.health.on_destroyed.connect(func() -> void: alive[0] = false)
+	if victim is GameUnit and victim.downed != null:
+		victim.downed.downed.connect(func(_source: int) -> void: alive[0] = false)
 	while alive[0] and clock[0] < seconds + 10.0:
 		clock[0] += 1.0 / GameIds.TICKS_PER_SECOND
 		fixture.world.step()

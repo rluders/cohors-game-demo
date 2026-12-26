@@ -21,8 +21,10 @@ func setup(world: MatchWorld) -> void:
 			_play(&"produce_done_" + unit.data.faction, unit.global_position))
 	world.combat_events.subscribe(_on_combat_event)
 	world.combat.presenter.effect.connect(_on_projectile)
+	world.unit_downed.connect(func(unit: GameUnit) -> void: _play(&"death_infantry", unit.global_position))
 	world.unit_died.connect(func(unit: GameUnit) -> void:
-		_play(&"death_vehicle" if unit.data.radius >= VEHICLE_RADIUS else &"death_infantry", unit.global_position))
+		if unit.downed == null:
+			_play(&"death_vehicle" if unit.data.radius >= VEHICLE_RADIUS else &"death_infantry", unit.global_position))
 	world.building_destroyed.connect(func(building: GameBuilding) -> void:
 		_play(&"collapse_" + building.data.faction, building.global_position))
 	world.building_completed.connect(func(building: GameBuilding) -> void:

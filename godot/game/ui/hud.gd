@@ -218,7 +218,7 @@ func _unit_actions(selected: Array[BaseEntity]) -> Array[Dictionary]:
 func _casters(selected: Array[BaseEntity]) -> Array[Array]:
 	var groups := {}
 	for entity in selected:
-		if entity is GameUnit and _world.abilities.of(entity) != null:
+		if entity is GameUnit and entity.is_alive() and _world.abilities.of(entity) != null:
 			if not groups.has(entity.data):
 				groups[entity.data] = [] as Array[GameUnit]
 			groups[entity.data].append(entity)

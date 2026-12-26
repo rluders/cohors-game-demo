@@ -22,6 +22,8 @@ var _owned := {}
 var _queued := {}
 # Unit id -> its factor on damage to structures. Kept after its death, for the shells still in the air.
 var _structure_damage := {}
+# Unit id -> how many upgrades of its team it has.
+var _applied := {}
 
 
 func _init(world: MatchWorld) -> void:
@@ -29,9 +31,8 @@ func _init(world: MatchWorld) -> void:
 	for team in GameIds.TEAMS:
 		_owned[team] = [] as Array[UpgradeData]
 		_queued[team] = {}
-	world.unit_spawned.connect(func(unit: GameUnit) -> void:
-		for upgrade: UpgradeData in _owned[unit.team]:
-			_apply(upgrade, unit))
+	world.unit_spawned.connect(catch_up)
+	world.unit_died.connect(func(unit: GameUnit) -> void: _applied.erase(unit.entity_id))
 
 
 func owns(team: int, upgrade: UpgradeData) -> bool:
@@ -60,7 +61,15 @@ func set_queued(team: int, upgrade: UpgradeData, value: bool) -> void:
 		_queued[team].erase(upgrade.id)
 
 
-## The research is done: every living unit changes now, and every later one when it spawns.
+## Gives the unit what its team has researched since it spawned or went down.
+func catch_up(unit: GameUnit) -> void:
+	var owned: Array[UpgradeData] = _owned[unit.team]
+	for i in range(_applied.get(unit.entity_id, 0), owned.size()):
+		_apply(owned[i], unit)
+	_applied[unit.entity_id] = owned.size()
+
+
+## The research is done: every unit that can act changes now, and every other one when it spawns or gets up.
 func complete(team: int, upgrade: UpgradeData) -> void:
 	set_queued(team, upgrade, false)
 	if owns(team, upgrade):
@@ -68,7 +77,7 @@ func complete(team: int, upgrade: UpgradeData) -> void:
 	_owned[team].append(upgrade)
 	for unit in _world.units:
 		if unit.team == team:
-			_apply(upgrade, unit)
+			catch_up(unit)
 	researched.emit(team, upgrade)
 
 
