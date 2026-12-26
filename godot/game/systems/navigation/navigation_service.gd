@@ -1,6 +1,6 @@
 class_name NavigationService
 extends Node
-## One Cohors grid backend per movement domain, built from the MapDefinition, plus the direct-fire geometry.
+## One Cohors grid backend per movement domain, built from the BattlefieldMap, plus the direct-fire geometry.
 ## Only the ground grid changes during a match (buildings and resource nodes).
 
 const CHUNK := 8
@@ -8,11 +8,11 @@ const DIRECTIONS := 16
 
 var domains: DomainNavigation
 var line_of_fire := LineOfFireBridge.new()
-var _map: MapDefinition
+var _map: BattlefieldMap
 var _grids := {}
 
 
-func setup(map: MapDefinition) -> void:
+func setup(map: BattlefieldMap) -> void:
 	_map = map
 	var registry := MovementDomainRegistry.new()
 	registry.register(MovementDomain.make(GameIds.WATER, 3))

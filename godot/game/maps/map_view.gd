@@ -1,6 +1,6 @@
 class_name MapView
 extends Node3D
-## Draws a MapDefinition, and holds the ground collider that orders are picked on. The definition is the authority:
+## Draws a BattlefieldMap, and holds the ground collider that orders are picked on. The definition is the authority:
 ## art may replace what this draws, never what it describes.
 
 const GROUND := preload("res://game/maps/ground.gdshader")
@@ -20,14 +20,14 @@ const GRASS_COLORS: Array[Color] = [Color("7d7f3a"), Color("9a8740"), Color("667
 ## The map from above, one pixel per metre, for the minimap.
 var overview: ImageTexture
 
-var _map: MapDefinition
+var _map: BattlefieldMap
 var _noise: Image
 var _random := RandomNumberGenerator.new()
 # Scattered plants and pebbles, taken away where something is built: [MultiMesh, index, position].
 var _loose: Array[Array] = []
 
 
-func build(map: MapDefinition) -> void:
+func build(map: BattlefieldMap) -> void:
 	_map = map
 	_random.seed = 11
 	_noise = _make_noise()
@@ -185,7 +185,7 @@ func _scatter_loose() -> void:
 
 
 ## Places for dead trees: on the edge of the ridges, where nobody can walk.
-static func tree_spots(map: MapDefinition, random: RandomNumberGenerator) -> PackedVector2Array:
+static func tree_spots(map: BattlefieldMap, random: RandomNumberGenerator) -> PackedVector2Array:
 	var spots := PackedVector2Array()
 	for area in map.ridges:
 		var edge := Rect2(area).grow(-0.4)

@@ -15,7 +15,7 @@ var _casts := AbilityOrders.new()
 
 
 func _ready() -> void:
-	var map: MapDefinition = load(GameSession.map_path)
+	var map: BattlefieldMap = load(GameSession.map_path)
 	var ai_teams: Array[int] = []
 	if GameSession.ai_enabled:
 		ai_teams.append(GameIds.ENEMY)

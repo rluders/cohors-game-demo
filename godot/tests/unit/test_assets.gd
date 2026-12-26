@@ -56,7 +56,7 @@ func _check(path: String, footprint: Vector2, min_fill: float) -> void:
 
 
 func test_dead_trees_stand_only_where_nobody_walks() -> void:
-	var map: MapDefinition = load("res://content/maps/rift_basin.tres")
+	var map: BattlefieldMap = load("res://content/maps/rift_basin.tres")
 	var spots := MapView.tree_spots(map, RandomNumberGenerator.new())
 	assert_int(spots.size()).is_greater(10)
 	for at in spots:

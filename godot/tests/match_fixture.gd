@@ -5,7 +5,7 @@ extends RefCounted
 var world: MatchWorld
 
 
-static func create(suite: GdUnitTestSuite, ai_teams: Array[int] = [], map: MapDefinition = null) -> MatchFixture:
+static func create(suite: GdUnitTestSuite, ai_teams: Array[int] = [], map: BattlefieldMap = null) -> MatchFixture:
 	var fixture := MatchFixture.new()
 	fixture.world = suite.auto_free(load("res://game/core/match_world.tscn").instantiate())
 	suite.add_child(fixture.world)

@@ -20,7 +20,7 @@ const VISION_TICKS := 3
 @export var entities_root: Node3D
 
 var catalog: ContentCatalog
-var map: MapDefinition
+var map: BattlefieldMap
 var factions := {}
 var units: Array[GameUnit] = []
 var buildings: Array[GameBuilding] = []
@@ -53,7 +53,7 @@ var _started := false
 
 ## Builds the world and starts the match. `team_factions` maps each team id to its faction, and `ai_levels` a computer
 ## player to its AiLevel (Hard without one).
-func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array[int], ai_levels := {}) -> void:
+func start(definition: BattlefieldMap, team_factions: Dictionary, ai_teams: Array[int], ai_levels := {}) -> void:
 	map = definition
 	factions = team_factions
 	catalog = ContentCatalog.load_default()
@@ -235,8 +235,8 @@ func _place_map_objects() -> void:
 	rift_site = RiftSite.create(self)
 	entities_root.add_child(rift_site)
 	rift_site.start()
-	navigation.set_ground_blocked(MapDefinition.node_rect(map.rift_site), true)
-	placement.occupy(MapDefinition.node_rect(map.rift_site).grow(ceili(catalog.rules.rift_radius)))
+	navigation.set_ground_blocked(BattlefieldMap.node_rect(map.rift_site), true)
+	placement.occupy(BattlefieldMap.node_rect(map.rift_site).grow(ceili(catalog.rules.rift_radius)))
 
 
 func _place_team(team: int) -> void:

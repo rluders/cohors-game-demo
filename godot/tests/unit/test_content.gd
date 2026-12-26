@@ -28,7 +28,7 @@ func test_every_scene_loads() -> void:
 
 
 func test_the_map_is_symmetric() -> void:
-	var map: MapDefinition = load("res://content/maps/rift_basin.tres")
+	var map: BattlefieldMap = load("res://content/maps/rift_basin.tres")
 	for nodes in [map.materials_nodes, map.aether_nodes, map.starts]:
 		for at: Vector2 in nodes:
 			assert_bool(nodes.has(Vector2(map.size.x - at.x, at.y))).is_true()

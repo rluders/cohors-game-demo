@@ -8,14 +8,14 @@ const FREE := 0
 const OUT_OF_BOUNDS := 1
 const BLOCKED := 2
 
-var _map: MapDefinition
+var _map: BattlefieldMap
 var _cells := {}
 var _areas := {}
 var _next_token := 1
 var _revision := 0
 
 
-func _init(map: MapDefinition) -> void:
+func _init(map: BattlefieldMap) -> void:
 	_map = map
 
 

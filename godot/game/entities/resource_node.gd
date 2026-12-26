@@ -13,7 +13,7 @@ static func create(resource_type: StringName, center: Vector2) -> ResourceNode:
 	node.position = Vector3(center.x, 0, center.y)
 	node.add_child(VisualRegistry.resource_node(resource_type))
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(MapDefinition.NODE_SIZE, 2, MapDefinition.NODE_SIZE)
+	shape.size = Vector3(BattlefieldMap.NODE_SIZE, 2, BattlefieldMap.NODE_SIZE)
 	EntityParts.add_pick_body(node, shape, 2, GameIds.LAYER_RESOURCES)
 	return node
 
@@ -23,4 +23,4 @@ func ground() -> Vector2:
 
 
 func footprint() -> Rect2:
-	return Rect2(MapDefinition.node_rect(ground()))
+	return Rect2(BattlefieldMap.node_rect(ground()))

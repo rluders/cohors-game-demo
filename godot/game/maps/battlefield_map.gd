@@ -1,4 +1,4 @@
-class_name MapDefinition
+class_name BattlefieldMap
 extends Resource
 ## Authored layout of a battlefield, in metres (1 cell = 1 m, origin at the north-west corner, x east, y = z south).
 ## It is the single source for navigation, placement, line of fire, vision and the greybox geometry.
