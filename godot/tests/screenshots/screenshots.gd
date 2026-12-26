@@ -13,6 +13,7 @@ var _world: MatchWorld
 
 
 func _ready() -> void:
+	VisualRegistry.shows_preview_models = false
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,

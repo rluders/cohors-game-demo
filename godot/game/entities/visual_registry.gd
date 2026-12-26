@@ -14,6 +14,8 @@ const TEXTURE_COLORS := {
 	&"ancient": Color("6a5f58"), &"ore": Color("777c84"),
 }
 
+## Whether models that are not approved yet are shown. Published pictures switch it off.
+static var shows_preview_models := true
 static var _materials := {}
 static var _surfaces := {}
 static var _flat_textures := {}
@@ -30,7 +32,8 @@ static func find(relative: String) -> String:
 
 static func model_path(asset_id: String) -> String:
 	var key := asset_id.to_lower()
-	return find("models/%s/%s.glb" % [key, key])
+	var path := find("models/%s/%s.glb" % [key, key])
+	return path if shows_preview_models or not path.begins_with(ROOTS[1]) else ""
 
 
 static func has_model(asset_id: String) -> bool:
