@@ -39,6 +39,22 @@ func test_it_scouts_and_remembers_what_it_saw() -> void:
 	assert_float(fixture.run_until(is_near.bind(Vector2(51, 96)), 60.0)).is_greater(0.0)
 
 
+func test_a_scout_stays_away_from_where_others_died() -> void:
+	var fixture := MatchFixture.create(self, [1])
+	var world := fixture.world
+	for i in 3:
+		fixture.unit(&"warrior", 1, Vector2(96, 36)).health.apply_damage(100000)
+	for i in 3:
+		fixture.unit(&"warrior", 1, Vector2(150, 90 + 3 * i))
+	fixture.run(2.0)
+	var scout: GameUnit = world.units.filter(func(u: GameUnit) -> bool: return u.team == 1 and not u.data.is_worker() and u.brain.order != null)[0]
+	var closest := INF
+	for i in 60:
+		fixture.run(1.0)
+		closest = minf(closest, scout.ground().distance_to(Vector2(96, 36)))
+	assert_float(closest).is_greater(20.0)
+
+
 func test_it_moves_to_an_outer_deposit_when_its_own_runs_out() -> void:
 	var fixture := MatchFixture.create(self, [1])
 	var world := fixture.world

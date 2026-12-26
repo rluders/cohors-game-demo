@@ -43,3 +43,6 @@ suppression_exit = 30
 suppression_delay = 0.5
 suppression_recovery = 25
 cover_suppression_percent = 25
+memory_seconds = 120
+danger_seconds = 120
+danger_radius = 10.0

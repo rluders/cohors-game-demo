@@ -303,7 +303,9 @@ func _move_spotters() -> void:
 			spotter.position = spotter.target.position + Vector3(0, SPOTTER_HEIGHT, 0)
 			continue
 		_spotters.erase(key)
-		_world.registry.unregister(_world.registry.register(spotter))
+		var id := _world.registry.register(spotter)
+		_world.memory.forget(id)
+		_world.registry.unregister(id)
 		spotter.queue_free()
 
 

@@ -32,6 +32,7 @@ var ledger: TeamLedger
 var combat: CombatService
 var cover: CoverService
 var suppression: SuppressionService
+var memory: MemoryService
 var harvest: HarvestService
 var _depleted: Array[int] = []
 var abilities: AbilityService
@@ -67,6 +68,7 @@ func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array
 	movement.auto_step = false
 	movement.domain_navigation = navigation.domains
 	_configure_vision()
+	memory = MemoryService.new(self)
 	placement = PlacementWorld.new(map)
 	ledger = TeamLedger.new(catalog.rules.supply_cap)
 	cover = CoverService.new(self)
@@ -263,6 +265,7 @@ func _nearest_node(from: Vector2, type: StringName) -> ResourceNode:
 
 
 func _on_unit_died(unit: GameUnit) -> void:
+	memory.report_death(unit)
 	units.erase(unit)
 	harvest.forget(unit)
 	cover.release(unit)
@@ -270,10 +273,11 @@ func _on_unit_died(unit: GameUnit) -> void:
 	suppression.forget(unit)
 	ledger.population.remove(unit.entity_id)
 	unit_died.emit(unit)
-	unit.queue_free()
+	_remove(unit)
 
 
 func _on_building_destroyed(building: GameBuilding) -> void:
+	memory.report_death(building)
 	buildings.erase(building)
 	construction.release(building)
 	production.forget(building)
@@ -284,7 +288,13 @@ func _on_building_destroyed(building: GameBuilding) -> void:
 	if building.data.is_headquarters():
 		_rules.report_destroyed(building.entity_id)
 	building_destroyed.emit(building)
-	building.queue_free()
+	_remove(building)
+
+
+# Out of the registry at once: the node itself lives until the next frame, and until then the enemy would see the dead.
+func _remove(entity: BaseEntity) -> void:
+	registry.unregister(entity.entity_id)
+	entity.queue_free()
 
 
 func _on_node_depleted(id: int, _type: String) -> void:

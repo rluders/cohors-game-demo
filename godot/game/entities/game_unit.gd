@@ -14,6 +14,8 @@ const STEPS_PER_METRE := 2.6
 var health: DamageableComponent
 var weapon: AttackComponent
 var brain: UnitBrain
+## Read by VisionManager: what an enemy remembers about this unit (MemoryService.kind_of).
+var memory_kind: int
 
 var _visual: Node3D
 var _effect: EffectMarker
@@ -30,6 +32,7 @@ func setup(owner_team: int, at: Vector2, world: MatchWorld) -> void:
 	team = owner_team
 	position = Vector3(at.x, data.altitude, at.y)
 	sight_range = data.sight
+	memory_kind = world.memory.kind_of(data)
 	movement_profile = _movement_profile_of(data)
 	navigation_profile = _navigation_profile_of(data)
 	var root := EntityParts.component_root(self)

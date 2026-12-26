@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "cover": _cover, "suppression": _suppression, "impacts": _impacts, "hits": _hits,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "memory": _memory, "cover": _cover, "suppression": _suppression, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	# The pictures show the defaults, and leave the settings of this computer alone.
@@ -143,6 +143,16 @@ func _fog_air() -> void:
 	var scout := _world.spawn_unit(_world.catalog.unit(&"interceptor"), 0, Vector2(68, 57))
 	_select([scout])
 	await _wait(1.0)
+
+
+# The aircraft has seen the warriors and is gone again: the minimap keeps their marks.
+func _memory() -> void:
+	await _fog_air()
+	for unit in _units(0):
+		if unit.data.id == &"interceptor":
+			unit.global_position = Vector3(30, unit.data.altitude, 96)
+			unit.brain.stop()
+	await _wait(1.5)
 
 
 func _combat() -> void:

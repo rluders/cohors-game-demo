@@ -15,7 +15,7 @@ description: Sight, explored ground and what fog of war hides.
 | Explored | Subdued | Hidden | Hidden |
 | Visible | Full | Shown | Shown |
 
-**Decision.** Buildings are hidden again when sight is lost. Remembering the last seen state needs ghost entities that the slice does not have. Revisit if playtesters lose track of enemy bases.
+**Decision.** Buildings are hidden again when sight is lost. The minimap remembers where they stood ([Memory](#memory)). Pictures of them in the fog would need ghost entities that the slice does not have.
 
 ## Rules
 
@@ -31,6 +31,26 @@ The same place without and with an aircraft above the ridge:
 
 ![The same place with an aircraft above the ridge, which reveals four orc warriors behind it](/screenshots/fog-air.webp)
 
+## Memory
+
+A team remembers what it has seen, and only that.
+
+- An enemy that goes out of sight leaves a mark where it was last seen. The mark goes when the team sees the place again, when it sees the enemy elsewhere, or after some time. Marks of buildings stay.
+- Nobody is told of a death they did not see. The mark of an enemy that died in the fog stays until then.
+- Every lost unit makes the place dangerous for its own team for a while. The computer player keeps its scouts away from there; the player sees nothing of it.
+
+The minimap draws the marks as hollow squares. The computer player buys its army against the enemies it remembers ([AI Opponent](/docs/game-design/systems/ai-opponent)).
+
+![The aircraft has left; the minimap keeps hollow red marks where it saw the Warriors](/screenshots/memory.webp)
+
+### Memory rules (game data)
+
+| Rule | Key | Value |
+|---|---|---:|
+| Seconds a unit out of sight is remembered | `memory_seconds` | 120 |
+| Seconds until the danger of one loss is gone | `danger_seconds` | 120 |
+| How far around a loss it is dangerous, in metres | `danger_radius` | 10 |
+
 ## What depends on sight
 
 | System | Rule |
@@ -39,10 +59,12 @@ The same place without and with an aircraft above the ridge:
 | Attack orders | Refused on hidden targets; a lost target is followed to where it was last seen |
 | Indirect fire | Needs any teammate that sees the target |
 | Construction | The whole footprint must be visible |
-| Minimap | Same three states; shows visible entities only |
+| Minimap | Same three states; shows visible entities, and hollow marks where an enemy was last seen |
 
 ## Acceptance criteria
 
 - An enemy behind a ridge is not drawn, listed on the minimap, or attackable.
 - An aircraft over the ridge reveals it for the whole team.
 - The AI reads the same visibility as the player.
+- An enemy that walked away in the fog is still marked where it was, until the team sees that place again.
+- An enemy that died in the fog is still remembered; one that died in sight is not.

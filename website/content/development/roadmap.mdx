@@ -34,7 +34,7 @@ Order matters: a playtest may change what follows it. Each task has GitHub issue
 | 3 | Voices, ambience and music | [Audio](/docs/game-design/audio), [Voice Script](/docs/game-design/voice-script) | [#35](https://github.com/rluders/cohors-game-demo/issues/35), [#36](https://github.com/rluders/cohors-game-demo/issues/36), [#37](https://github.com/rluders/cohors-game-demo/issues/37) | The two listening tests pass |
 | 4 | AI at sea and in the air, retreat | [AI Opponent](/docs/game-design/systems/ai-opponent) | [#31](https://github.com/rluders/cohors-game-demo/issues/31) | The limits table is empty |
 | 5 | Animation driver, team colour shader, construction stages, unit and environment models | [Asset Integration](/docs/asset-production/asset-integration#not-connected-yet) | [#26](https://github.com/rluders/cohors-game-demo/issues/26), [#27](https://github.com/rluders/cohors-game-demo/issues/27), [#28](https://github.com/rluders/cohors-game-demo/issues/28), [#29](https://github.com/rluders/cohors-game-demo/issues/29), [#23](https://github.com/rluders/cohors-game-demo/issues/23), [#24](https://github.com/rluders/cohors-game-demo/issues/24), [#25](https://github.com/rluders/cohors-game-demo/issues/25) | No greybox is left in a normal match |
-| 6 | A downed state with rescue, and an AI that remembers what it saw | Cohors [#455](https://github.com/rluders/cohors/issues/455), [#454](https://github.com/rluders/cohors/issues/454) | [#34](https://github.com/rluders/cohors-game-demo/issues/34) | Each is in the game and in the design pages |
+| 6 | A downed state with rescue | Cohors [#455](https://github.com/rluders/cohors/issues/455) | [#34](https://github.com/rluders/cohors-game-demo/issues/34) | It is in the game and in the design pages |
 | 7 | Move to Cohors 0.1.0, once released | [Migration](/docs/development/cohors-dependency#migrate-to-010) | [#33](https://github.com/rluders/cohors-game-demo/issues/33) | The lock names the release and all checks pass |
 
 Epics group them: [#39](https://github.com/rluders/cohors-game-demo/issues/39) art and presentation, [#40](https://github.com/rluders/cohors-game-demo/issues/40) audio, [#41](https://github.com/rluders/cohors-game-demo/issues/41) AI opponent.
@@ -43,6 +43,7 @@ Epics group them: [#39](https://github.com/rluders/cohors-game-demo/issues/39) a
 
 - Six upgrades and four targeted abilities; low walls that give cover (D-18).
 - [Suppression](/docs/game-design/systems/combat-model#suppression): concentrated fire slows soldiers down, and walls protect them from it (D-20).
+- [Memory](/docs/game-design/systems/vision#memory): the minimap marks where enemies were last seen, and the computer player acts on what it remembers.
 - A computer player that scouts, expands and keeps its workers out of the enemy base.
 - An impact for each damage type, the approved sound effects, the settings screen and control groups above the minimap.
 - Game checks and a performance measurement run on GitHub for every change.

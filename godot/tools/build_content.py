@@ -15,7 +15,7 @@ PROJECT = Path(__file__).resolve().parent.parent
 GDD = PROJECT.parent / "website" / "content" / "game-design"
 CONTENT = PROJECT / "content"
 RULE_PAGES = ["systems/economy.mdx", "systems/construction.mdx", "systems/production.mdx", "systems/rift-site.mdx",
-              "systems/combat-model.mdx"]
+              "systems/combat-model.mdx", "systems/vision.mdx"]
 
 FACTIONS = {"Dominion": "dominion", "Clans": "clans"}
 DOMAINS = {"Ground": "ground", "Naval": "water", "Air": "air"}

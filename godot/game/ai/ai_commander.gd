@@ -1,7 +1,7 @@
 class_name AiCommander
 extends RefCounted
 ## The opponent (GDD: AI Opponent). Its level sets how often it thinks. It uses the same services and orders as the player,
-## and knows only what its team sees plus the map itself (start positions, nodes, the Rift Site).
+## and knows only what its team sees and remembers (MemoryService) plus the map itself (start positions, nodes, the Rift Site).
 
 const AETHER_WORKERS := 2
 ## Enough Aether in store: its workers go back to Materials.
@@ -30,6 +30,8 @@ const AREA_VICTIMS := 3
 ## A scout leaves at this army size, and the next one this long after it.
 const SCOUTING_ARMY := 3
 const SCOUT_SECONDS := 150
+## A scout stays away from places where the team has lately lost more than this.
+const SCOUT_COURAGE := 0.5
 ## How far in front of the enemy headquarters a scout turns back.
 const SCOUT_DISTANCE := 28.0
 ## Workers do not walk further than this from a deposit to a drop-off.
@@ -43,8 +45,6 @@ var _ticks := 0
 var _level: AiLevel
 var _attack_size: int
 var _attackers: Array[GameUnit] = []
-# Entity id of every enemy soldier seen and not known dead -> its armor class.
-var _known_enemies := {}
 # The attackers wait for each other at the Rift Site until this tick; 0 once they are on their way.
 var _gather_until := 0
 var _scout: GameUnit
@@ -65,7 +65,6 @@ func tick() -> void:
 	if _ticks % _level.think_ticks != 0 or _world.headquarters_of(_team) == null:
 		return
 	var workers := _own_units(true)
-	_remember_enemies()
 	_run_economy(workers)
 	_run_construction(workers)
 	if _level.is_skilled:
@@ -202,6 +201,7 @@ func _run_scouting() -> void:
 			points.append(node.ground())
 	points.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	points.insert(points.size() / 2, enemy + (home - enemy).normalized() * SCOUT_DISTANCE)
+	points = points.filter(func(at: Vector2) -> bool: return _world.memory.danger(_team, at) <= SCOUT_COURAGE)
 	points.append(home + (enemy - home).normalized() * PLACEMENT_RINGS)
 	for i in points.size():
 		_scout.brain.give(UnitOrder.to_point(UnitOrder.Type.MOVE, points[i]), i > 0)
@@ -310,29 +310,21 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 	return best
 
 
-func _remember_enemies() -> void:
-	for id: int in _known_enemies.keys():
-		if _world.registry.resolve(id) == null:
-			_known_enemies.erase(id)
-	for unit in _world.units:
-		if unit.team != _team and not unit.data.is_worker() and _world.is_visible_to(_team, unit):
-			_known_enemies[unit.entity_id] = unit.data.armor_class
-
-
 # How long it lasts times how fast it kills what the enemy has, for its price.
 func _value_for_price(data: UnitData) -> float:
 	var damage_per_second := data.damage / data.cooldown * _effect_on_known_enemies(data)
 	return sqrt(damage_per_second * data.max_health) / (data.cost_materials + data.cost_aether * AETHER_WORTH)
 
 
-# The average multiplier of the weapon of `data` against the enemies seen; 1 before the first contact.
+# The average multiplier of the weapon of `data` against the enemies it remembers; 1 before the first contact.
 func _effect_on_known_enemies(data: UnitData) -> float:
-	if _known_enemies.is_empty():
+	var known := _world.memory.armor_of_enemies(_team)
+	if known.is_empty():
 		return 1.0
 	var sum := 0.0
-	for armor: StringName in _known_enemies.values():
+	for armor: StringName in known:
 		sum += _world.catalog.damage_matrix.get_multiplier(data.damage_type, armor)
-	return sum / _known_enemies.size()
+	return sum / known.size()
 
 
 func _wants_aether() -> bool:

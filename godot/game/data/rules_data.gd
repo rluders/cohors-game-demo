@@ -37,6 +37,11 @@ extends Resource
 @export var suppression_recovery: int
 @export var cover_suppression_percent: int
 
+@export_group("Memory")
+@export var memory_seconds: int
+@export var danger_seconds: int
+@export var danger_radius: float
+
 @export_group("Production")
 @export var production_queue_size: int
 @export var production_refund_percent: int
