@@ -1,11 +1,12 @@
 extends Node
 ## Takes the screenshots of the documentation, so that they can be renewed after the game changes. Every picture is
 ## a staged moment in the real match scene. Opens a window for about two minutes:
-## `godot --path . --resolution 1600x900 --disable-vsync --max-fps 60 res://tests/screenshots/screenshots.tscn`
+## `godot --path . --disable-vsync --max-fps 60 res://tests/screenshots/screenshots.tscn`
 ## Add `-- combat fog` to take only those.
 
 const FOLDER := "res://../website/public/screenshots/"
 const QUALITY := 0.85
+const SIZE := Vector2i(1920, 1080)
 const MATCH_SCENE := preload("res://game/core/match.tscn")
 
 var _game: Node
@@ -14,6 +15,7 @@ var _world: MatchWorld
 
 func _ready() -> void:
 	VisualRegistry.shows_preview_models = false
+	await _use_primary_screen()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
@@ -30,6 +32,15 @@ func _ready() -> void:
 			await _save(shot)
 			_close()
 	get_tree().quit()
+
+
+# From here, because some desktops ignore the options for the screen and the position at the start.
+func _use_primary_screen() -> void:
+	await _wait(0.5)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_current_screen(DisplayServer.get_primary_screen())
+	DisplayServer.window_set_size(SIZE)
+	await _wait(0.5)
 
 
 # --- Moments ------------------------------------------------------------------------------------------------

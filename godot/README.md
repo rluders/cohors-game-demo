@@ -42,7 +42,7 @@ This copies unapproved models from the website folder into `assets/preview/`, wh
 | `python3 tools/run_tests.py [word …]` | All test suites, or those whose name contains a word |
 | `python3 tools/build_content.py` | Regenerates `content/` after a design table changed |
 | `godot --path . res://tests/sandbox/sandbox.tscn` | One of every unit and building, no opponent |
-| `godot --path . --resolution 1600x900 res://tests/screenshots/screenshots.tscn` | Takes the screenshots of the documentation again. Install the effects first, and remove the previews with `python3 tools/preview_assets.py --clear`: published pictures show approved art only |
+| `godot --path . res://tests/screenshots/screenshots.tscn` | Takes the screenshots of the documentation again. Install the effects first, and remove the previews with `python3 tools/preview_assets.py --clear`: published pictures show approved art only |
 
 Set `GODOT` to the binary if `godot` is not on your `PATH`.
 
