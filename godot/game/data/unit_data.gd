@@ -56,6 +56,11 @@ func is_worker() -> bool:
 	return kind == Kind.WORKER
 
 
+## Whether its weapon can hit units that move in `other`: ground, water or air.
+func can_hit(other: StringName) -> bool:
+	return TargetLayers.accepts(target_layers, TargetLayers.from_domain(other))
+
+
 ## Only people on foot are low enough for the walls.
 func takes_cover() -> bool:
 	return kind in [Kind.WORKER, Kind.SOLDIER]

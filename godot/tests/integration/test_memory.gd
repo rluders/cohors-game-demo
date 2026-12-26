@@ -25,7 +25,7 @@ func test_an_enemy_out_of_sight_is_remembered_and_the_minimap_shows_where_it_was
 	assert_bool(_world.is_visible_to(0, enemy)).is_false()
 	assert_bool(_world.memory.remembers(0, enemy)).is_true()
 	assert_bool(_world.memory.remembers(0, hidden)).is_false()
-	assert_array(_world.memory.armor_of_enemies(0)).contains_exactly([&"Medium"])
+	assert_array(_world.memory.soldiers_of_enemies(0)).contains_exactly([_world.catalog.unit(&"warrior")])
 	var seen_at: Vector2 = _world.vision.team_memory.get_sighting(0, enemy.entity_id)["position"]
 	assert_float(seen_at.distance_to(HERE)).is_less(2.0)
 	# Back at the place, it sees that nobody is there.
@@ -41,12 +41,12 @@ func test_a_death_in_the_fog_stays_unknown_and_one_in_sight_does_not() -> void:
 	_fixture.run(1)
 	other.health.apply_damage(100000)
 	_fixture.run(0.5)
-	assert_int(_world.memory.armor_of_enemies(0).size()).is_equal(1)
+	assert_int(_world.memory.soldiers_of_enemies(0).size()).is_equal(1)
 	_walk_away(scout)
 	_fixture.run(1)
 	enemy.health.apply_damage(100000)
 	_fixture.run(1)
-	assert_int(_world.memory.armor_of_enemies(0).size()).is_equal(1)
+	assert_int(_world.memory.soldiers_of_enemies(0).size()).is_equal(1)
 
 
 func test_units_are_forgotten_after_a_while_and_buildings_are_not() -> void:

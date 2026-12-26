@@ -70,6 +70,13 @@ func upgrades_at(building_id: StringName) -> Array[UpgradeData]:
 	return found
 
 
+## Every unit type, always in the same order.
+func units() -> Array[UnitData]:
+	var found: Array[UnitData] = []
+	found.assign(_units.values())
+	return found
+
+
 func units_of(faction: StringName) -> Array[UnitData]:
 	var found: Array[UnitData] = []
 	found.assign(_units.values().filter(func(u: UnitData) -> bool: return u.faction == faction))

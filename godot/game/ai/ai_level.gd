@@ -15,6 +15,12 @@ var first_attack := 8
 var largest_attack := 16
 ## With this many Materials in store it builds another of its first production building.
 var surplus := 500
+## The most aircraft it sends against the enemy economy, and the most ships that guard its outer deposit.
+var raiders := 1
+var ships := 1
+## Neither is bought before the army on the ground has this size and this many heavy units.
+var supported_army := 4
+var supported_heavies := 1
 ## Whether it uses abilities, researches upgrades and sends scouts.
 var is_skilled := true
 
@@ -27,6 +33,8 @@ static func of(id: StringName) -> AiLevel:
 			level.worker_target = 6
 			level.queue_depth = 1
 			level.largest_attack = 10
+			level.raiders = 0
+			level.ships = 0
 			level.is_skilled = false
 		NORMAL:
 			level.think_ticks = 60

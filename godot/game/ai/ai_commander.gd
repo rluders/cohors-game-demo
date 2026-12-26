@@ -43,6 +43,7 @@ var _world: MatchWorld
 var _team: int
 var _ticks := 0
 var _level: AiLevel
+var _fleet: AiFleet
 var _attack_size: int
 var _attackers: Array[GameUnit] = []
 # The attackers wait for each other at the Rift Site until this tick; 0 once they are on their way.
@@ -55,6 +56,7 @@ func _init(world: MatchWorld, team: int, level := AiLevel.new()) -> void:
 	_world = world
 	_team = team
 	_level = level
+	_fleet = AiFleet.new(world, team, level)
 	_attack_size = level.first_attack
 	# Teams think in different ticks.
 	_ticks = team * 7
@@ -73,6 +75,7 @@ func tick() -> void:
 	if _level.is_skilled:
 		_run_scouting()
 	_run_army()
+	_fleet.think(_ticks)
 	if _level.is_skilled:
 		_run_abilities()
 
@@ -112,6 +115,9 @@ func _run_construction(workers: Array[GameUnit]) -> void:
 	var next := _next_building()
 	if next == null or not _world.ledger.missing(_team, next.cost()).is_empty():
 		return
+	if next.site == BuildingData.Site.COASTAL:
+		_build_at_the_coast(next, workers)
+		return
 	var outer := _expansion_node() if next.is_drop_off else null
 	if outer != null and not _world.is_ground_visible_to(_team, outer.ground()):
 		# Nothing can be built out of sight, so a worker goes ahead and starts to gather there.
@@ -124,6 +130,16 @@ func _run_construction(workers: Array[GameUnit]) -> void:
 	var site := _world.construction.place(_team, next, at)
 	if site != null:
 		_nearest_to(workers, at).brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, site))
+
+
+# The shore is out of sight of the base, so a worker goes there first.
+func _build_at_the_coast(data: BuildingData, workers: Array[GameUnit]) -> void:
+	var at := _fleet.coast_for(data)
+	if _world.construction.problem(_team, data, at).is_empty():
+		var site := _world.construction.place(_team, data, at)
+		_nearest_to(workers, at).brain.give(UnitOrder.on_target(UnitOrder.Type.BUILD, site))
+	elif not _world.is_ground_visible_to(_team, at) and not workers.any(func(w: GameUnit) -> bool: return w.brain.order != null and w.brain.order.point == at):
+		_nearest_to(workers, at).brain.give(UnitOrder.to_point(UnitOrder.Type.MOVE, at))
 
 
 # One upgrade at a time, once there is an army that profits from it and nothing to build.
@@ -173,7 +189,7 @@ func _set_rally(building: GameBuilding) -> void:
 		var node := _nearest_node(GameIds.MATERIALS)
 		if node != null and building.production.get_rally()["target"] != node.entity_id:
 			building.production.set_rally_target(node.entity_id, node.ground())
-	elif not building.production.has_rally():
+	elif building.data.site != BuildingData.Site.COASTAL and not building.production.has_rally():
 		var home := _world.map.starts[_team]
 		building.production.set_rally_point(home + (_world.map.starts[_enemy()] - home).normalized() * RALLY_DISTANCE)
 
@@ -214,9 +230,11 @@ func _run_army() -> void:
 	_attackers = _attackers.filter(func(u: Variant) -> bool: return is_instance_valid(u) and u.is_alive())
 	if threat != null:
 		for unit: GameUnit in army:
-			if unit.brain.is_idle() or (not _attackers.has(unit) and not _is_advancing_on(unit, threat.ground())):
+			if unit.data.can_hit(threat.data.domain) and (unit.brain.is_idle() or (not _attackers.has(unit) and not _is_advancing_on(unit, threat.ground()))):
 				_advance(unit, threat.ground())
-		return
+		# An aircraft over the base is no reason to call off an attack.
+		if threat.data.domain != GameIds.AIR:
+			return
 	var reserves := army.filter(func(u: GameUnit) -> bool: return u.brain.is_idle() and not _attackers.has(u))
 	if reserves.size() >= _attack_size:
 		_attackers.append_array(reserves)
@@ -278,11 +296,14 @@ func _next_building() -> BuildingData:
 		for data in options:
 			if data.supply > 0 and not data.is_headquarters():
 				return data
-	# The AI fights on the ground, so it opens the structure that produces its heaviest ground unit.
+	# It wins on the ground, so it first opens the structure that produces its heaviest ground unit.
 	for data in options:
 		if data.cost_aether > 0 and not owned.has(data.id) and data.produces.any(func(id: StringName) -> bool:
 				return catalog.unit(id).domain == GameIds.GROUND) and ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
 			return data
+	var for_fleet := _fleet.next_building()
+	if for_fleet != null and ledger.missing(_team, {GameIds.AETHER: for_fleet.cost_aether}).is_empty():
+		return for_fleet
 	# More Materials than the producers can spend.
 	if ledger.amount(_team, GameIds.MATERIALS) >= _level.surplus:
 		for data in options:
@@ -299,7 +320,11 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 		var data := _world.catalog.unit(id)
 		if data.is_worker():
 			return data if worker_count + building.production.get_count() < _level.worker_target else null
-		if data.domain != GameIds.GROUND or not _world.ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
+		if not _world.ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
+			continue
+		if data.domain != GameIds.GROUND:
+			if _fleet.wants(data):
+				return data
 			continue
 		# The more of a unit there is, the less the next one is worth: a mix survives what counters one of them.
 		var owned := _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data == data).size()
@@ -316,14 +341,15 @@ func _value_for_price(data: UnitData) -> float:
 	return sqrt(damage_per_second * data.max_health) / (data.cost_materials + data.cost_aether * AETHER_WORTH)
 
 
-# The average multiplier of the weapon of `data` against the enemies it remembers; 1 before the first contact.
+# The average multiplier of the weapon of `data` against the enemies it remembers, 0 for those it cannot hit; 1 before the first contact.
 func _effect_on_known_enemies(data: UnitData) -> float:
-	var known := _world.memory.armor_of_enemies(_team)
+	var known := _world.memory.soldiers_of_enemies(_team)
 	if known.is_empty():
 		return 1.0
 	var sum := 0.0
-	for armor: StringName in known:
-		sum += _world.catalog.damage_matrix.get_multiplier(data.damage_type, armor)
+	for enemy in known:
+		if data.can_hit(enemy.domain):
+			sum += _world.catalog.damage_matrix.get_multiplier(data.damage_type, enemy.armor_class)
 	return sum / known.size()
 
 

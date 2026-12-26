@@ -39,6 +39,11 @@ func snap(data: BuildingData, point: Vector2) -> Vector2:
 	return (point - size / 2).round() + size / 2
 
 
+## Whether no building stands on the coastal site around `center`.
+func is_free_coast(center: Vector2) -> bool:
+	return not _world.placement.has_occupant(Rect2i(Vector2i(center.floor()), Vector2i.ONE))
+
+
 ## "" when `team` may place `data` at the snapped `center` now, otherwise the reason to show.
 func problem(team: int, data: BuildingData, center: Vector2) -> String:
 	return _reason(_with_context(team, data, center, _bridge.preview))

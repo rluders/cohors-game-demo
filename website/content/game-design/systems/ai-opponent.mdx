@@ -5,7 +5,7 @@ description: How the computer player gathers, builds, defends and attacks under 
 
 **Purpose.** A fair opponent that exercises every system and puts pressure on a new player.
 
-**Status.** Established: fairness rules. Implemented: three levels, on the ground. Provisional: every threshold.
+**Status.** Established: fairness rules. Implemented: three levels, on the ground, at sea and in the air. Provisional: every threshold.
 
 ## Fairness
 
@@ -26,6 +26,8 @@ On Hard it thinks once per second, in this order. The numbers below are those of
 | Research | With 6 combat units and nothing to build, one upgrade at a time |
 | Scouting | With 3 combat units, the fastest idle one looks at the outer deposits and the front of the enemy base and comes home. The next leaves 150 s after it. What it sees decides which units are bought. It leaves out places where units of its team have just died |
 | Defence | A visible enemy within 35 m of the headquarters calls everyone who is not attacking. They get a new order only when it has moved by more than 12 m, because an order makes a unit drop its target |
+| Aircraft | With an army of at least 4 combat units, one of them heavy, it buys an aircraft that can hit the ground. The aircraft raids the workers at the enemy's Materials once a minute: it flies along the edge of the map, attacks and returns the same way. It turns back when more enemies that can hit aircraft are near than aircraft in the raid. A fighter is only bought against an enemy aircraft that its team has seen in the last two minutes |
+| Ships | Under the same condition, and once it has a drop-off at an outer deposit, it builds on the shore beside it and keeps one ship there as a guard |
 | Rift Site | With 5 idle combat units, goes to capture and hold it |
 | Attack | At 8 idle combat units, they gather at the Rift Site. When 80 % are there, or after 45 seconds, all attack-move to the enemy base. Each attack waits for two more units than the last, up to 16 |
 
@@ -44,6 +46,7 @@ The player chooses the level in the main menu; the game keeps it for the next ma
 | Orders waiting in each building | 1 | 1 | 2 |
 | First attack, largest attack | 8, 10 | 8, 12 | 8, 16 |
 | Abilities, upgrades, scouts | No | Yes | Yes |
+| Raiding aircraft, guard ships | 0, 0 | 1, 1 | 1, 1 |
 
 The values are in `game/ai/ai_level.gd`. Two levels played each other, with each faction and side used equally often:
 
@@ -59,7 +62,7 @@ The units and buildings are balanced with Hard, where both factions win about as
 
 | Limit | Planned answer |
 |---|---|
-| Builds no ships or aircraft | Add once playtests show how players use them |
+| Ships are rare: a guard ship is only bought late, after the heavy units and the aircraft | Give ships a task that matters earlier, once playtests show how players use the water |
 | On Normal the Dominion won 35 of 48 matches between equals; on Easy 27 of 48 | Find what costs the Clans their matches with fewer workers |
 | Does not retreat | A first version that turned back when outnumbered won no more matches than one without. Try again with focused fire |
 

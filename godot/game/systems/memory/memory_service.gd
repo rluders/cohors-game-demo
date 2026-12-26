@@ -3,17 +3,18 @@ extends RefCounted
 ## What each team remembers (GDD: Vision, Memory): where it last saw an enemy, and where it lost its own. Cohors keeps
 ## both and only ever learns what the team sees; VisionManager feeds it. The minimap draws the sightings.
 
-## Kind of what is no soldier. A soldier has the column of its armor class in the damage matrix plus one.
-const NO_SOLDIER := 0
 const INTERVAL := 3
 const DANGER_CELL := 4.0
 
 var _world: MatchWorld
+# What a team recognizes a unit by: its place in this list is the kind that a sighting carries.
+var _types: Array[UnitData]
 var _teams := TeamMemoryBridge.new()
 
 
 func _init(world: MatchWorld) -> void:
 	_world = world
+	_types = world.catalog.units()
 	var rules := world.catalog.rules
 	var per_second := float(GameIds.TICKS_PER_SECOND) / MatchWorld.VISION_TICKS
 	var cells := Vector2i((Vector2(world.map.size) / DANGER_CELL).ceil())
@@ -25,15 +26,16 @@ func _init(world: MatchWorld) -> void:
 
 ## The kind that a sighting of `data` carries.
 func kind_of(data: UnitData) -> int:
-	return NO_SOLDIER if data.is_worker() else 1 + _world.catalog.damage_matrix.ArmorClasses.find(String(data.armor_class))
+	return _types.find(data)
 
 
-## The armor class of every enemy soldier `team` remembers.
-func armor_of_enemies(team: int) -> Array[StringName]:
-	var found: Array[StringName] = []
+## The type of every enemy unit `team` remembers, workers left out.
+func soldiers_of_enemies(team: int) -> Array[UnitData]:
+	var found: Array[UnitData] = []
 	for sighting: Dictionary in _teams.get_sightings(team):
-		if sighting["kind"] != NO_SOLDIER:
-			found.append(StringName(_world.catalog.damage_matrix.ArmorClasses[sighting["kind"] - 1]))
+		var data := _types[sighting["kind"]]
+		if not data.is_worker():
+			found.append(data)
 	return found
 
 
