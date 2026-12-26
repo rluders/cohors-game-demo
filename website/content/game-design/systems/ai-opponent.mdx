@@ -5,7 +5,7 @@ description: How the computer player gathers, builds, defends and attacks under 
 
 **Purpose.** A fair opponent that exercises every system and puts pressure on a new player.
 
-**Status.** Established: fairness rules. Implemented: one difficulty on the ground. Provisional: every threshold.
+**Status.** Established: fairness rules. Implemented: three levels, on the ground. Provisional: every threshold.
 
 ## Fairness
 
@@ -15,7 +15,7 @@ description: How the computer player gathers, builds, defends and attacks under 
 
 ## Decisions
 
-It thinks once per second, in this order:
+On Hard it thinks once per second, in this order. The numbers below are those of Hard:
 
 | Step | Rule |
 |---|---|
@@ -33,17 +33,39 @@ It thinks once per second, in this order:
 
 The base in the east is the mirror image of the one in the west, so neither side has the better layout. New workers go straight to the Materials, and new soldiers wait 14 m in front of the headquarters.
 
+## Levels
+
+The player chooses the level in the main menu; the game keeps it for the next match. Normal is the default.
+
+| | Easy | Normal | Hard |
+|---|---:|---:|---:|
+| Thinks every | 4 s | 2 s | 1 s |
+| Workers | 6 | 9 | 12 |
+| Orders waiting in each building | 1 | 1 | 2 |
+| First attack, largest attack | 8, 10 | 8, 12 | 8, 16 |
+| Abilities, upgrades, scouts | No | Yes | Yes |
+
+The values are in `game/ai/ai_level.gd`. Two levels played each other, with each faction and side used equally often:
+
+| Match | Matches | Won by the higher level |
+|---|---:|---:|
+| Normal against Easy | 24 | 24 |
+| Hard against Normal | 48 | 38 |
+| Hard against Easy | 24 | 24 |
+
+The units and buildings are balanced with Hard, where both factions win about as often ([Balance](/docs/development/balance)). More workers, faster thinking, larger attacks and earlier extra production buildings did not make it stronger. One waiting order and 11 workers did (17 of 24), but then the Dominion won 68 of 96 matches between equals, so it was not used.
+
 ## Known limits
 
 | Limit | Planned answer |
 |---|---|
 | Builds no ships or aircraft | Add once playtests show how players use them |
+| On Normal the Dominion won 35 of 48 matches between equals; on Easy 27 of 48 | Find what costs the Clans their matches with fewer workers |
 | Does not retreat | A first version that turned back when outnumbered won no more matches than one without. Try again with focused fire |
-| One difficulty | Easy and Hard change thresholds only |
 
 ## Acceptance criteria
 
-- Left alone, it reaches 12 workers, a supply building and an army within five minutes.
+- Left alone on Hard, it reaches 12 workers, a supply building and an army within five minutes.
 - Two AIs finish a match without intervention.
 - With the same start, a match between two AIs plays out exactly the same, at any frame rate.
 - When its deposits run out, it moves its workers to an outer one.

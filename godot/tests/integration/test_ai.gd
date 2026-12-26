@@ -8,7 +8,7 @@ func test_the_ai_builds_an_economy_and_an_army() -> void:
 	fixture.run(300)
 	assert_bool(world.has_completed(1, &"war_forge")).is_true()
 	assert_bool(world.has_completed(1, &"warehouse")).is_true()
-	assert_int(fixture.workers(1).size()).is_equal(AiCommander.WORKER_TARGET)
+	assert_int(fixture.workers(1).size()).is_equal(AiLevel.new().worker_target)
 	assert_int(world.units.filter(func(u: GameUnit) -> bool: return u.team == 1 and not u.data.is_worker()).size()).is_greater(1)
 
 
@@ -79,6 +79,18 @@ func test_no_worker_goes_to_a_deposit_of_the_enemy() -> void:
 	var strays := func() -> bool: return fixture.workers(1).any(func(w: GameUnit) -> bool: return w.ground().x < 130)
 	assert_float(fixture.run_until(strays, 200.0)).is_equal(-1.0)
 	assert_int(world.resource_nodes.filter(func(n: ResourceNode) -> bool: return n.type == GameIds.AETHER).size()).is_equal(1)
+
+
+func test_an_easy_opponent_has_fewer_workers_than_a_hard_one() -> void:
+	var counts := {}
+	for level in [AiLevel.EASY, AiLevel.HARD]:
+		var fixture := MatchFixture.create(self)
+		fixture.world.commanders.append(AiCommander.new(fixture.world, 1, AiLevel.of(level)))
+		fixture.run(150.0)
+		counts[level] = fixture.workers(1).size()
+		fixture.world.free()
+	assert_int(counts[AiLevel.EASY]).is_less_equal(AiLevel.of(AiLevel.EASY).worker_target)
+	assert_int(counts[AiLevel.HARD]).is_greater(counts[AiLevel.EASY])
 
 
 func test_a_match_repeats_exactly_at_any_frame_rate() -> void:

@@ -39,7 +39,7 @@ What is known so far:
 | 25 December 2026 | In battles the Clans kept 44 to 70 % of a mixed army. In matches the Dominion won 8 of 8, because the computer spent the money of the Clans badly | Warrior: health 240 → 190, damage 28 → 20. [AI](/docs/game-design/systems/ai-opponent): buys by value for the price, saves for supply, gathers before it attacks |
 | 25 December 2026 | After the computer learned to scout and to move to outer deposits, the Dominion won 15 of 16 | The computer gave its defenders a new order every second, so they kept dropping their targets. Now only when the threat moves |
 | 25 December 2026 | The computer built a different base in the east than in the west, and its new units came out on the wrong side of a building | Both bases are mirror images. New units have a rally point |
-| 25 December 2026 | Workers delivered to their first drop-off forever, even with a new one beside their deposit | They choose the nearest one for every load. A load they already carry when they get a new order still goes to the old one |
+| 25 December 2026 | Workers delivered to their first drop-off forever, even with a new one beside their deposit | They choose the nearest one for every load. |
 | 25 December 2026 | With the new starts, the Dominion won 24 of 40 | Warehouse: 180 → 170 Materials |
 
 The first two errors hid each other: a player with many Warriors would have won easily.
@@ -53,6 +53,8 @@ godot --headless --path . res://tests/benchmarks/bench_balance.tscn -- 0
 ```
 
 The number selects the match: 0 and 1 have the same start with the factions on opposite sides, 2 and 3 have the next one, and so on. The same number always plays the same match, so run several, a few at a time.
+
+Without more arguments both sides play as Hard. Two levels play each other with `-- 0 easy normal`, and `hard.worker_target=14` tries a value of a level.
 
 Both accept values to try, before they go into the design:
 

@@ -9,7 +9,7 @@ static func apply() -> PackedStringArray:
 	var others := PackedStringArray()
 	var catalog := ContentCatalog.load_default()
 	for argument in OS.get_cmdline_user_args():
-		if not argument.contains("="):
+		if not argument.contains("=") or AiLevel.NAMES.has(StringName(argument.get_slice(".", 0))):
 			others.append(argument)
 			continue
 		var target := argument.get_slice("=", 0)

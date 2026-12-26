@@ -19,7 +19,7 @@ func _ready() -> void:
 	var ai_teams: Array[int] = []
 	if GameSession.ai_enabled:
 		ai_teams.append(GameIds.ENEMY)
-	world.start(map, GameSession.factions(), ai_teams)
+	world.start(map, GameSession.factions(), ai_teams, {GameIds.ENEMY: AiLevel.of(Settings.value(&"opponent"))})
 	fog.vision_manager = world.vision
 	fog.visible = true
 	camera_rig.map_bounds = map.bounds()

@@ -4,16 +4,17 @@ extends Node
 signal changed
 
 const FILE := "user://settings.cfg"
-## Name -> the values the screen offers; the first one is not special, see DEFAULTS.
+## Name -> the values on offer. The opponent is chosen in the main menu, the rest on the settings screen.
 const CHOICES := {
 	&"volume": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
 	&"interface_volume": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100],
+	&"opponent": [AiLevel.EASY, AiLevel.NORMAL, AiLevel.HARD],
 	&"interface_scale": [80, 90, 100, 110, 120],
 	&"scroll_speed": [50, 75, 100, 150, 200],
 	&"edge_scrolling": [false, true],
 	&"fullscreen": [false, true],
 }
-const DEFAULTS := {&"volume": 80, &"interface_volume": 80, &"interface_scale": 100, &"scroll_speed": 100, &"edge_scrolling": true, &"fullscreen": false}
+const DEFAULTS := {&"opponent": AiLevel.NORMAL, &"volume": 80, &"interface_volume": 80, &"interface_scale": 100, &"scroll_speed": 100, &"edge_scrolling": true, &"fullscreen": false}
 ## The actions whose key can be changed, in the order of the screen.
 const KEY_ACTIONS := {
 	&"attack_move": "Attack-move", &"stop_units": "Stop", &"hold_position": "Hold position", &"queue_order": "Queue orders",

@@ -49,8 +49,9 @@ var _tick := 0
 var _started := false
 
 
-## Builds the world and starts the match. `team_factions` maps each team id to its faction.
-func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array[int]) -> void:
+## Builds the world and starts the match. `team_factions` maps each team id to its faction, and `ai_levels` a computer
+## player to its AiLevel (Hard without one).
+func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array[int], ai_levels := {}) -> void:
 	map = definition
 	factions = team_factions
 	catalog = ContentCatalog.load_default()
@@ -85,7 +86,7 @@ func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array
 	for team in GameIds.TEAMS:
 		_place_team(team)
 	for team in ai_teams:
-		commanders.append(AiCommander.new(self, team))
+		commanders.append(AiCommander.new(self, team, ai_levels.get(team, AiLevel.new())))
 	_started = true
 
 

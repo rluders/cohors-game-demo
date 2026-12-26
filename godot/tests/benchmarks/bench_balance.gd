@@ -2,6 +2,8 @@ extends Node
 ## Plays whole matches between two computer players and prints who won. Headless, one match each run, so that several
 ## can run at the same time: `godot --headless --path . res://tests/benchmarks/bench_balance.tscn -- <number>`.
 ## The number changes the match: 2n and 2n + 1 have the same start with the factions on opposite sides.
+## `-- <number> easy normal` lets two levels play each other, `hard.first_attack=8` tries a value of a level. Four numbers
+## in a row give each level both factions and both sides.
 
 const LIMIT_SECONDS := 30 * 60
 ## Each side starts with up to this much extra, drawn from the number of the match. With the same gift for both, all
@@ -17,7 +19,8 @@ func _ready() -> void:
 	add_child(world)
 	# Only now: a node switches its callbacks on when it enters the tree.
 	world.set_physics_process(false)
-	world.start(load("res://content/maps/rift_basin.tres"), factions, [0, 1] as Array[int])
+	var levels := _levels(arguments, number)
+	world.start(load("res://content/maps/rift_basin.tres"), factions, [0, 1] as Array[int], levels["values"])
 	var random := RandomNumberGenerator.new()
 	random.seed = hash(number / 2)
 	for team in GameIds.TEAMS:
@@ -34,6 +37,24 @@ func _ready() -> void:
 			world.step()
 		await get_tree().process_frame
 	var name_of := func(team: int) -> String: return String(factions[team]) if factions.has(team) else "nobody"
+	if not levels["names"].is_empty():
+		print("LEVEL %s" % levels["names"].get(winner[0], "nobody"))
 	print("| %d | %s | %d | %d:%02d | %s | %s | %s |" % [number, name_of.call(winner[0]), winner[0],
 		world.elapsed_seconds() / 60, world.elapsed_seconds() % 60, made, lost, GameIds.TEAMS.map(world.upgrades.count)])
 	get_tree().quit()
+
+
+# Team -> level, as names and as values; empty when no levels are given.
+func _levels(arguments: PackedStringArray, number: int) -> Dictionary:
+	var names := {}
+	var values := {}
+	var given := Array(arguments).slice(1).filter(func(a: String) -> bool: return AiLevel.NAMES.has(StringName(a)))
+	if given.size() == 2:
+		for team in GameIds.TEAMS:
+			names[team] = given[(team + number / 2) % 2]
+			values[team] = AiLevel.of(names[team])
+			for argument in arguments:
+				if argument.begins_with(names[team] + "."):
+					var property := argument.get_slice(".", 1).get_slice("=", 0)
+					values[team].set(property, type_convert(argument.get_slice("=", 1), typeof(values[team].get(property))))
+	return {"names": names, "values": values}

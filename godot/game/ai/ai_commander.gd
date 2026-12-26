@@ -1,23 +1,18 @@
 class_name AiCommander
 extends RefCounted
-## The opponent (GDD: AI Opponent). It thinks once a second, through the same services and orders as the player,
+## The opponent (GDD: AI Opponent). Its level sets how often it thinks. It uses the same services and orders as the player,
 ## and knows only what its team sees plus the map itself (start positions, nodes, the Rift Site).
 
-const THINK_TICKS := 30
-const WORKER_TARGET := 12
 const AETHER_WORKERS := 2
 ## Enough Aether in store: its workers go back to Materials.
 const AETHER_RESERVE := 200
 const SUPPLY_MARGIN := 4
-const QUEUE_DEPTH := 2
 ## Below this army size it buys whatever it can afford instead of saving for heavy units.
 const SAVING_ARMY := 4
 const DEFENSE_RADIUS := 35.0
 const RIFT_GROUP := 5
 ## Defenders get a new order only when the threat has moved further than this.
 const SAME_PLACE := 12.0
-const FIRST_ATTACK := 8
-const LARGEST_ATTACK := 16
 ## An attack leaves the Rift Site when this share of it is there, or after this long.
 const GATHER_RADIUS := 14.0
 const GATHERED_SHARE := 0.8
@@ -27,8 +22,6 @@ const PLACEMENT_RINGS := 12
 const RALLY_DISTANCE := 14.0
 ## One Aether is worth this many Materials: it is the scarcer of the two.
 const AETHER_WORTH := 2
-## With this many Materials in store it builds another of its first production building.
-const SURPLUS := 500
 const LARGEST_PRODUCER_COUNT := 3
 ## Research starts at this army size.
 const RESEARCH_ARMY := 6
@@ -47,7 +40,8 @@ const EXPANSION_SHARE := 0.2
 var _world: MatchWorld
 var _team: int
 var _ticks := 0
-var _attack_size := FIRST_ATTACK
+var _level: AiLevel
+var _attack_size: int
 var _attackers: Array[GameUnit] = []
 # Entity id of every enemy soldier seen and not known dead -> its armor class.
 var _known_enemies := {}
@@ -57,26 +51,31 @@ var _scout: GameUnit
 var _next_scout := 0
 
 
-func _init(world: MatchWorld, team: int) -> void:
+func _init(world: MatchWorld, team: int, level := AiLevel.new()) -> void:
 	_world = world
 	_team = team
+	_level = level
+	_attack_size = level.first_attack
 	# Teams think in different ticks.
 	_ticks = team * 7
 
 
 func tick() -> void:
 	_ticks += 1
-	if _ticks % THINK_TICKS != 0 or _world.headquarters_of(_team) == null:
+	if _ticks % _level.think_ticks != 0 or _world.headquarters_of(_team) == null:
 		return
 	var workers := _own_units(true)
 	_remember_enemies()
 	_run_economy(workers)
 	_run_construction(workers)
-	_run_research()
+	if _level.is_skilled:
+		_run_research()
 	_run_production(workers)
-	_run_scouting()
+	if _level.is_skilled:
+		_run_scouting()
 	_run_army()
-	_run_abilities()
+	if _level.is_skilled:
+		_run_abilities()
 
 
 func _run_economy(workers: Array[GameUnit]) -> void:
@@ -138,7 +137,7 @@ func _run_research() -> void:
 		for upgrade in _world.catalog.upgrades_at(building.data.id):
 			if _world.upgrades.is_queued(_team, upgrade):
 				return
-			if next == null and building.is_completed and building.production.get_count() < QUEUE_DEPTH \
+			if next == null and building.is_completed and building.production.get_count() < _level.queue_depth \
 					and not _world.upgrades.owns(_team, upgrade) and _world.ledger.missing(_team, upgrade.cost()).is_empty():
 				next = upgrade
 				place = building
@@ -157,7 +156,7 @@ func _run_production(workers: Array[GameUnit]) -> void:
 	producers.sort_custom(func(a: GameBuilding, b: GameBuilding) -> bool: return a.data.cost_aether > b.data.cost_aether)
 	for building: GameBuilding in producers:
 		_set_rally(building)
-		if building.production.get_count() >= QUEUE_DEPTH:
+		if building.production.get_count() >= _level.queue_depth:
 			continue
 		var choice := _choose_unit(building, workers.size())
 		if choice == null:
@@ -221,7 +220,7 @@ func _run_army() -> void:
 	var reserves := army.filter(func(u: GameUnit) -> bool: return u.brain.is_idle() and not _attackers.has(u))
 	if reserves.size() >= _attack_size:
 		_attackers.append_array(reserves)
-		_attack_size = mini(_attack_size + 2, LARGEST_ATTACK)
+		_attack_size = mini(_attack_size + 2, _level.largest_attack)
 		_gather_until = _ticks + GATHER_SECONDS * GameIds.TICKS_PER_SECOND
 		for unit in _attackers:
 			_advance(unit, _world.map.rift_site)
@@ -285,7 +284,7 @@ func _next_building() -> BuildingData:
 				return catalog.unit(id).domain == GameIds.GROUND) and ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
 			return data
 	# More Materials than the producers can spend.
-	if ledger.amount(_team, GameIds.MATERIALS) >= SURPLUS:
+	if ledger.amount(_team, GameIds.MATERIALS) >= _level.surplus:
 		for data in options:
 			if data.requires == catalog.headquarters_of(_world.factions[_team]).id and not data.produces.is_empty() \
 					and _own_buildings().filter(func(b: GameBuilding) -> bool: return b.data == data).size() < LARGEST_PRODUCER_COUNT:
@@ -299,7 +298,7 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 	for id in building.data.produces:
 		var data := _world.catalog.unit(id)
 		if data.is_worker():
-			return data if worker_count + building.production.get_count() < WORKER_TARGET else null
+			return data if worker_count + building.production.get_count() < _level.worker_target else null
 		if data.domain != GameIds.GROUND or not _world.ledger.missing(_team, {GameIds.AETHER: data.cost_aether}).is_empty():
 			continue
 		# The more of a unit there is, the less the next one is worth: a mix survives what counters one of them.
