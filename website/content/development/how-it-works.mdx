@@ -9,7 +9,7 @@ One pattern repeats everywhere: **Cohors runs the mechanism, a small service of 
 
 ## The match step
 
-`MatchWorld` owns every unit and building. It calls `step()` 30 times per second and advances each system in a fixed order: sight, AI, unit orders, abilities, movement, combat, harvest, construction, production, Rift Site, result.
+`MatchWorld` owns every unit and building. It calls `step()` 30 times per second and advances each system in a fixed order: sight, AI, suppression, unit orders, abilities, movement, combat, harvest, construction, production, Rift Site, result.
 
 The clocks that Cohors would run by itself are turned off, and `step()` advances them. This gives two things:
 
@@ -132,7 +132,7 @@ Models work the same way: the approved model, else a preview, else a flat pictur
 
 ![A complete Dominion base after seven minutes, built by the computer](/screenshots/ai-match.webp)
 
-`AiCommander` thinks once per second and works through a list: economy, construction, production, army, abilities. It is a set of plain rules rather than a planner, and short enough to read in one sitting. It uses only the services and orders described above, which makes it a good test too: two of them play a whole match in `test_full_match`.
+`AiCommander` thinks every one to four seconds, depending on its [level](/docs/game-design/systems/ai-opponent#levels), and works through a list: economy, construction, production, army, abilities. It is a set of plain rules rather than a planner, and short enough to read in one sitting. It uses only the services and orders described above, which makes it a good test too: two of them play a whole match in `test_full_match`.
 
 **Code:** `game/ai/ai_commander.gd`
 

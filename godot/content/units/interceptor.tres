@@ -34,3 +34,5 @@ blast_radius = 0.0
 fire_policy = 0
 acquisition_radius = 14.0
 leash = 20.0
+suppression = 0
+suppression_resistance = 100

@@ -44,6 +44,12 @@ enum FirePolicy { DIRECT, CONTACT, INDIRECT }
 @export var fire_policy: FirePolicy
 @export var acquisition_radius: float
 @export var leash: float
+## Suppression each shot adds to the target and to those near it, in percent.
+@export var suppression: int
+
+@export_group("Morale")
+## Share of the suppression that the unit shrugs off, in percent; 100 is never under fire.
+@export var suppression_resistance: int
 
 
 func is_worker() -> bool:

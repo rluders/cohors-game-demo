@@ -18,6 +18,7 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 | Damage, armor | `DamageableComponent`, damage type matrix | The matrix values |
 | Weapons | `AttackComponent`, projectiles, blasts, target layers, target extents, acquisition, stances | Units before buildings when choosing a target |
 | Cover | `CoverBridge`: how exposed a target is | What cover does to damage; finding and sharing the places |
+| Suppression | `SuppressionBridge`: adding up, fading, thresholds, the status effect | What a shot is worth, resistance, what a wall takes off |
 | Abilities | `AbilityRuntimeBridge`: validation, cooldowns, cost reservation. `CommandManager`: aiming | Who casts, moving into range, payment, damage |
 | Status effects | `StatusEffectBridge`: duration, modifiers. `AttributeBridge`, bound to `MovementSystem` | The aftermath, weapon cooldown, damage taken |
 | Upgrades | `AttributeBridge` for speed | Everything else: Cohors has an `UpgradeSystem`, but for C# only |

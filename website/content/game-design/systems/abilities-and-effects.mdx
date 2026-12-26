@@ -70,8 +70,9 @@ Factors on the values of the stat page. **Damage taken** names the damage type i
 | Marked | `marked` | 1 | 1 | 1.15 Piercing |
 | Rooted | `rooted` | 0 | 1 | – |
 | Suppressed | `suppressed` | 0.75 | 1.25 | – |
+| Under fire | `under_fire` | 0.80 | 1.20 | – |
 
-A rooted unit still turns and fires.
+A rooted unit still turns and fires. **Suppressed** comes from the ability Suppression Volley and has a fixed time; **Under fire** comes from ordinary shots and lasts as long as they do ([Suppression](/docs/game-design/systems/combat-model#suppression)).
 
 - The same effect does not stack. Applying it again restarts its time.
 - Different effects multiply.

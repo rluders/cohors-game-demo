@@ -34,25 +34,26 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 
 ## Body and weapon delivery (game data)
 
-| ID | Kind | Radius | Height | Altitude | Acceleration | Delivery | Projectile speed | Blast radius | Line of sight | Acquisition | Leash |
-|---|---|---:|---:|---:|---:|---|---:|---:|---|---:|---:|
-| `engineer` | Worker | 0.4 | 1.8 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 |
-| `infantry` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 9 | 8 |
-| `marksman` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 12 | 6 |
-| `heavy_tank` | Vehicle | 1.6 | 1.9 | 0 | 8 | Travelling | 28 | 1.2 | Direct | 10 | 10 |
-| `patrol_cutter` | Vehicle | 2.0 | 2.4 | 0 | 6 | Travelling | 30 | 0 | Direct | 10 | 12 |
-| `interceptor` | Vehicle | 1.8 | 1.6 | 8 | 18 | Travelling | 36 | 0 | Direct | 14 | 20 |
-| `builder` | Worker | 0.5 | 2.1 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 |
-| `warrior` | Soldier | 0.5 | 2.3 | 0 | 20 | Instant | 0 | 0 | Contact | 8 | 10 |
-| `annihilator` | Soldier | 0.6 | 2.4 | 0 | 14 | Travelling | 24 | 0 | Direct | 11 | 8 |
-| `colossus` | Vehicle | 2.0 | 4.5 | 0 | 6 | Arcing | 14 | 3.0 | Indirect | 12 | 8 |
-| `war_barge` | Vehicle | 2.4 | 2.8 | 0 | 5 | Travelling | 20 | 1.5 | Direct | 9 | 12 |
-| `storm_roc` | Creature | 1.8 | 1.6 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 |
+| ID | Kind | Radius | Height | Altitude | Acceleration | Delivery | Projectile speed | Blast radius | Line of sight | Acquisition | Leash | Suppression | Resistance |
+|---|---|---:|---:|---:|---:|---|---:|---:|---|---:|---:|---:|---:|
+| `engineer` | Worker | 0.4 | 1.8 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 | 2 | 0 |
+| `infantry` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 9 | 8 | 8 | 0 |
+| `marksman` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 12 | 6 | 20 | 0 |
+| `heavy_tank` | Vehicle | 1.6 | 1.9 | 0 | 8 | Travelling | 28 | 1.2 | Direct | 10 | 10 | 35 | 100 |
+| `patrol_cutter` | Vehicle | 2.0 | 2.4 | 0 | 6 | Travelling | 30 | 0 | Direct | 10 | 12 | 8 | 100 |
+| `interceptor` | Vehicle | 1.8 | 1.6 | 8 | 18 | Travelling | 36 | 0 | Direct | 14 | 20 | 0 | 100 |
+| `builder` | Worker | 0.5 | 2.1 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 | 2 | 0 |
+| `warrior` | Soldier | 0.5 | 2.3 | 0 | 20 | Instant | 0 | 0 | Contact | 8 | 10 | 0 | 50 |
+| `annihilator` | Soldier | 0.6 | 2.4 | 0 | 14 | Travelling | 24 | 0 | Direct | 11 | 8 | 30 | 0 |
+| `colossus` | Vehicle | 2.0 | 4.5 | 0 | 6 | Arcing | 14 | 3.0 | Indirect | 12 | 8 | 60 | 100 |
+| `war_barge` | Vehicle | 2.4 | 2.8 | 0 | 5 | Travelling | 20 | 1.5 | Direct | 9 | 12 | 35 | 100 |
+| `storm_roc` | Creature | 1.8 | 1.6 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 | 15 | 100 |
 
 - **Kind** decides who gathers and builds (Worker) and what can be repaired (Vehicle).
 - **Radius** is the collision and separation radius. **Height** sizes the greybox and matches the [model sizes](/docs/game-design/units#size).
 - **Acquisition** is how far an idle or attack-moving unit looks for a target. **Leash** is how far it may chase from where it stood.
 - **Direct** needs a clear line of fire. **Contact** is melee and ignores it. **Indirect** needs the target to be visible, not a clear line.
+- **Suppression** is what each shot adds, in percent, to the target and to enemies near it. **Resistance** is the share of it that the unit itself shrugs off; at 100 it is immune. See [Suppression](/docs/game-design/systems/combat-model#suppression).
 - Blast damage falls off linearly to the edge, spares friends and respects the weapon's target layers.
 
 ## Counters

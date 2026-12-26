@@ -29,6 +29,14 @@ extends Resource
 @export var cover_damage_percent: int
 @export var cover_search_radius: float
 
+@export_group("Suppression")
+@export var suppression_radius: float
+@export var suppression_enter: int
+@export var suppression_exit: int
+@export var suppression_delay: float
+@export var suppression_recovery: int
+@export var cover_suppression_percent: int
+
 @export_group("Production")
 @export var production_queue_size: int
 @export var production_refund_percent: int

@@ -16,7 +16,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(FOLDER))
 	var shots := {
 		"menu": _menu, "opening": _opening, "economy": _economy, "construction": _construction,
-		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "cover": _cover, "impacts": _impacts, "hits": _hits,
+		"production": _production, "clans": _clans, "upgrades": _upgrades, "fog": _fog, "fog-air": _fog_air, "combat": _combat, "abilities": _abilities, "slam": _slam, "settings": _settings, "groups": _groups, "cover": _cover, "suppression": _suppression, "impacts": _impacts, "hits": _hits,
 		"destruction": _destruction, "rift-site": _rift_site, "domains": _domains, "ai-match": _ai_match,
 	}
 	# The pictures show the defaults, and leave the settings of this computer alone.
@@ -157,6 +157,16 @@ func _cover() -> void:
 	_squad(&"annihilator", 3, 1, Vector2(92, 95))
 	_look(Vector2(88, 95), 18)
 	await _wait(3.0)
+
+
+# The Annihilators in the open come under fire, the riflemen behind the wall do not.
+func _suppression() -> void:
+	await _open(GameIds.DOMINION)
+	_enrich()
+	_squad(&"infantry", 8, 0, Vector2(83, 95))
+	_squad(&"annihilator", 3, 1, Vector2(91, 95))
+	_look(Vector2(88, 95), 15)
+	await _wait(3.4)
 
 
 func _abilities() -> void:

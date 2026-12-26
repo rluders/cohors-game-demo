@@ -125,6 +125,7 @@ def units() -> dict:
             "delivery": DELIVERIES.index(body["Delivery"]), "projectile_speed": float_of(body["Projectile speed"]),
             "blast_radius": float_of(body["Blast radius"]), "fire_policy": POLICIES.index(body["Line of sight"]),
             "acquisition_radius": float_of(body["Acquisition"]), "leash": float_of(body["Leash"]),
+            "suppression": number(body["Suppression"]), "suppression_resistance": number(body["Resistance"]),
         })
         node = "".join(part.capitalize() for part in key.split("_"))
         files[f"units/{key}.tscn"] = scene(node, "res://game/entities/game_unit.gd", f"res://content/units/{key}.tres")
@@ -277,7 +278,8 @@ def pages() -> dict:
                    "Produced at": links(code(h["ID"]) for h in houses if key in codes(h["Produces"]))}),
             table({"Weapon": row["Weapon"], "Damage": f"{row['Damage']} {row['Damage type']}", "Range": f"{row['Range']} m",
                    "Cooldown": f"{row['Cooldown']} s", "Targets": row["Targets"], "Line of sight": body["Line of sight"],
-                   "Blast radius": "–" if body["Blast radius"] == "0" else f"{body['Blast radius']} m"}),
+                   "Blast radius": "–" if body["Blast radius"] == "0" else f"{body['Blast radius']} m",
+                   "Suppression": "–" if body["Suppression"] == "0" else f"{body['Suppression']} %"}),
             f"**Strong against:** {counter['Strong against'].replace('—', 'nothing')}  \n"
             f"**Countered by:** {counter['Countered by']}",
             "Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), "

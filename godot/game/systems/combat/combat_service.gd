@@ -23,6 +23,7 @@ func setup(world: MatchWorld) -> void:
 	_projectiles.set_damage_sink(_on_projectile_hit)
 	_areas.set_damage_sink(_on_blast_hit)
 	_projectiles.set_area_damage(_areas)
+	_projectiles.set_suppression(world.suppression.field)
 	presenter = ProjectilePresenter.new(_projectiles, ProjectileAdapter3D.factory(), self)
 
 
@@ -58,6 +59,9 @@ func create_weapon(data: UnitData) -> AttackComponent:
 	weapon.defensive_leash = data.leash
 	weapon.stance = UnitStances.Stance.PASSIVE
 	weapon.acquisition = feed
+	weapon.suppression = data.suppression / 100.0
+	weapon.suppression_radius = _world.catalog.rules.suppression_radius
+	weapon.suppression_field = _world.suppression.field
 	# Advanced from tick(), with the rest of the simulation.
 	weapon.auto_step = false
 	return weapon
@@ -181,5 +185,7 @@ func _projectile_of(data: UnitData) -> ProjectileData:
 	projectile.blast_radius = data.blast_radius
 	projectile.blast_falloff = ProjectileData.BlastFalloff.LINEAR
 	projectile.blast_target_layers = data.target_layers
+	projectile.suppression = data.suppression / 100.0
+	projectile.suppression_radius = _world.catalog.rules.suppression_radius
 	return projectile
 

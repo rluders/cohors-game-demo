@@ -31,6 +31,7 @@ var placement: PlacementWorld
 var ledger: TeamLedger
 var combat: CombatService
 var cover: CoverService
+var suppression: SuppressionService
 var harvest: HarvestService
 var _depleted: Array[int] = []
 var abilities: AbilityService
@@ -69,14 +70,15 @@ func start(definition: MapDefinition, team_factions: Dictionary, ai_teams: Array
 	placement = PlacementWorld.new(map)
 	ledger = TeamLedger.new(catalog.rules.supply_cap)
 	cover = CoverService.new(self)
-	combat = CombatService.new()
-	combat.name = "Combat"
-	add_child(combat)
-	combat.setup(self)
 	combat_events.domain = &"combat"
 	combat_events.warn_without_listeners = false
 	abilities = AbilityService.new(self)
 	abilities.effect_changed.connect(func(unit: GameUnit, effect: EffectData) -> void: unit.show_effect(effect))
+	suppression = SuppressionService.new(self)
+	combat = CombatService.new()
+	combat.name = "Combat"
+	add_child(combat)
+	combat.setup(self)
 	upgrades = UpgradeService.new(self)
 	harvest = HarvestService.new(self)
 	construction = ConstructionService.new(self)
@@ -95,7 +97,7 @@ func _physics_process(_delta: float) -> void:
 		step()
 
 
-## One simulation tick. The order is part of the design: sight, orders, abilities, movement, combat, work,
+## One simulation tick. The order is part of the design: sight, suppression, orders, abilities, movement, combat, work,
 ## objectives, result. Everything that has a clock is advanced from here, so a match plays the same at any frame rate.
 func step() -> void:
 	_tick += 1
@@ -103,6 +105,7 @@ func step() -> void:
 		vision.step_backend()
 	for commander in commanders:
 		commander.tick()
+	suppression.tick(units)
 	for unit in units.duplicate():
 		if unit.is_alive():
 			unit.brain.tick()
@@ -125,6 +128,7 @@ func spawn_unit(data: UnitData, team: int, at: Vector2) -> GameUnit:
 	units.append(unit)
 	ledger.population.add(unit.entity_id, team, 0, data.supply)
 	abilities.open(unit)
+	suppression.open(unit)
 	# Without an order it is idle, and an idle unit defends itself.
 	unit.brain.stop()
 	unit.died.connect(_on_unit_died)
@@ -263,6 +267,7 @@ func _on_unit_died(unit: GameUnit) -> void:
 	harvest.forget(unit)
 	cover.release(unit)
 	abilities.forget(unit)
+	suppression.forget(unit)
 	ledger.population.remove(unit.entity_id)
 	unit_died.emit(unit)
 	unit.queue_free()

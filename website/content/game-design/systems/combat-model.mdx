@@ -84,6 +84,31 @@ Low walls stand where fights are expected ([Rift Basin](/docs/maps/rift-basin#la
 
 The values are provisional. Cohors answers how exposed a target is; the rest is game code until Cohors can [find places in cover](https://github.com/rluders/cohors/issues/452) itself.
 
+## Suppression
+
+Shots keep people down even when they miss. Concentrated fire slows a charge, and a wall or a flank decides who wins the exchange.
+
+![An Annihilator in the open is under fire; the Infantry behind the wall is not](/screenshots/suppression.webp)
+
+- Every shot adds suppression to its target and to all enemies within the radius around it. A blast reaches as far as its own radius. Blows do not suppress.
+- At the first limit a unit is **Under fire**: it moves and fires more slowly ([effects](/docs/game-design/systems/abilities-and-effects#effects-game-data)). When the fire stops, suppression fades, and at the second limit the unit is itself again.
+- Only soldiers and workers can be suppressed. Vehicles, ships and aircraft are immune. Warriors shrug off half, because a charge has to be able to arrive.
+- A wall takes away most of the suppression of the shots it stops, by the same rule as for damage. Blasts and indirect fire suppress over it.
+- One rifleman alone does not get a soldier under fire; three or four do, in about two seconds.
+
+### Suppression rules (game data)
+
+| Rule | Key | Value |
+|---|---|---:|
+| Radius around the target of a shot, in metres | `suppression_radius` | 2 |
+| Under fire from, in percent | `suppression_enter` | 60 |
+| No longer under fire at, in percent | `suppression_exit` | 30 |
+| Seconds without fire before it fades | `suppression_delay` | 0.5 |
+| How much fades each second, in percent | `suppression_recovery` | 25 |
+| Suppression of a shot at a fully covered target, in percent | `cover_suppression_percent` | 25 |
+
+What a shot adds and what a unit shrugs off are on the [stat page](/docs/game-design/units/unit-stat-baseline#body-and-weapon-delivery-game-data). All values are provisional.
+
 ## Target acquisition
 
 An idle unit takes the nearest valid target inside its acquisition distance and may chase up to its leash, then returns. Priority:
@@ -113,6 +138,7 @@ All of this is implemented.
 - Health bars appear on selected and damaged entities.
 - Each damage type has its own impact; hits that the armor reduces below 60 % use a visible deflection.
 - Aether impacts are cyan, the colour of Aether everywhere else, with a shape of their own because the Dominion is blue.
+- A unit under fire has three falling shots above it and a broken ring at its feet, like every other harmful effect.
 - No floating damage numbers.
 - "Your units are under attack" fires at most once every 10 s.
 
@@ -123,6 +149,7 @@ All of this is implemented.
 - An Interceptor never damages ground; a Heavy Tank never damages aircraft.
 - A wall halves the damage of a rifle from the front and changes nothing from the flank.
 - Two soldiers never take the same place in cover.
+- Four riflemen get a soldier in the open under fire; one does not, and neither do four against a soldier behind a wall. The effect ends within three seconds after the last shot.
 - Blasts never hurt the shooter's team.
 
 ## What to measure in playtests

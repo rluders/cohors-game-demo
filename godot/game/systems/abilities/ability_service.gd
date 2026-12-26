@@ -101,6 +101,13 @@ func cost_of(unit: GameUnit) -> Dictionary:
 	return _price(unit.team, of(unit).cost_aether)
 
 
+## Keeps the effect `id` on every unit whose suppression in `field` has reached `enter`, until it falls to `exit`.
+func hold_while(field: SuppressionBridge, id: StringName, enter: float, exit: float) -> void:
+	_register_effect(id, id, 0.0)
+	field.set_status_effects(_effects)
+	field.add_threshold(id, enter, exit, id)
+
+
 func forget(unit: GameUnit) -> void:
 	_runtime.remove_owner(unit.entity_id)
 	_effects.entities_destroyed([unit.entity_id])
