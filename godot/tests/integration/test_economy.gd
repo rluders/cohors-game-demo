@@ -59,8 +59,7 @@ func test_workers_deliver_to_the_nearest_drop_off() -> void:
 	var workers := fixture.workers(0)
 	for worker in workers:
 		worker.brain.give(UnitOrder.on_target(UnitOrder.Type.GATHER, node))
-	# The load they had when they were sent still goes to the old drop-off (Cohors #458).
-	fixture.run(100)
+	fixture.run(40)
 	var is_away := func() -> bool: return workers.any(func(w: GameUnit) -> bool: return w.ground().distance_to(node.ground()) > 20.0)
 	assert_float(fixture.run_until(is_away, 60.0)).is_equal(-1.0)
 
