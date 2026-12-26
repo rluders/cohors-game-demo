@@ -17,14 +17,19 @@ PROJECT = pathlib.Path(__file__).resolve().parent.parent
 SCENE = "res://tests/benchmarks/bench_balance.tscn"
 
 
-def play(number: int, arguments: list[str]) -> list[str]:
+def play(number: int, arguments: list[str]) -> tuple[list[str], str]:
+    """The result row of a match, and what went wrong. A match that ended counts, even if Godot failed to close after it."""
     command = [os.environ.get("GODOT", "godot"), "--headless", "--path", str(PROJECT), SCENE, "--", str(number), *arguments]
     output = subprocess.run(command, capture_output=True, text=True, timeout=3600)
-    log = output.stdout + output.stderr
-    rows = [line for line in log.splitlines() if line.startswith("|")]
-    if output.returncode or len(rows) != 1 or "SCRIPT ERROR" in log:
-        raise RuntimeError(f"match {number} failed:\n{log[-3000:]}")
-    return rows
+    lines = (output.stdout + output.stderr).splitlines()
+    rows = [line for line in lines if line.startswith("|")]
+    problems = [line for line in lines if "SCRIPT ERROR" in line or "FATAL" in line or "crash" in line.lower()]
+    if output.returncode == 0 and len(rows) == 1 and not problems:
+        return rows, ""
+    if len(rows) != 1 or any("SCRIPT ERROR" in line for line in problems):
+        rows = []
+    text = "\n".join(problems[:20] or lines[-20:])
+    return rows, f"match {number}: exit code {output.returncode}, {'counted' if rows else 'NOT counted'}\n{text}"
 
 
 def summary(rows: list[str]) -> str:
@@ -43,10 +48,14 @@ def main() -> None:
     numbers = range(int(sys.argv[1]), int(sys.argv[2]) + 1)
     rows = []
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("MATCH_JOBS", "1"))) as pool:
-        for result in pool.map(lambda number: play(number, sys.argv[3:]), numbers):
-            print(*result, sep="\n", flush=True)
+        for result, problem in pool.map(lambda number: play(number, sys.argv[3:]), numbers):
+            print(*result, sep="\n", end="\n" if result else "", flush=True)
             rows += result
-    print(summary(rows))
+            if problem:
+                print(problem, file=sys.stderr, flush=True)
+    print(summary(rows) if rows else "no matches")
+    if len(rows) < len(numbers):
+        sys.exit(f"{len(numbers) - len(rows)} matches are missing")
 
 
 if __name__ == "__main__":

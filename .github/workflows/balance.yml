@@ -18,6 +18,9 @@ concurrency:
 env:
   GODOT_VERSION: 4.8-stable
   GODOT_SHA256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
+  # Values to try, as in "warrior.max_health=200 rules.rescue_seconds=6", and the first of the 96 matches (even).
+  TRIAL: ""
+  SERIES: "300"
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
@@ -29,8 +32,8 @@ jobs:
       fail-fast: false
       matrix:
         level: [easy, normal, hard]
-        # The first match of each part. 2n and 2n + 1 share a start, so a part has an even number of them.
-        first: [300, 324, 348, 372]
+        # Where each part begins in the series. 2n and 2n + 1 share a start, so a part has an even number of matches.
+        part: [0, 24, 48, 72]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -73,18 +76,20 @@ jobs:
         working-directory: godot
         env:
           LEVEL: ${{ matrix.level }}
-          FIRST: ${{ matrix.first }}
+          PART: ${{ matrix.part }}
           MATCH_JOBS: "4"
         run: |
           set -o pipefail
           mkdir results
-          python3 tools/play_matches.py "$FIRST" "$((FIRST + 23))" "$LEVEL" "$LEVEL" | tee "results/$LEVEL-$FIRST.txt"
+          first=$((SERIES + PART))
+          # Without quotes, because TRIAL holds several values.
+          python3 tools/play_matches.py "$first" "$((first + 23))" "$LEVEL" "$LEVEL" $TRIAL | tee "results/$LEVEL-$PART.txt"
 
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: matches-${{ matrix.level }}-${{ matrix.first }}
+          name: matches-${{ matrix.level }}-${{ matrix.part }}
           path: godot/results
 
   sum:
