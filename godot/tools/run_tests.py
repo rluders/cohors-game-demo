@@ -26,7 +26,8 @@ EXPECTED = ("remote port number must be", "Remote Debugger: Unable to connect")
 
 def run(godot: str, suite: Path) -> tuple[Path, int, str]:
     resource = "res://" + suite.relative_to(PROJECT).as_posix()
-    command = [godot, "--headless", "--path", str(PROJECT), "-s", "-d", "--remote-debug", "tcp://127.0.0.1:0",
+    # Verbose, because only then does Godot name the resources that are left at exit.
+    command = [godot, "--headless", "--verbose", "--path", str(PROJECT), "-s", "-d", "--remote-debug", "tcp://127.0.0.1:0",
                "res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "--add", resource, "--ignoreHeadlessMode", "-c",
                "-rd", f"res://reports/{suite.stem}"]
     try:
