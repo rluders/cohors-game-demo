@@ -2,8 +2,9 @@ extends Node
 ## Plays whole matches between two computer players and prints who won. Headless, one match each run, so that several
 ## can run at the same time: `godot --headless --path . res://tests/benchmarks/bench_balance.tscn -- <number>`.
 ## The number changes the match: 2n and 2n + 1 have the same start with the factions on opposite sides.
-## `-- <number> easy normal` lets two levels play each other, `hard.first_attack=8` tries a value of a level. Four numbers
-## in a row give each level both factions and both sides.
+## `-- <number> easy normal` lets two levels play each other, `hard.first_attack=8` tries a value of a level, and
+## `-- <number> hard hard second.first_attack=8` lets a level play against itself with another value. Four numbers in a
+## row give each of the two both factions and both sides; the second one has team (number / 2 + 1) % 2.
 
 const LIMIT_SECONDS := 30 * 60
 ## Each side starts with up to this much extra, drawn from the number of the match. With the same gift for both, all
@@ -51,10 +52,11 @@ func _levels(arguments: PackedStringArray, number: int) -> Dictionary:
 	var given := Array(arguments).slice(1).filter(func(a: String) -> bool: return AiLevel.NAMES.has(StringName(a)))
 	if given.size() == 2:
 		for team in GameIds.TEAMS:
-			names[team] = given[(team + number / 2) % 2]
+			var place := (team + number / 2) % 2
+			names[team] = given[place]
 			values[team] = AiLevel.of(names[team])
 			for argument in arguments:
-				if argument.begins_with(names[team] + "."):
+				if argument.begins_with(names[team] + ".") or (place == 1 and argument.begins_with("second.")):
 					var property := argument.get_slice(".", 1).get_slice("=", 0)
 					values[team].set(property, type_convert(argument.get_slice("=", 1), typeof(values[team].get(property))))
 	return {"names": names, "values": values}
