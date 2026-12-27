@@ -71,7 +71,7 @@ Placing pays the cost, reserves the ground and spawns the unfinished building. I
 
 ![A selected barracks with a production queue and a line to its rally point](/screenshots/production.webp)
 
-`ProductionComponent` from Cohors holds the queue and the timer. `ProductionService` takes the payment when a unit is queued, looks for a free place around the building **in the unit's own domain**, and turns the rally point into a first order. If every exit is blocked, the finished unit waits and tries again twice a second.
+`ProductionComponent` from Cohors holds the queue and the timer. `ProductionService` takes the payment when a unit is queued, looks for a free place around the building **in the unit's own domain**, and turns the rally point into a first order. Research waits in the same queue, under the id of the upgrade. If every exit is blocked, the finished unit waits and tries again twice a second.
 
 **Code:** `game/systems/production/`
 
@@ -135,6 +135,24 @@ Models work the same way: the approved model, else a preview, else a flat pictur
 `AiCommander` thinks every one to four seconds, depending on its [level](/docs/game-design/systems/ai-opponent#levels), and works through a list: economy, construction, production, army, abilities. It is a set of plain rules rather than a planner, and short enough to read in one sitting. It uses only the services and orders described above, which makes it a good test too: two of them play a whole match in `test_full_match`.
 
 **Code:** `game/ai/ai_commander.gd`
+
+## The developer console
+
+Press **F3** in a match and type `help`. The console comes from Cohors, with the commands for its own modules. `MatchConsole` tells them where things are in this game: which economy, which units, what is selected, where the mouse points.
+
+| To | Type |
+|---|---|
+| Get resources, or room for more units | `give materials 500`, `pop 40` |
+| Place units at the mouse, here two for the enemy | `spawn heavy_tank 1 2` |
+| Remove or hurt the selection, or what is at the mouse when nothing is selected | `kill`, `damage 50` |
+| Finish what the selected building trains, researches or is itself | `finish` |
+| See the whole map, or put the fog back | `reveal`, `fog on` |
+| Change the speed, stop, go on step by step | `speed 3`, `pause`, `step 30` |
+| Stop the computer player, or end the match | `opponent off`, `win` |
+
+Every command goes through the same services as the game itself. Units that the console places count towards supply, and a building that it finishes unlocks what it always unlocks. Release exports have no console.
+
+**Code:** `game/debug/match_console.gd`
 
 ## Values
 

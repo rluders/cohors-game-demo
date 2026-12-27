@@ -4,8 +4,10 @@ extends RefCounted
 
 const CONSTRAINTS: Array[StringName] = [&"check_technology", &"check_cost", &"check_site", &"check_clearance", &"check_units", &"check_sight"]
 
+## Placement and progress of the sites.
+var bridge := ConstructionBridge.new()
+
 var _world: MatchWorld
-var _bridge := ConstructionBridge.new()
 var _definitions := {}
 var _building_of := {}
 var _site_of := {}
@@ -22,10 +24,10 @@ var _data: BuildingData
 
 func _init(world: MatchWorld) -> void:
 	_world = world
-	_bridge.configure(world.placement)
+	bridge.configure(world.placement)
 	for constraint in CONSTRAINTS:
-		_bridge.add_constraint(constraint, Callable(self, constraint))
-	_bridge.site_completed.connect(_on_completed)
+		bridge.add_constraint(constraint, Callable(self, constraint))
+	bridge.site_completed.connect(_on_completed)
 
 
 ## Where `data` would stand if placed at `point`: on the grid, or on the nearest coastal pad.
@@ -46,17 +48,17 @@ func is_free_coast(center: Vector2) -> bool:
 
 ## "" when `team` may place `data` at the snapped `center` now, otherwise the reason to show.
 func problem(team: int, data: BuildingData, center: Vector2) -> String:
-	return _reason(_with_context(team, data, center, _bridge.preview))
+	return _reason(_with_context(team, data, center, bridge.preview))
 
 
 ## Pays and places. Returns the new site, or null when a rule refuses it.
 func place(team: int, data: BuildingData, center: Vector2) -> GameBuilding:
-	var result := _with_context(team, data, center, _bridge.commit)
+	var result := _with_context(team, data, center, bridge.commit)
 	if not result["accepted"]:
 		return null
 	_world.ledger.spend(team, data.cost())
 	var building := _world.spawn_building(data, team, center)
-	building.reservation = _bridge.get_site(result["site"])["reservation"]
+	building.reservation = bridge.get_site(result["site"])["reservation"]
 	_site_of[building] = result["site"]
 	_building_of[result["site"]] = building
 	var missing := data.max_health * (100 - _world.catalog.rules.site_start_health_percent) / 100
@@ -64,6 +66,11 @@ func place(team: int, data: BuildingData, center: Vector2) -> GameBuilding:
 	building.set_progress(0.0)
 	occupy_ground(building)
 	return building
+
+
+## The site of an unfinished building.
+func site_of(building: GameBuilding) -> int:
+	return _site_of[building]
 
 
 ## One tick of work by `builder`, which stands at the site.
@@ -80,7 +87,7 @@ func cancel(building: GameBuilding) -> void:
 	if not _site_of.has(building):
 		return
 	_world.ledger.refund(building.team, building.data.cost(), _world.catalog.rules.construction_refund_percent)
-	_bridge.cancel(_site_of[building], "player")
+	bridge.cancel(_site_of[building], "player")
 	_drop(building)
 	_free_ground(building)
 	_world.remove_building(building)
@@ -89,7 +96,7 @@ func cancel(building: GameBuilding) -> void:
 ## Releases the ground of a building that was destroyed, finished or not.
 func release(building: GameBuilding) -> void:
 	if _site_of.has(building):
-		_bridge.fail(_site_of[building], "destroyed")
+		bridge.fail(_site_of[building], "destroyed")
 		_drop(building)
 	else:
 		_world.placement.release(building.reservation)
@@ -115,14 +122,14 @@ func tick() -> void:
 	_workers.clear()
 	if sites.is_empty():
 		return
-	_bridge.contribute_batch(sites, builders, amounts, _tick)
+	bridge.contribute_batch(sites, builders, amounts, _tick)
 	var touched := {}
 	for site in sites:
 		touched[site] = true
 	for site: int in touched:
 		if _building_of.has(site):
-			_show_progress(_building_of[site], _bridge.get_site(site).get("progress", 1.0))
-	_bridge.step()
+			_show_progress(_building_of[site], bridge.get_site(site).get("progress", 1.0))
+	bridge.step()
 
 
 # --- Placement rules: "" when allowed -----------------------------------------------------------------------

@@ -60,6 +60,10 @@ func _ready() -> void:
 	add_child(ambience)
 	ambience.setup(camera_rig.camera)
 	add_child(_cursor)
+	var console := MatchConsole.new()
+	console.name = "MatchConsole"
+	add_child(console)
+	console.setup(world, selection, camera_rig)
 
 
 func _process(_delta: float) -> void:

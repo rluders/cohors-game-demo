@@ -46,6 +46,8 @@ var construction: ConstructionService
 var production: ProductionService
 var rift_site: RiftSite
 var commanders: Array[AiCommander] = []
+## Off: the computer players do nothing.
+var commanders_enabled := true
 var map_view: MapView
 var is_over := false
 ## Cohors E-04 events: damage and destruction of every entity.
@@ -110,8 +112,9 @@ func step() -> void:
 	_tick += 1
 	if _tick % VISION_TICKS == 1:
 		vision.step_backend()
-	for commander in commanders:
-		commander.tick()
+	if commanders_enabled:
+		for commander in commanders:
+			commander.tick()
 	suppression.tick(units)
 	for unit in units.duplicate():
 		if unit.is_alive():
