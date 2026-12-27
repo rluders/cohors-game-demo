@@ -154,3 +154,16 @@ func test_a_blast_reaches_the_wall_of_a_building() -> void:
 	tank.brain.give(UnitOrder.on_target(UnitOrder.Type.ATTACK, target))
 	fixture.run(2)
 	assert_int(barracks.health.current_health).is_less(barracks.data.max_health)
+
+
+func test_no_place_in_cover_is_inside_a_building() -> void:
+	var fixture := MatchFixture.create(self)
+	fixture.clear_units()
+	var enemy := fixture.unit(&"annihilator", 1, Vector2(90, 92))
+	var soldier := fixture.unit(&"infantry", 0, Vector2(83.5, 92))
+	var place := fixture.world.cover.take_place(soldier, enemy)
+	assert_float(place.x).is_between(84.0, 86.0)
+	# A building now stands on that side of the wall.
+	fixture.world.navigation.set_ground_blocked(Rect2i(84, 88, 2, 8), true)
+	place = fixture.world.cover.take_place(soldier, enemy)
+	assert_bool(place == Vector2.INF or fixture.world.navigation.is_free(GameIds.GROUND, place)).is_true()

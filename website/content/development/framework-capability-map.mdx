@@ -18,7 +18,7 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 | Memory | `TeamMemoryBridge`: sightings, danger map, marks on the minimap | How long, what counts as danger, what the AI makes of it |
 | Damage, armor | `DamageableComponent`, damage type matrix | The matrix values |
 | Weapons | `AttackComponent`, projectiles, blasts, target layers, target extents, acquisition, stances | Units before buildings when choosing a target |
-| Cover | `CoverBridge`: how exposed a target is. It can also find and reserve places, which the game does not use yet | What cover does to damage; finding and sharing the places |
+| Cover | `CoverBridge`: how exposed a target is, finding and reserving places | What cover does to damage; when to look for a place, and which is good enough |
 | Downed soldiers | `DownedComponent`: the timer, the work of helpers, the health afterwards | Who goes down and who may help, soldiers who help by themselves, that nothing in the match counts on a soldier who is down |
 | Suppression | `SuppressionBridge`: adding up, fading, thresholds, the status effect | What a shot is worth, resistance, what a wall takes off |
 | Abilities | `AbilityRuntimeBridge`: validation, cooldowns, cost reservation. `CommandManager`: aiming | Who casts, moving into range, payment, damage |
@@ -50,6 +50,7 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 |---|---|---|---|
 | The maximum health of a living entity cannot change | Sets the health model up again and puts the damage taken back | `entity_parts.gd` | [#445](https://github.com/rluders/cohors/issues/445) |
 | The search for an exit does not say for which unit | Searches again when it knows the unit | `production_service.gd` | [#504](https://github.com/rluders/cohors/issues/504) |
+| The search for cover does not see buildings | Asks for several places and takes the first free one | `cover_service.gd` | [#517](https://github.com/rluders/cohors/issues/517) |
 | The console opens with a key that is not the same on every keyboard layout | Uses F3 | `match_console.gd` | [#505](https://github.com/rluders/cohors/issues/505) |
 | The log of the console is too low for its newest lines | Makes it higher | `match_console.gd` | [#506](https://github.com/rluders/cohors/issues/506) |
 

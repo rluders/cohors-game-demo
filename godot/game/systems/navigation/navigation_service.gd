@@ -37,6 +37,11 @@ func set_ground_blocked(cells: Rect2i, blocked: bool) -> void:
 		_grids[GameIds.GROUND].clear_cells(cells)
 
 
+## The cells of `domain` as the map has them, without what was built since.
+func grid_of(domain: StringName) -> NavigationGridResource:
+	return _grids[domain].Grid
+
+
 func is_free(domain: StringName, point: Vector2) -> bool:
 	return _map.bounds().has_point(point) and not _grids[domain].is_blocked(Vector2i(point.floor()))
 
