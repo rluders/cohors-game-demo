@@ -22,7 +22,7 @@ const KEY_ACTIONS := {
 	&"card_4": "Command 4", &"card_5": "Command 5", &"card_6": "Command 6",
 }
 ## Keys with a fixed meaning.
-const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CTRL, KEY_META, KEY_ENTER, KEY_SPACE, KEY_TAB,
+const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_CTRL, KEY_META, KEY_ENTER, KEY_SPACE, KEY_TAB, KEY_F3,
 	KEY_0, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9]
 
 ## Another file in tests, so that they never touch the player's.
