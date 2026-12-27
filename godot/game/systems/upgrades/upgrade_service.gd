@@ -103,7 +103,8 @@ func _apply(upgrade: TeamUpgradeData, unit: GameUnit) -> void:
 		var by: float = change["factor"]
 		match change["value"]:
 			HEALTH:
-				EntityParts.raise_max_health(unit.health, roundi(unit.health.max_health * by))
+				# Damage taken stays taken: current health rises by as much as the maximum.
+				unit.health.set_max_health(roundi(unit.health.max_health * by), DamageableComponent.MaxHealthPolicy.ADD_DIFFERENCE)
 			SPEED:
 				_world.abilities.multiply_speed(unit, by)
 			DAMAGE:
