@@ -3,7 +3,7 @@ extends RefCounted
 ## What each team has researched, and what that changes (GDD: Upgrades). ProductionService queues and pays for the
 ## research. Speed goes through the Cohors attributes that status effects use, so the two multiply.
 
-signal researched(team: int, upgrade: UpgradeData)
+signal researched(team: int, upgrade: TeamUpgradeData)
 
 const HEALTH := &"health"
 const SPEED := &"speed"
@@ -29,17 +29,17 @@ var _applied := {}
 func _init(world: MatchWorld) -> void:
 	_world = world
 	for team in GameIds.TEAMS:
-		_owned[team] = [] as Array[UpgradeData]
+		_owned[team] = [] as Array[TeamUpgradeData]
 		_queued[team] = {}
 	world.unit_spawned.connect(catch_up)
 	world.unit_died.connect(func(unit: GameUnit) -> void: _applied.erase(unit.entity_id))
 
 
-func owns(team: int, upgrade: UpgradeData) -> bool:
+func owns(team: int, upgrade: TeamUpgradeData) -> bool:
 	return _owned[team].has(upgrade)
 
 
-func is_queued(team: int, upgrade: UpgradeData) -> bool:
+func is_queued(team: int, upgrade: TeamUpgradeData) -> bool:
 	return _queued[team].has(upgrade.id)
 
 
@@ -48,13 +48,13 @@ func count(team: int) -> int:
 
 
 ## Why `team` cannot start this research, apart from its cost; "" when it can.
-func problem(team: int, upgrade: UpgradeData) -> String:
+func problem(team: int, upgrade: TeamUpgradeData) -> String:
 	if owns(team, upgrade):
 		return "Researched"
 	return "In progress" if is_queued(team, upgrade) else ""
 
 
-func set_queued(team: int, upgrade: UpgradeData, value: bool) -> void:
+func set_queued(team: int, upgrade: TeamUpgradeData, value: bool) -> void:
 	if value:
 		_queued[team][upgrade.id] = true
 	else:
@@ -63,14 +63,14 @@ func set_queued(team: int, upgrade: UpgradeData, value: bool) -> void:
 
 ## Gives the unit what its team has researched since it spawned or went down.
 func catch_up(unit: GameUnit) -> void:
-	var owned: Array[UpgradeData] = _owned[unit.team]
+	var owned: Array[TeamUpgradeData] = _owned[unit.team]
 	for i in range(_applied.get(unit.entity_id, 0), owned.size()):
 		_apply(owned[i], unit)
 	_applied[unit.entity_id] = owned.size()
 
 
 ## The research is done: every unit that can act changes now, and every other one when it spawns or gets up.
-func complete(team: int, upgrade: UpgradeData) -> void:
+func complete(team: int, upgrade: TeamUpgradeData) -> void:
 	set_queued(team, upgrade, false)
 	if owns(team, upgrade):
 		return
@@ -84,7 +84,7 @@ func complete(team: int, upgrade: UpgradeData) -> void:
 ## The product of everything `team` owns that changes `value` of a unit type, or of the team.
 func factor(team: int, value: StringName, unit_id := &"") -> float:
 	var product := 1.0
-	for upgrade: UpgradeData in _owned[team]:
+	for upgrade: TeamUpgradeData in _owned[team]:
 		for change in upgrade.changes:
 			if change["value"] == value and change["unit"] == unit_id:
 				product *= change["factor"]
@@ -96,7 +96,7 @@ func against_structure(source: int, amount: int) -> int:
 	return roundi(amount * _structure_damage.get(source, 1.0))
 
 
-func _apply(upgrade: UpgradeData, unit: GameUnit) -> void:
+func _apply(upgrade: TeamUpgradeData, unit: GameUnit) -> void:
 	for change in upgrade.changes:
 		if change["unit"] != unit.data.id:
 			continue

@@ -1,7 +1,7 @@
 class_name ProductionService
 extends RefCounted
 ## Payment, spawning and rally of produced units, and payment of research (GDD: Production, Upgrades). The queue
-## itself is Cohors'. It only holds scenes, so an empty scene stands for each upgrade.
+## itself is Cohors'; units are in it as scenes and upgrades by their id.
 
 const RETRY_TICKS := 15
 
@@ -9,21 +9,16 @@ var _world: MatchWorld
 var _tick := 0
 # Finished units that found no free exit: {building, data}.
 var _held: Array[Dictionary] = []
-# Upgrade -> the scene that stands for it, and back.
-var _token_of := {}
-var _upgrade_of := {}
 
 
-## Answers ProductionComponent's search for an exit cell, in the domain of the unit being finished.
+## Answers ProductionComponent's search for an exit cell, for the unit in `data`. Cohors searches when the finished
+## unit has already left the queue and does not say which it was, so _on_completed searches again with `data` set.
 class ExitWorld extends RefCounted:
 	var navigation: NavigationService
-	var building: GameBuilding
-	var catalog: ContentCatalog
+	var data: UnitData
 
 	func query(outline: PackedVector2Array) -> int:
-		var data := ProductionService.unit_of(building.production.get_scene(0), catalog)
-		var center := (outline[0] + outline[2]) / 2
-		return 0 if data != null and navigation.fits(data.domain, center, data.radius) else 2
+		return 0 if data == null or navigation.fits(data.domain, (outline[0] + outline[2]) / 2, data.radius) else 2
 
 
 func _init(world: MatchWorld) -> void:
@@ -36,49 +31,48 @@ func open(building: GameBuilding) -> void:
 		return
 	var exits := ExitWorld.new()
 	exits.navigation = _world.navigation
-	exits.building = building
-	exits.catalog = _world.catalog
 	building.production.placement_world = exits
 	building.production.use_population(_world.ledger.population, building.team)
 	# Advanced from tick(), with the rest of the simulation.
 	building.production.auto_step = false
 	building.production.production_completed.connect(_on_completed.bind(building))
+	building.production.item_completed.connect(func(id: StringName) -> void: _world.upgrades.complete(building.team, _world.catalog.upgrade(id)))
 
 
 ## Pays for and queues a unit. Returns "" or the reason it is refused.
 func enqueue(building: GameBuilding, data: UnitData) -> String:
 	if not building.is_completed or not building.data.produces.has(data.id):
 		return "Not available"
-	return _pay_and_queue(building, data, load(data.scene_path()), data.production_seconds, data.supply)
+	return _pay_and_queue(building, data, func() -> void: building.production.request(load(data.scene_path()), data.production_seconds, 0, data.supply))
 
 
 ## Pays for and queues the research of an upgrade. Returns "" or the reason it is refused.
-func research(building: GameBuilding, upgrade: UpgradeData) -> String:
+func research(building: GameBuilding, upgrade: TeamUpgradeData) -> String:
 	if not building.is_completed or building.data.id != upgrade.building:
 		return "Not available"
 	var problem := _world.upgrades.problem(building.team, upgrade)
 	if problem.is_empty():
-		problem = _pay_and_queue(building, upgrade, _token(upgrade), upgrade.seconds, 0)
+		problem = _pay_and_queue(building, upgrade, func() -> void: building.production.request_item(upgrade.id, upgrade.seconds))
 		if problem.is_empty():
 			_world.upgrades.set_queued(building.team, upgrade, true)
 	return problem
 
 
-func _pay_and_queue(building: GameBuilding, data: Resource, scene: PackedScene, seconds: float, supply: int) -> String:
+func _pay_and_queue(building: GameBuilding, data: Resource, queue: Callable) -> String:
 	if building.production.is_full():
 		return "Queue full"
 	var missing := _world.ledger.missing(building.team, data.cost())
 	if not missing.is_empty():
 		return "Not enough %s" % String(missing).capitalize()
 	_world.ledger.spend(building.team, data.cost())
-	building.production.request(scene, seconds, 0, supply)
+	queue.call()
 	return ""
 
 
 func cancel(building: GameBuilding, index: int) -> void:
-	var data := item_of(building.production.get_scene(index))
+	var data := _item_at(building, index)
 	if data != null and building.production.cancel(index) >= 0:
-		if data is UpgradeData:
+		if data is TeamUpgradeData:
 			_world.upgrades.set_queued(building.team, data, false)
 		_world.ledger.refund(building.team, data.cost(), _world.catalog.rules.production_refund_percent)
 
@@ -87,7 +81,7 @@ func cancel(building: GameBuilding, index: int) -> void:
 func queue_of(building: GameBuilding) -> Array[Resource]:
 	var queue: Array[Resource] = []
 	for i in building.production.get_count():
-		queue.append(item_of(building.production.get_scene(i)))
+		queue.append(_item_at(building, i))
 	return queue
 
 
@@ -99,7 +93,7 @@ func is_exit_blocked(building: GameBuilding) -> bool:
 func forget(building: GameBuilding) -> void:
 	if building.production != null:
 		for item in queue_of(building):
-			if item is UpgradeData:
+			if item is TeamUpgradeData:
 				_world.upgrades.set_queued(building.team, item, false)
 	_held = _held.filter(func(entry: Dictionary) -> bool: return entry["building"] != building)
 
@@ -120,20 +114,22 @@ func tick(buildings: Array[GameBuilding]) -> void:
 			_spawn(building, data, exit)
 
 
-## What a queued scene stands for: UnitData, UpgradeData, or null.
-func item_of(scene: PackedScene) -> Resource:
-	return _upgrade_of[scene] if _upgrade_of.has(scene) else unit_of(scene, _world.catalog)
+## What is queued there: UnitData, TeamUpgradeData, or null.
+func _item_at(building: GameBuilding, index: int) -> Resource:
+	var upgrade := _world.catalog.upgrade(building.production.get_item(index))
+	return upgrade if upgrade != null else unit_of(building.production.get_scene(index), _world.catalog)
 
 
 static func unit_of(scene: PackedScene, catalog: ContentCatalog) -> UnitData:
 	return catalog.unit(scene.resource_path.get_file().get_basename()) if scene != null else null
 
 
-func _on_completed(scene: PackedScene, exit: Vector2, _rally: Dictionary, building: GameBuilding) -> void:
-	if _upgrade_of.has(scene):
-		_world.upgrades.complete(building.team, _upgrade_of[scene])
-		return
+func _on_completed(scene: PackedScene, _exit: Vector2, _rally: Dictionary, building: GameBuilding) -> void:
 	var data := unit_of(scene, _world.catalog)
+	var exits: ExitWorld = building.production.placement_world
+	exits.data = data
+	var exit := building.production.find_exit_position()
+	exits.data = null
 	if exit == Vector2.INF:
 		_held.append({"building": building, "data": data})
 	else:
@@ -154,14 +150,6 @@ func _spawn(building: GameBuilding, data: UnitData, exit: Vector2) -> void:
 				unit.brain.give(UnitOrder.to_point(UnitOrder.Type.ATTACK_MOVE, rally["position"]))
 			else:
 				unit.brain.give(unit.brain.order_for(target))
-
-
-func _token(upgrade: UpgradeData) -> PackedScene:
-	if not _token_of.has(upgrade):
-		var scene := PackedScene.new()
-		_token_of[upgrade] = scene
-		_upgrade_of[scene] = upgrade
-	return _token_of[upgrade]
 
 
 func _free_exit(building: GameBuilding, data: UnitData) -> Vector2:

@@ -64,7 +64,7 @@ func setup(world: MatchWorld, selection: SelectionManager, placement: PlacementC
 	world.building_completed.connect(func(building: GameBuilding) -> void:
 		if building.team == GameIds.PLAYER:
 			show_alert("%s completed" % building.data.display_name, false))
-	world.upgrades.researched.connect(func(team: int, upgrade: UpgradeData) -> void:
+	world.upgrades.researched.connect(func(team: int, upgrade: TeamUpgradeData) -> void:
 		if team == GameIds.PLAYER:
 			show_alert("%s researched" % upgrade.display_name, false))
 	world.rift_site.captured.connect(func(team: int) -> void:
@@ -285,7 +285,7 @@ func _building_actions(building: GameBuilding) -> Array[Dictionary]:
 	return actions
 
 
-func _describe_upgrade(upgrade: UpgradeData) -> String:
+func _describe_upgrade(upgrade: TeamUpgradeData) -> String:
 	var parts := PackedStringArray()
 	for change in upgrade.changes:
 		var unit := _world.catalog.unit(change["unit"])

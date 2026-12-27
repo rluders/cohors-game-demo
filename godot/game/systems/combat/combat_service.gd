@@ -132,6 +132,7 @@ func _publish_targets(units: Array[GameUnit], buildings: Array[GameBuilding]) ->
 	var teams := PackedInt32Array()
 	var layers := PackedInt32Array()
 	var heights := PackedFloat32Array()
+	var sizes := PackedVector2Array()
 	var entities: Array = []
 	entities.append_array(units)
 	entities.append_array(buildings)
@@ -145,8 +146,11 @@ func _publish_targets(units: Array[GameUnit], buildings: Array[GameBuilding]) ->
 		teams.append(entity.team)
 		layers.append(entity.get_target_layer())
 		heights.append(at.y)
+		sizes.append(entity.footprint().size if entity is GameBuilding else Vector2.ZERO)
 	_projectiles.set_targets(ids, positions, layers)
 	_areas.set_targets(ids, ground, teams, layers, heights)
+	# A blast reaches the wall of a building. Units count as points.
+	_areas.set_target_extents(PackedFloat32Array(), sizes)
 
 
 func _on_projectile_hit(target: int, amount: int, source: int, damage_type: StringName) -> int:

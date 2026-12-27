@@ -202,7 +202,7 @@ def upgrades() -> dict:
             "".join(codes(c["Unit"])), code(c["Value"]), repr(float_of(c["Factor"]))) for c in changes if c["Upgrade"] == row["Upgrade"])
         if not mine:
             sys.exit(f"{row['Upgrade']} changes nothing")
-        files[f"upgrades/{key}.tres"] = resource("UpgradeData", "res://game/data/upgrade_data.gd", {
+        files[f"upgrades/{key}.tres"] = resource("TeamUpgradeData", "res://game/data/team_upgrade_data.gd", {
             "id": Name(key), "display_name": row["Upgrade"], "faction": Name(FACTIONS[row["Faction"]]),
             "building": Name(code(row["Building"])), "cost_materials": int(materials), "cost_aether": int(aether),
             "seconds": float_of(row["Seconds"]), "changes": Raw(f"Array[Dictionary]([{mine}])")})

@@ -59,14 +59,14 @@ func effect(id: StringName) -> EffectData:
 	return _effects.get(id)
 
 
-func upgrade(id: StringName) -> UpgradeData:
+func upgrade(id: StringName) -> TeamUpgradeData:
 	return _upgrades.get(id)
 
 
 ## What a building type researches.
-func upgrades_at(building_id: StringName) -> Array[UpgradeData]:
-	var found: Array[UpgradeData] = []
-	found.assign(_upgrades.values().filter(func(u: UpgradeData) -> bool: return u.building == building_id))
+func upgrades_at(building_id: StringName) -> Array[TeamUpgradeData]:
+	var found: Array[TeamUpgradeData] = []
+	found.assign(_upgrades.values().filter(func(u: TeamUpgradeData) -> bool: return u.building == building_id))
 	return found
 
 
@@ -140,7 +140,7 @@ func problems() -> PackedStringArray:
 				found.append("%s: unknown effect %s" % [data.id, effect_id])
 		if unit(data.unit) == null or (data.target != AbilityData.Target.SELF and data.range <= 0.0):
 			found.append("%s: unknown unit or no range" % data.id)
-	for data: UpgradeData in _upgrades.values():
+	for data: TeamUpgradeData in _upgrades.values():
 		if building(data.building) == null or building(data.building).faction != data.faction:
 			found.append("%s: researched at unknown building %s" % [data.id, data.building])
 		for change in data.changes:

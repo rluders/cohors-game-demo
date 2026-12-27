@@ -146,7 +146,7 @@ func _build_at_the_coast(data: BuildingData, workers: Array[GameUnit]) -> void:
 func _run_research() -> void:
 	if _own_units(false).size() < RESEARCH_ARMY or _next_building() != null:
 		return
-	var next: UpgradeData
+	var next: TeamUpgradeData
 	var place: GameBuilding
 	for building in _own_buildings():
 		for upgrade in _world.catalog.upgrades_at(building.data.id):

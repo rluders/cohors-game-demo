@@ -139,3 +139,26 @@ func test_a_unit_without_a_free_exit_waits_for_one() -> void:
 	fixture.run(1)
 	assert_int(fixture.workers(0).size()).is_equal(1)
 	assert_bool(world.production.is_exit_blocked(center)).is_false()
+
+
+func test_the_exit_is_free_for_the_finished_unit_and_not_for_the_next_one() -> void:
+	var fixture := MatchFixture.create(self)
+	var world := fixture.world
+	fixture.clear_units()
+	var hangar := fixture.building(&"armored_hangar", 0, Vector2(50, 100))
+	for i in 4:
+		fixture.building(&"farm", 0, Vector2(20 + 6 * i, 120))
+	world.ledger.deposit(0, GameIds.MATERIALS, 5000)
+	world.ledger.deposit(0, GameIds.AETHER, 5000)
+	# Only aircraft can leave.
+	var ring := Rect2i(hangar.footprint()).grow(12)
+	world.navigation.set_ground_blocked(ring, true)
+	assert_str(world.production.enqueue(hangar, world.catalog.unit(&"heavy_tank"))).is_empty()
+	assert_str(world.production.enqueue(hangar, world.catalog.unit(&"interceptor"))).is_empty()
+	hangar.production.finish()
+	assert_int(world.units.size()).is_equal(0)
+	assert_bool(world.production.is_exit_blocked(hangar)).is_true()
+	# The last one in the queue comes out at once.
+	hangar.production.finish()
+	assert_int(world.units.size()).is_equal(1)
+	assert_str(world.units[0].data.id).is_equal("interceptor")

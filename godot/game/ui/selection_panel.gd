@@ -58,7 +58,7 @@ func setup(world: MatchWorld) -> void:
 
 ## The picture of a unit or building: its portrait, or a plain icon of its kind.
 static func picture_of(data: Resource) -> Texture2D:
-	if data is AbilityData or data is UpgradeData:
+	if data is AbilityData or data is TeamUpgradeData:
 		return UiTheme.icon(data.id)
 	var found := VisualRegistry.portrait(data.asset_id)
 	if found != null:

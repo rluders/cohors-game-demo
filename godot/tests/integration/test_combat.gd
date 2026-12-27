@@ -139,3 +139,18 @@ func test_riflemen_take_separate_places_in_cover() -> void:
 	assert_bool(squad[0].brain.is_in_cover()).is_true()
 	fixture.give(squad[0], UnitOrder.Type.MOVE, Vector2(80, 92))
 	assert_bool(squad[0].brain.is_in_cover()).is_false()
+
+
+func test_a_blast_reaches_the_wall_of_a_building() -> void:
+	var fixture := MatchFixture.create(self)
+	fixture.clear_units()
+	var tank := fixture.unit(&"heavy_tank", 0, FIELD)
+	var barracks := fixture.building(&"barracks", 1, FIELD + Vector2(12, 0))
+	# Beside the wall, and further from the centre than the blast reaches.
+	var target := fixture.unit(&"warrior", 1, Vector2(barracks.footprint().position.x - 0.5, FIELD.y))
+	target.weapon.damage = 0
+	assert_float(target.ground().distance_to(barracks.ground())).is_greater(tank.data.blast_radius)
+	fixture.run(0.2)
+	tank.brain.give(UnitOrder.on_target(UnitOrder.Type.ATTACK, target))
+	fixture.run(2)
+	assert_int(barracks.health.current_health).is_less(barracks.data.max_health)

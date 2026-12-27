@@ -1,4 +1,4 @@
-class_name UpgradeData
+class_name TeamUpgradeData
 extends Resource
 ## One permanent upgrade. Generated from the GDD by tools/build_content.py: edit the page, not the .tres.
 
