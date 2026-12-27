@@ -23,9 +23,8 @@ const AFTERMATH := "/aftermath"
 ## Every unit has at most one ability, so it is always in the first slot.
 const SLOT := 0
 const REASONS := {"CostRejected": "Not enough Aether", "OnCooldown": "Not ready"}
-## Sight around a revealed target, and how high above it: over every ridge.
-const SPOTTER_SIGHT := 3.0
-const SPOTTER_HEIGHT := 12.0
+## Sight around a revealed target, in metres.
+const REVEAL_SIGHT := 3.0
 
 var _world: MatchWorld
 var _runtime := AbilityRuntimeBridge.new()
@@ -41,24 +40,8 @@ var _reservations := {}
 var _last_reservation := 0
 # Accepted activations, carried out after the Cohors tick: a kill in the middle of it would change its owners.
 var _accepted: Array[Dictionary] = []
-# "target id/team" -> the Spotter over it.
-var _spotters := {}
 # Effect id -> the damage matrix with what it adds.
 var _matrices := {}
-
-
-## Sees for a team that has no unit there. Cohors has no way to reveal a place or an entity for some time
-## (see the capability map).
-class Spotter extends Node3D:
-	var team: int
-	var sight_range := SPOTTER_SIGHT
-	var target: GameUnit
-	var until: int
-
-
-	# The minimap draws every entity a team sees; this one is not one.
-	func get_team_color() -> Color:
-		return Color.TRANSPARENT
 
 
 func _init(world: MatchWorld) -> void:
@@ -220,7 +203,6 @@ func tick() -> void:
 	for activation in _accepted:
 		_carry_out(activation)
 	_accepted.clear()
-	_move_spotters()
 	for result: Dictionary in _runtime.drain_results():
 		var unit := _world.registry.resolve(result["owner"]) as GameUnit
 		if unit != null and result["outcome"] != "Succeeded":
@@ -273,7 +255,9 @@ func _carry_out(activation: Dictionary) -> void:
 			if not ability.effect.is_empty():
 				_effects.apply(ability.id, victim.entity_id, caster.entity_id)
 			if ability.reveal_seconds > 0.0:
-				_reveal(victim, caster.team, ability.reveal_seconds)
+				# Cohors counts the steps of the vision, not those of the match.
+				var steps := ceili(float(_ticks(ability.reveal_seconds)) / MatchWorld.VISION_TICKS)
+				_world.vision.reveal_entity(caster.team, victim.entity_id, REVEAL_SIGHT, steps)
 
 
 # Buildings are reached at their edge, units at their centre.
@@ -287,31 +271,6 @@ func _hostile_around(point: Vector2, radius: float, caster: GameUnit) -> Array[B
 		if building.team != caster.team and building.is_alive() and NavigationService.distance_to(building.footprint(), point) <= radius:
 			found.append(building)
 	return found
-
-
-func _reveal(target: GameUnit, team: int, seconds: float) -> void:
-	var key := "%d/%d" % [target.entity_id, team]
-	if not _spotters.has(key):
-		var spotter := Spotter.new()
-		spotter.team = team
-		spotter.target = target
-		_world.entities_root.add_child(spotter)
-		_world.registry.register(spotter)
-		_spotters[key] = spotter
-	_spotters[key].until = _tick + _ticks(seconds)
-
-
-func _move_spotters() -> void:
-	for key: String in _spotters.keys():
-		var spotter: Spotter = _spotters[key]
-		if _tick < spotter.until and is_instance_valid(spotter.target) and spotter.target.is_alive():
-			spotter.position = spotter.target.position + Vector3(0, SPOTTER_HEIGHT, 0)
-			continue
-		_spotters.erase(key)
-		var id := _world.registry.register(spotter)
-		_world.memory.forget(id)
-		_world.registry.unregister(id)
-		spotter.queue_free()
 
 
 func _register_effect(id: String, effect_id: StringName, seconds: float) -> void:

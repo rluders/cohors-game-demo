@@ -14,11 +14,11 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 | Orders | `CommandManager`, validation, order policies | What each order means for a unit; hidden targets are refused |
 | Formations | `FormationLayout`, slot assignment | Spacing |
 | Movement | `MovementSystem`, profiles, domains | Three grids built from the map |
-| Vision | `VisionManager`, fog, minimap | Map size, ridges and their heights, a picture of the map |
+| Vision | `VisionManager`, fog, minimap, reveals for some time | Map size, ridges and their heights, a picture of the map |
 | Memory | `TeamMemoryBridge`: sightings, danger map, marks on the minimap | How long, what counts as danger, what the AI makes of it |
 | Damage, armor | `DamageableComponent`, damage type matrix | The matrix values |
 | Weapons | `AttackComponent`, projectiles, blasts, target layers, target extents, acquisition, stances | Units before buildings when choosing a target |
-| Cover | `CoverBridge`: how exposed a target is | What cover does to damage; finding and sharing the places |
+| Cover | `CoverBridge`: how exposed a target is. It can also find and reserve places, which the game does not use yet | What cover does to damage; finding and sharing the places |
 | Downed soldiers | `DownedComponent`: the timer, the work of helpers, the health afterwards | Who goes down and who may help, soldiers who help by themselves, that nothing in the match counts on a soldier who is down |
 | Suppression | `SuppressionBridge`: adding up, fading, thresholds, the status effect | What a shot is worth, resistance, what a wall takes off |
 | Abilities | `AbilityRuntimeBridge`: validation, cooldowns, cost reservation. `CommandManager`: aiming | Who casts, moving into range, payment, damage |
@@ -49,9 +49,8 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 | What we saw | What the game does instead | Where | Cohors issue |
 |---|---|---|---|
 | The maximum health of a living entity cannot change | Sets the health model up again and puts the damage taken back | `entity_parts.gd` | [#445](https://github.com/rluders/cohors/issues/445) |
-| Nothing can reveal a place or an entity for some time | An invisible entity with sight follows the target | `ability_service.gd` | [#446](https://github.com/rluders/cohors/issues/446) |
 | The search for an exit does not say for which unit | Searches again when it knows the unit | `production_service.gd` | [#504](https://github.com/rluders/cohors/issues/504) |
 | The console opens with a key that is not the same on every keyboard layout | Uses F3 | `match_console.gd` | [#505](https://github.com/rluders/cohors/issues/505) |
 | The log of the console is too low for its newest lines | Makes it higher | `match_console.gd` | [#506](https://github.com/rluders/cohors/issues/506) |
 
-Cohors has resolved the issues behind fifteen earlier workarounds ([#376](https://github.com/rluders/cohors/issues/376), [#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), [#421](https://github.com/rluders/cohors/issues/421), [#444](https://github.com/rluders/cohors/issues/444), [#447](https://github.com/rluders/cohors/issues/447) and [#458](https://github.com/rluders/cohors/issues/458)), and the game dropped them. When an issue in the table is resolved, move the pin and delete the workaround.
+Cohors has resolved the issues behind sixteen earlier workarounds ([#376](https://github.com/rluders/cohors/issues/376), [#380](https://github.com/rluders/cohors/issues/380) to [#389](https://github.com/rluders/cohors/issues/389), [#421](https://github.com/rluders/cohors/issues/421), [#444](https://github.com/rluders/cohors/issues/444), [#446](https://github.com/rluders/cohors/issues/446), [#447](https://github.com/rluders/cohors/issues/447) and [#458](https://github.com/rluders/cohors/issues/458)), and the game dropped them. When an issue in the table is resolved, move the pin and delete the workaround.

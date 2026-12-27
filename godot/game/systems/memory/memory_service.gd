@@ -60,9 +60,3 @@ func report_death(entity: BaseEntity) -> void:
 ## The team of `unit` remembers that this place cost it a unit.
 func report_loss(unit: GameUnit) -> void:
 	_teams.add_danger(unit.team, unit.ground(), 1.0, _world.catalog.rules.danger_radius)
-
-
-## For what leaves the match without dying.
-func forget(id: int) -> void:
-	for team in GameIds.TEAMS:
-		_teams.forget(team, id)
