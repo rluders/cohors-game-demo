@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "title": "Stable Audio 3 medium, text to audio (sound effects, ambience, music)",
+    "source": "adapted from Pixaroma Ep19 'Stable Audio 3 - txt2audio' (8 steps, cfg 1, lcm/simple, zeroed negative)",
+    "license": "Stability AI Community License: non-commercial use; outputs are ours (CC BY 4.0 in this repo); never redistribute the weights. Credit: Powered by Stability AI"
+  },
+  "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "stable_audio_3_medium.safetensors"}},
+  "4": {"class_type": "CLIPLoader", "inputs": {"clip_name": "t5gemma_b_b_ul2.safetensors", "type": "stable_audio", "device": "default"}},
+  "5": {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["4", 0]}},
+  "9": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["5", 0]}},
+  "12": {"class_type": "EmptyLatentAudio", "inputs": {"seconds": 10.0, "batch_size": 1}},
+  "8": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["5", 0], "negative": ["9", 0], "latent_image": ["12", 0],
+         "seed": 7, "steps": 8, "cfg": 1.0, "sampler_name": "lcm", "scheduler": "simple", "denoise": 1.0}},
+  "10": {"class_type": "VAEDecodeAudio", "inputs": {"samples": ["8", 0], "vae": ["1", 2]}},
+  "11": {"class_type": "SaveAudio", "inputs": {"audio": ["10", 0], "filename_prefix": "cohors_audio/clip"}}
+}

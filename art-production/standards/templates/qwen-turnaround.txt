@@ -1,0 +1,20 @@
+# CON-03 turnaround, local (Qwen-Image 2.1 Edit). image1 = approved CON-02 hero (refs/hero.png).
+# Output: 4096x1024, one row, four 1024 px panels: FRONT | LEFT | BACK | RIGHT (Pixal3D multi-view order).
+# Placeholders: {name}, {category_note}. Settings: 25 steps, cfg 1, euler / simple, seed logged.
+# Reject and re-roll when: a panel is a 3/4 view, a fifth view appears, proportions differ between
+# panels, parts are added or removed, or any text appears.
+
+Image 1 is the approved design of {name}. Draw a turnaround reference sheet of exactly this
+object: four views in one row, left to right: FRONT, LEFT SIDE, BACK, RIGHT SIDE. Each view
+is a true side-on profile at an exact 90 degree step, no three-quarter views, camera level
+with the object, long lens with no visible perspective. The object is static and identical
+in every view: same proportions, same parts, same colours and materials as image 1; do not
+redesign, add, remove or move anything. Same scale in all four views, all standing on one
+shared ground line, each view centred in its quarter of the sheet with even margin. Plain
+white background, even soft studio light, no cast shadows, no ground plane, no scenery, no
+text, no labels, no arrows, no frame. {category_note}
+
+# {category_note} per category:
+# buildings: Front is the side with the main entrance (lower right in image 1); left side is the side at lower left of image 1. Show the full tile pad under the building in every view.
+# vehicles:  Front is the direction of travel. Wheels or tracks touch the ground line in every view.
+# units:     Relaxed A-pose, arms about 45 degrees down, weapon or tool in its normal carry position, head facing the same way as the body in every view.

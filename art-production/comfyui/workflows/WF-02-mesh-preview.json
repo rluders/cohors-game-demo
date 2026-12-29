@@ -1,0 +1,60 @@
+{
+  "1": {
+    "class_type": "Load3DAdvanced",
+    "inputs": {
+      "model_file": "none",
+      "viewport_state": {},
+      "width": 1024,
+      "height": 1024
+    }
+  },
+  "2": {
+    "class_type": "Get3DComponents",
+    "inputs": {
+      "model_3d": [
+        "1",
+        0
+      ]
+    }
+  },
+  "3": {
+    "class_type": "CreateCameraOrbit",
+    "inputs": {
+      "camera_info": [
+        "2",
+        0
+      ],
+      "count": 4,
+      "yaw": 360.0,
+      "pitch": 0.0,
+      "poles": "none"
+    }
+  },
+  "4": {
+    "class_type": "RenderMesh",
+    "inputs": {
+      "mesh": [
+        "2",
+        0
+      ],
+      "mode": "auto",
+      "width": 1024,
+      "height": 1024,
+      "background": "#1c1f24",
+      "camera_info": [
+        "3",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "4",
+        0
+      ],
+      "filename_prefix": "cohors_factory/preview"
+    }
+  }
+}

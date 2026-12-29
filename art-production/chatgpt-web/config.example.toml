@@ -1,0 +1,38 @@
+# Copy to config.toml (git-ignored) and fill in project_url.
+# Open your ChatGPT project in the browser and copy the page URL, e.g.
+# https://chatgpt.com/g/g-p-XXXXXXXX-cohors/project
+project_url = ""
+
+cdp_url = "http://127.0.0.1:9222"
+chrome_binary = "google-chrome"
+# Dedicated profile outside the repo; keeps your ChatGPT login between runs.
+# chrome_profile = "/home/you/.local/share/cohors-chatgpt-chrome"
+
+# Human-paced throttling between generations (seconds) and per-run cap.
+delay_min = 60
+delay_max = 150
+# Chats: "single" = one remembered chat for every job (default; keeps the project tidy),
+# "asset" = one chat per asset, "group" = one chat per faction+category, "new" = fresh chat
+# every job. Distinct designs come from the prompts (signature silhouettes, footprints). Remembered URLs live in chats.json (git-ignored).
+chat_mode = "single"
+max_jobs = 10        # cap for a normal run; `run --all` ignores it
+rest_every = 8       # long rest after every N generations (0 = off)
+rest_minutes = 20
+limit_wait_minutes = 0  # on a usage-limit reply: 0 = stop; >0 = sleep then retry
+limit_retries = 3
+limit_max_wait_hours = 14  # stop instead of sleeping when the stated reset is further away
+
+timeout = 900        # max seconds to wait for one image
+settle = 8           # seconds the result must stay unchanged before download
+min_image_px = 512   # ignore thumbnails/avatars smaller than this
+prompt_prefix = "Generate one image. Landscape 3:2."
+
+# ChatGPT's DOM changes without notice. If a run stalls, inspect the page and
+# override the selector that broke.
+[selectors]
+composer = "#prompt-textarea, div.ProseMirror[contenteditable='true']"
+send = "[data-testid='send-button'], button[aria-label='Send' i]"
+stop = "[data-testid='stop-button'], button[aria-label*='Stop' i]"
+file_input = "input[type='file'][accept='image/*'][multiple]"
+assistant_turn = "[data-message-author-role='assistant'], [data-transcript-key='assistant-item']"
+generated_image = "img[alt*='Generated image' i]"

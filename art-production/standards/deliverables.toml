@@ -1,0 +1,82 @@
+# Cohors reference deliverable standard (machine-readable).
+# Human version: website/content/asset-production/deliverable-standard.mdx. Keep the two in sync.
+#
+# authored = generated in ChatGPT (art-direction authority, costs image quota, needs approval)
+# derived  = produced locally by derive_refs.py from approved authored images (no quota, repeatable)
+version = "1.0"
+
+[slots]
+CON-01 = { title = "Master concept sheet", source = "authored", kind = "con01", files = ["con01.png"] }
+CON-02 = { title = "Isolated hero view", source = "authored", kind = "hero01", files = ["hero.png"] }
+CON-03 = { title = "Turnaround / orthographic views", source = "authored", kind = "ort01", files = ["ortho.png", "ortho-<view>.png"], local_after_pilot = "qwen-turnaround" }
+CON-04 = { title = "PBR material board", source = "authored", kind = "mat01", files = ["materials.png", "mat-NN.png"] }
+CON-06 = { title = "Line drawings", source = "derived", from = ["CON-02", "CON-03"], files = ["line-hero.png", "line-<view>.png"] }
+CON-08 = { title = "Part sheet", source = "authored", kind = "parts01", files = ["parts.png", "part-NN.png"], local_after_pilot = "qwen-parts" }
+TEX-01 = { title = "Starter tiles", source = "derived", from = ["CON-04"], files = ["tile-NN.png"], status = "starter" }
+
+# Retired from routine generation (kept in references.toml for on-demand use only):
+# CON-05 cad01-cad05 (replaced by CON-03 split + CON-06), CON-06 wire01 in ChatGPT (now derived),
+# CON-07 mass01 (on demand when a model needs a massing pass).
+[retired]
+kinds = ["cad01", "cad02", "cad03", "cad04", "cad05", "wire01", "mass01"]
+
+# Turnaround contract (matches Pixal3D multi-view): four true 90-degree profiles, no 3/4 views,
+# same pose and scale, one row in this order, each panel a 1024 px square on a plain background.
+[turnaround]
+views = ["front", "left", "back", "right"]
+panel = 1024
+sheet = [4096, 1024]
+background = "plain white or flat light grey"
+extra = { buildings = "top (roof plan) as a separate 1024 px image", vehicles = "top as a separate 1024 px image" }
+
+# Local generation (ComfyUI). Pilot status decides whether CON-03/CON-08 leave ChatGPT.
+[local]
+model = "Qwen-Image 2.1 Edit (int8 convrot) + qwen3vl 8B text encoder + Qwen-Image 2.1 VAE"
+disk_gb = 16.1
+vram_gb = 12
+pilot = "pending"               # pending | passed | failed; set after the side-by-side review in the playbook
+templates = ["templates/qwen-turnaround.txt", "templates/qwen-parts.txt", "templates/qwen-line.txt", "templates/qwen-tile.txt"]
+workflow = "art-production/comfyui/workflows/qwen21-edit.api.json"
+runner = "art-production/comfyui/scripts/qwen_edit.py"
+models = ["diffusion_models/qwen_image_2.1_int8_convrot.safetensors", "text_encoders/qwen3vl_8b_int8_convrot.safetensors", "vae/qwen_image_2.1_vae_bf16.safetensors"]
+models_source = "https://huggingface.co/Comfy-Org/Qwen-Image-2.1"
+decided = "2026-12-25: Qwen-Image 2.1 only; Flux 2 Klein deferred (disk)"
+
+[image]
+format = "png"                  # authored and derived masters
+long_edge_min = 1024            # authored images below this are regenerated
+preview = { format = "webp", long_edge = 1400, quality = 85 }
+background = { hero = "flat light grey", ortho = "flat light grey", materials = "flat dark grey", parts = "plain white" }
+
+# Per category: which slots, how many authored images, and the orthographic layout
+# (rows top to bottom, views left to right, as drawn on the CON-03 sheet).
+[category.buildings]
+authored = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-08"]
+derived = ["CON-06", "TEX-01"]
+ortho_layout = [["front", "left", "back"], ["top"]]                 # approved 2026-12 sheets (legacy layout)
+ortho_layout_next = [["front", "left", "back", "right"], ["top"]]   # standard from v1.0: turnaround row + roof plan
+hero_angle = "front-left three-quarter, camera 25-30 deg above horizon, long lens, on its tile pad"
+
+[category.vehicles]
+authored = ["CON-01", "CON-02", "CON-03", "CON-04", "CON-08"]
+derived = ["CON-06", "TEX-01"]
+ortho_layout = [["front", "left", "back"], ["top"]]
+ortho_layout_next = [["front", "left", "back", "right"], ["top"]]
+hero_angle = "front-left three-quarter, camera 25 deg above horizon, long lens, no ground plane"
+
+[category.units]
+authored = ["CON-01", "CON-02", "CON-03", "CON-04"]
+derived = ["CON-06", "TEX-01"]
+ortho_layout = [["front", "left", "back", "right"]]               # A-pose turnaround; weapon detected as an extra region
+ortho_layout_next = [["front", "left", "back", "right"]]
+hero_angle = "front-left three-quarter, camera at chest height, long lens, relaxed stance"
+
+[category.environments]
+authored = ["CON-01", "CON-04"]
+derived = ["TEX-01"]
+ortho_layout = []
+
+[category.ui]
+authored = ["CON-01"]
+derived = []
+ortho_layout = []

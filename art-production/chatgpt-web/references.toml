@@ -1,0 +1,290 @@
+# Reference kinds generated for each asset. The authoritative description of these rules
+# is website/content/asset-production/reference-set.mdx; keep the two in sync.
+#
+# A kind without `needs` uses the asset's prompt from its brief (the master sheet).
+# A kind with `needs` attaches the newest image of that kind for the same asset and uses
+# `prompt` (or `category_prompt.<category>`). Placeholders: {id}, {name}.
+# Order of generation is the order given to `run --kinds`.
+
+[kinds.con01]
+slot = "CON-01"
+title = "Master concept sheet"
+categories = ["units", "vehicles", "buildings", "environments", "ui"]
+[kinds.con01.category_suffix]
+buildings = """
+Building sheet rules: EXTERIOR ONLY, no interior rooms, no cutaways, no interior views.
+Footprint: the whole building fits inside a base pad of exactly {footprint} grid tiles
+(1 tile = 1 metre), compact and roughly as deep as it is wide, never a long or sprawling
+complex; draw the pad with a faint tile grid. Height: main mass at most about {hmax} metres;
+only a mast, chimney or spire may rise higher. Scale: place one 1.8 metre human figure next
+to the building in the hero view and the elevations. Sheet layout: one large isometric
+exterior hero view standing on its pad; top/roof plan on the {footprint} grid; front, side
+and rear exterior elevations on a shared ground line; two or three exterior detail
+close-ups; a construction-in-progress stage; a damaged state.
+"""
+
+[kinds.hero01]
+slot = "CON-02"
+title = "Isolated hero view (image-to-3D input)"
+needs = "con01"
+categories = ["units", "vehicles", "buildings"]
+prompt = """
+The attached concept sheet is the approved design of {name}. Render exactly ONE isolated
+three-quarter view of the complete asset, front-left, camera about 25 degrees above the
+horizon, long lens with minimal perspective distortion. Preserve the exact proportions,
+component layout, materials, colors and markings of the sheet; do not redesign, add or
+remove parts. Whole subject visible and centered with margin on every side, even soft
+studio lighting, soft contact shadow only, plain flat light-gray background, no ground
+plane, no scenery, no other objects, no text, no frame. No smoke, steam, fire, sparks,
+glow halos or other particle and light effects (image-to-3D turns them into solid geometry);
+show chimneys, forges and lights unlit or with only a flat emissive color. This image is the input for
+image-to-3D modeling, so keep surfaces clean and every part clearly separated.
+"""
+[kinds.hero01.category_suffix]
+buildings = """
+Exterior only. Show the building standing on its {footprint} tile pad (1 tile = 1
+metre), with the pad edges fully visible.
+"""
+
+[kinds.hero01.category_prompt]
+units = """
+The attached concept sheet is the approved design of {name}. Render exactly ONE isolated
+full-body three-quarter view of the character, front-left, camera at chest height, long
+lens with minimal perspective distortion, neutral relaxed standing pose with arms slightly
+away from the torso and the weapon or tool held in its normal carry position. Preserve the
+exact proportions, armor, equipment, materials, colors and markings of the sheet; do not
+redesign, add or remove equipment. Whole figure visible and centered with margin, even soft
+studio lighting, soft contact shadow only, plain flat light-gray background, no scenery,
+no other figures, no text, no frame. This image is the input for image-to-3D modeling.
+"""
+
+[kinds.ort01]
+slot = "CON-03"
+title = "Orthographic modeling views"
+needs = "con01"
+categories = ["units", "vehicles", "buildings"]
+prompt = """
+The attached concept sheet is the approved design of {name}. Create a clean orthographic
+modeling reference of the same asset: front view, left side view, rear view, right side
+view and top view, true orthographic projection with no perspective, all views at exactly
+the same scale; the four side views are true 90-degree profiles (no three-quarter views) in
+one row in this order, front, left, rear, right, on a shared ground line, with the top view
+below,
+centered on its own axis. Preserve exact proportions and component placement from the
+sheet. Flat even lighting, light value shading only, plain light-gray background, thin
+neutral outline, no text, no labels, no dimensions, no frame, no hero view, no scenery.
+These views are used as image planes in Blender, so silhouettes must line up across views.
+"""
+[kinds.ort01.category_suffix]
+buildings = """
+The roof plan sits on a faint {footprint} grid (1 tile = 1 metre) matching the pad;
+each elevation shows the pad width as a ground line of {fw} tiles and one 1.8 metre human
+silhouette for scale. Exterior only.
+"""
+
+[kinds.ort01.category_prompt]
+units = """
+The attached concept sheet is the approved design of {name}. Create a clean orthographic
+character turnaround for 3D modeling and rigging: front, left side, back and right side
+views in one row, true orthographic projection with no perspective, the same character at
+exactly the same scale, standing in a relaxed A-pose (arms about 45 degrees down, legs
+shoulder-width, palms facing the body), weapon or tool shown separately at the same scale
+beside the figure in side and top view. Align feet on a shared ground line and the head at
+the same height in every view. Preserve exact proportions, armor and equipment from the
+sheet. Flat even lighting, light value shading only, plain light-gray background, no text,
+no labels, no dimensions, no frame, no scenery.
+"""
+buildings = """
+The attached concept sheet is the approved design of {name}. Create clean orthographic
+architectural modeling views of the same building: front elevation, left side elevation,
+rear elevation, right side elevation and roof plan (top view), true orthographic projection
+with no perspective, all at exactly the same scale; the four elevations are true 90-degree
+profiles (no three-quarter views) in one row in this order, front, left, rear, right, on a
+shared ground line, roof plan below. Show the full footprint, entrances, roof modules and structural divisions exactly as
+on the sheet. Flat even lighting, light value shading only, plain light-gray background,
+no text, no labels, no dimensions, no frame, no scenery, no units.
+"""
+
+[kinds.mat01]
+slot = "CON-04"
+title = "PBR material board"
+needs = "con01"
+categories = ["units", "vehicles", "buildings", "environments"]
+exclude = ["ENV-RB-09", "ENV-RB-10"]
+prompt = """
+The attached concept sheet is the approved design of {name}. Create a material reference
+board for texturing it in Blender: a clean grid of 6 to 8 large square material swatches
+taken from the design (for example primary armor or structure, secondary plating, bare
+metal, fabric, leather or stone, dark functional parts, faction accent paint, and the
+emissive Aether element where present). Each swatch is a flat, evenly lit, front-facing
+surface sample that shows base color, roughness and metalness clearly, with one half clean
+and one half showing the intended edge wear, grime and damage. Match colors and finishes
+exactly to the sheet. Neutral dark-gray background, consistent lighting, no perspective,
+no text, no labels, no object renders.
+"""
+[kinds.mat01.category_prompt]
+environments = """
+The attached concept sheet is the approved design of {name}. Create a terrain material
+reference board for texturing it in Blender: a clean grid of 6 to 8 large square, top-down,
+tileable-looking surface samples taken from the design (for example basin soil, packed
+ground, rock face, gravel, mineral seam, wet or shoreline ground, ground cover and the Aether
+crystal surface where present). Each swatch is flat, evenly lit, viewed straight from
+above and shows base color, roughness and surface breakup at gameplay-camera scale. Match
+colors exactly to the sheet. Neutral dark-gray background, no perspective, no text, no
+labels, no object renders.
+"""
+
+# CAD elevations: one true-orthographic architectural line drawing per side, derived from the
+# isolated hero (the design authority) with the ortho sheet for hidden sides. Used by Blender as
+# measured image planes and by the QA gate (silhouette per view). One view per image keeps each
+# drawing large and consistent; geometry-locked paint-overs come later from Blender renders.
+[kinds.cad01]
+slot = "CON-05"
+title = "CAD front elevation"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet (use it only for sides the first image hides). Draw ONE architectural CAD
+FRONT ELEVATION of exactly this building: true orthographic projection straight at the front
+facade (the side with the main entrance, facing the viewer at lower right of the hero view),
+no perspective, no vanishing points, every vertical edge exactly vertical and every horizontal
+edge exactly horizontal. Black clean vector line art on pure white, uniform thin lines for
+edges and panel seams, slightly thicker outline for the silhouette, flat light-gray fill only
+for glass and openings, no shading, no gradients, no shadows, no color, no text, no labels,
+no dimensions, no title block, no human figure. Include the full base pad seen edge-on as a
+thin slab at the bottom spanning exactly {fw} metres. Preserve exact proportions, roof modules,
+openings, pilasters and every detail of the first image; do not redesign, add or remove parts.
+"""
+[kinds.cad02]
+slot = "CON-05"
+title = "CAD left elevation"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet (use it only for sides the first image hides). Draw ONE architectural CAD
+LEFT SIDE ELEVATION of exactly this building: true orthographic projection straight at the
+left side (the side facing the viewer at lower left of the hero view), no perspective, every
+vertical edge exactly vertical and every horizontal edge exactly horizontal. Black clean vector
+line art on pure white, uniform thin lines for edges and panel seams, slightly thicker outline
+for the silhouette, flat light-gray fill only for glass and openings, no shading, no shadows, no
+color, no text, no labels, no dimensions, no title block, no human figure. Include the full base
+pad seen edge-on as a thin slab at the bottom spanning exactly {fw} metres. Preserve exact
+proportions and every detail of the first image; do not redesign, add or remove parts.
+"""
+[kinds.cad03]
+slot = "CON-05"
+title = "CAD rear elevation"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet, which shows the rear. Draw ONE architectural CAD REAR ELEVATION of exactly
+this building: true orthographic projection straight at the back facade, no perspective, every
+vertical edge exactly vertical and every horizontal edge exactly horizontal. The rear must agree
+with the first image in overall width, wall heights, roof module count and positions (mirrored
+left-right as seen from behind). Black clean vector line art on pure white, uniform thin lines,
+slightly thicker silhouette outline, flat light-gray fill only for glass and openings, no
+shading, no shadows, no color, no text, no labels, no dimensions, no title block, no human
+figure. Include the base pad seen edge-on as a thin slab spanning exactly {fw} metres.
+"""
+[kinds.cad04]
+slot = "CON-05"
+title = "CAD right elevation"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet. Draw ONE architectural CAD RIGHT SIDE ELEVATION of exactly this building
+(the side hidden at the right in the hero view): true orthographic projection, no perspective,
+every vertical edge exactly vertical and every horizontal edge exactly horizontal. It must agree
+with the first image in depth, wall heights, roof module profile and the parts visible at the
+right edge of the hero view. Black clean vector line art on pure white, uniform thin lines,
+slightly thicker silhouette outline, flat light-gray fill only for glass and openings, no
+shading, no shadows, no color, no text, no labels, no dimensions, no title block, no human
+figure. Include the base pad seen edge-on as a thin slab spanning exactly {fw} metres.
+"""
+[kinds.cad05]
+slot = "CON-05"
+title = "CAD roof plan"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet. Draw ONE architectural CAD ROOF PLAN (top view) of exactly this building:
+true orthographic projection straight down, no perspective, front facade at the bottom of the
+image, the square base pad of {footprint} metres as the outer square with a faint 1 metre grid.
+Black clean vector line art on pure white, uniform thin lines for edges, seams and roof modules,
+slightly thicker outline for the building footprint, no shading, no shadows, no color, no text,
+no labels, no dimensions, no title block. Preserve exact roof module count, positions and
+proportions of the first image; do not redesign, add or remove parts.
+"""
+
+# 3D wireframe: the hero view redrawn as dark line art only (every visible edge, silhouette,
+# panel seam and part boundary). Helps read construction shapes, part boundaries and depth
+# for modelling and for comparing Blender line renders against the reference (user request,
+# 2026-12-24).
+[kinds.wire01]
+slot = "CON-06"
+title = "3D wireframe line drawing (hero angle)"
+needs = "hero01"
+categories = ["buildings", "units", "vehicles"]
+prompt = """
+The attached image is the approved isolated view of {name}. Redraw exactly this object, from
+exactly the same camera angle, framing and scale, as a clean 3D wireframe line drawing: dark
+near-black lines on pure white, one line for every visible edge, silhouette, panel seam, plank,
+strap and part boundary, slightly thicker outer silhouette, hidden edges omitted. No shading,
+no fills, no colour, no gradients, no shadows, no texture, no text, no labels, no background
+scenery. Keep every proportion, part and position identical to the attached image: do not
+redesign, add, remove or move anything. The drawing must overlay the attached image line for line.
+"""
+
+# Layered multi-view references (user strategy, 2026-12-24): massing first, then the full
+# detail (ort01), then every extra element on its own. Each layer becomes 3D separately
+# (Pixal3D multi-view for the massing, per-element multi-view/TRELLIS for the parts) and
+# the final model is assembled from them in Blender.
+[kinds.mass01]
+slot = "CON-07"
+title = "Massing elevations (4 views, main volume only)"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings", "vehicles"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet. Draw ONLY the main massing of this exact object as four true orthographic
+elevations in one row, left to right: FRONT (main entrance side), LEFT SIDE, BACK, RIGHT SIDE.
+Front means the side facing the viewer at lower right of the first image; left side is the
+side at lower left of the first image. All four views at exactly the same scale on one shared
+ground line, the same height in every view, centred, with even spacing. Keep the main volumes
+only: walls, roofs, mound or hull, platform, large structural frames. Remove every prop and
+ornament: crates, barrels, banners, tusks, horns, lamps, cranes, ropes, chains, small pipes and
+antennas. Keep the exact proportions and outline of the main volumes. Flat mid-tone colours of
+the real materials with simple shading, plain white background, no perspective, no shadows on the
+ground, no text, no labels, no scale bars, no human figure.
+"""
+[kinds.parts01]
+slot = "CON-08"
+title = "Element sheet (every extra part isolated, 2 views each)"
+needs = "hero01"
+also = ["ort01"]
+categories = ["buildings", "vehicles"]
+prompt = """
+The first attached image is the approved isolated view of {name}; the second is its
+orthographic sheet. Draw every separate element that is attached to the main volume
+(for example tusks, horns, banners, lamps, crates, barrels, racks, cranes or hoists, pipes,
+antennas, doors, signs, ropes), each one isolated in its own cell of a clean grid on a plain
+white background. Show each element twice side by side: a straight orthographic FRONT view and a
+straight orthographic SIDE view at the same scale. Every element keeps exactly the shape, colours,
+materials and relative size it has in the first image; draw identical repeated elements only
+once. Render every element in exactly the same style as the first image: the same painted 3D
+render shading, soft studio light, surface detail, edge wear and grime, not flat icons or
+simplified cartoon shapes. Draw only elements that are clearly visible in the attached images;
+do not add any object, tool, vehicle, light, sign or prop that is not on {name}.
+No main building volume, no perspective, no shadows, no text, no labels, no human figure.
+"""

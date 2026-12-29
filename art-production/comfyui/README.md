@@ -44,6 +44,50 @@ The script downloads only the selected backend checkpoint and the shared depende
 
 These are large files. Check free disk space before downloading. The Pixal3D BF16 diffusion model is especially large. Model files are downloaded from their upstream Hugging Face repositories, not mirrored into Cohors.
 
+## Automated batch (Cohors references)
+
+`scripts/image_to_3d.py` drives a running ComfyUI through its HTTP API with
+`workflows/trellis2-native.api.json` (the TRELLIS.2 graph exported in API format):
+
+```bash
+python art-production/comfyui/scripts/image_to_3d.py 'H-DOM-BLD-*' --lowpoly
+python art-production/comfyui/scripts/image_to_3d.py --dry-run          # list what would run
+```
+
+For every asset with a `hero01` reference image it uploads the newest one, runs the graph
+(background removal, TRELLIS.2 structure/shape/upsample/texture, remesh, decimate to the face
+budget, UV unwrap, 2K bake of colour/metal-rough/normal/AO; smooth normals with a 35° crease).
+Face budgets: buildings 12000, characters 6000, vehicles 10000 (`--faces`; `--faces 300000`
+keeps the dense source mesh). Texture size `--tex 2048`, crease `--crease 35`.
+
+TRELLIS.2 upsampling runs at `--upsample 1024` (node default); the supplied workflow's 1536 runs out
+of VRAM in the shape decode on large buildings with 24 GB and is about twice as slow, while the
+extra density is discarded by the decimation anyway.
+
+Mesh cleanup settings that work (tested on hard-surface and organic Orc buildings):
+`--remesh solid` (default) at `--remesh-res 512` removes the double shells the original `udf`
+remesh builds around thin parts such as ropes, tusks and beams; without that, decimation to
+~12k faces shreds them. Decimation uses `midpoint`: the edge-weighted `qem` mode fails on ROCm
+with `HIPBLAS_STATUS_ALLOC_FAILED`. The solid remesh needs VRAM the TRELLIS models still hold,
+and ComfyUI discards the cache of a failed prompt. So the script first runs a cheap `udf` pass
+(always fits) to fill the cache, unloads the models (`/free`, cached outputs kept) and then runs
+the `solid` pass, which only re-executes the remesh onwards (about a minute) and saves `art-production/<category>/<asset-id>/comfyui/<stamp>-trellis2.glb`
+plus a JSON sidecar. With `--lowpoly` it then runs `art-production/blender/lowpoly.py --fit-only`,
+which fits the model to the footprint and exports `<id>_lowpoly.glb` with JPEG textures. Existing results are skipped unless `--force`.
+
+Resource guards: before each ComfyUI job and each Blender bake the script waits until the CPU is
+below 90 °C, the GPU's hottest sensor below 85 °C and at least 12 GB RAM is free
+(`--max-cpu-temp`, `--max-gpu-temp`, `--min-free-ram`). While a job runs, a watchdog interrupts it if the GPU stays at or above 102 °C or the CPU at
+or above 95 °C for ~15 s (`--abort-gpu-temp`, `--abort-cpu-temp`); under sustained load this
+GPU's junction runs ~95 °C (AMD limit 110 °C). Jobs run one at a time with a 120 s
+cooldown (`--cooldown`), and the batch stops if free disk space falls below 40 GB
+(`--min-free-disk`); Blender runs at `nice 10` with 8 threads (`--blender-threads`). Default server is
+`http://127.0.0.1:8188`.
+
+If ComfyUI changes node inputs, re-export the API file: load `trellis2-native.json` in the
+ComfyUI UI and use *Export (API)*; keep the LoadImage (122), SaveGLB (272) and KSampler
+(3, 12, 18, 23) node IDs or update them in the script.
+
 ## Input image guidance
 
 Use one clear subject with the full object visible, a neutral uncluttered background, and a three-quarter view that reveals major surfaces. Avoid cropped extremities, overlapping objects, labels, dramatic lens distortion, motion blur, and tiny details. For vehicles, show the chassis, running gear, turret, and main weapon.
@@ -53,6 +97,8 @@ The mesh is an exploration/blockout, not a finished game asset. Artists must ins
 ## Troubleshooting
 
 - **Missing nodes:** update ComfyUI first. Do not install unrelated custom-node packs at random.
+- **Black images from Qwen-Image 2.1 on AMD:** start ComfyUI with `--force-upcast-attention`; without it the model returns NaNs.
+- **Download stalls** (the `.incomplete` file stops growing): Hugging Face's Xet transfer can hang. Stop the script and run it again with `HF_HUB_DISABLE_XET=1`; plain HTTP resumes the partial file. Run it with the ComfyUI environment's Python, which has `huggingface_hub`.
 - **Missing model:** verify the exact filename and folder, then restart ComfyUI or refresh its model list.
 - **Out of memory:** reduce mesh/texture resolution where possible, close other GPU workloads, and consider a lower-memory supported model variant.
 - **Poor geometry:** improve the source image. Single-image reconstruction cannot reliably infer fully occluded geometry.

@@ -1,0 +1,40 @@
+# Stable Audio 3 pilot: the events from website/content/game-design/audio.mdx that have no sound yet,
+# plus two that exist (Kenney mixes) for comparison. Faction character: Dominion = clean metal, servos,
+# pressure valves; Clans = struck iron, leather, bone, breath.
+# Run: python3 art-production/comfyui/scripts/sa3_audio.py [event ...] [--seeds 2]
+
+[build_loop_dominion]
+seconds = 12
+prompt = "Futuristic construction site loop, pneumatic rivet gun bursts, servo motors whirring, metal panels clanking into place, hydraulic hiss, steady working rhythm, close perspective, dry, no music, no voices."
+
+[build_loop_clans]
+seconds = 12
+prompt = "Primitive construction loop, heavy hammers striking iron and timber, ropes creaking, stone blocks dragged on dirt, leather bellows breathing, rough rhythm, close perspective, no music, no voices."
+
+[rift_capture_loop]
+seconds = 12
+prompt = "Low pulsing energy hum slowly rising, crystalline shimmer, distant electrical crackle, mysterious energy field charging, steady seamless texture, no music, no voices."
+
+[ambience_basin]
+seconds = 30
+prompt = "Outdoor ambience of a wide rocky basin, steady wind over stone, dry grass rustling, faint distant birds, calm and open, no music, no voices."
+
+[ambience_water]
+seconds = 30
+prompt = "Shoreline ambience, gentle waves lapping on rocks, light wind, distant seabirds, calm, no music, no voices."
+
+[weapon_tank_fire]
+seconds = 4
+prompt = "Single heavy tank cannon shot, sharp powerful boom, mechanical recoil clank, metallic ring, short outdoor tail, isolated sound effect."
+
+[collapse_clans]
+seconds = 5
+prompt = "Large stone and timber structure collapsing, heavy crumble, wood splintering, debris and rocks falling, dust settling, isolated sound effect."
+
+[music_calm]
+seconds = 47
+prompt = "Calm strategy game music, warm orchestral strings, soft taiko pulse, low brass swells, hopeful and tense, slow tempo, cinematic, instrumental."
+
+[music_battle]
+seconds = 47
+prompt = "Intense real-time strategy battle music, driving taiko and orchestral percussion, staccato strings, heavy brass hits, gritty low synth, 140 bpm, cinematic, instrumental."

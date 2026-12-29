@@ -12,7 +12,7 @@ export async function GET(_req: Request, ctx: Ctx) {
   return Response.json({ item, history: history(id) });
 }
 
-/** The owner's verdict. Requires actor "owner": agents are refused. */
+/** A verdict of the owner, or of the art critic on factory versions. Other agents are refused. */
 export async function POST(req: Request, ctx: Ctx) {
   const id = decodeURIComponent((await ctx.params).id);
   const { verdict, comment, actor } = (await req.json()) as { verdict: Status; comment?: string; actor?: string };
@@ -21,6 +21,6 @@ export async function POST(req: Request, ctx: Ctx) {
     return Response.json({ item, history: history(id) });
   } catch (e) {
     const msg = (e as Error).message;
-    return Response.json({ error: msg }, { status: msg.startsWith("only the owner") ? 403 : 400 });
+    return Response.json({ error: msg }, { status: msg.startsWith("only the owner") || msg.startsWith("the owner has decided") ? 403 : 400 });
   }
 }

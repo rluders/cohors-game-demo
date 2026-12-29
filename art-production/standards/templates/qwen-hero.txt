@@ -1,0 +1,9 @@
+# CON-02 hero of a new asset, local (Qwen-Image 2.1 Edit). image1 = approved hero of a related asset of the same faction.
+# Placeholders: {name}, {brief}. Settings: 25 steps, cfg 1, euler / simple, seed logged.
+# Reject and re-roll when: it still reads as the asset it came from, a hand or tool is broken, or any text appears.
+
+Image 1 is an approved character of a strategy game. Draw a different character of the same army: {name}.
+{brief}
+Keep exactly the art style, rendering, materials, colour palette, body proportions, camera angle and lighting of
+image 1. One full figure from head to feet, standing, centred with even margin, both hands and both feet visible.
+Plain light grey background, soft contact shadow, no scenery, no text, no labels, no frame.

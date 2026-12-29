@@ -1,0 +1,18 @@
+[project]
+name = "cohors-asset-factory"
+version = "0.1.0"
+description = "Local orchestration of ComfyUI, Blender and the Review Board for Cohors 3D assets"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2", "pillow>=11", "websocket-client>=1.8"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = ["blender: starts headless Blender (slow)", "comfy: needs a running ComfyUI"]

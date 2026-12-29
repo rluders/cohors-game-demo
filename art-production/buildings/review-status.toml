@@ -1,0 +1,78 @@
+# Visual review verdicts for the building models (R-16: judged by eye on the review sheet, hero
+# beside the model through the solved hero camera, plus orbit and game views).
+# status: candidate = faithful, ready for the owner's review; partial = usable but with listed
+# defects; rejected = not shipped. No model is "approved" until the owner reviews it (AGENTS.md).
+# production_table.py joins this file with the produce_lp JSON reports into the docs table.
+
+[H-DOM-BLD-01]
+status = "candidate"
+source = "hero01"
+notes = "Octagonal hull, helipad, mast and dish, blue panels and door all read. Mast thinner than the hero."
+owner = "rejected"
+
+[H-DOM-BLD-02]
+status = "candidate"
+source = "hero01"
+notes = "Very close: three roof vaults, garage, fenced yard, sign and window strips."
+owner = "rejected"
+
+[H-DOM-BLD-03]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7. Twin tanks, three glass greenhouses with plants, plant room and door. The UDF remesh crumpled the glass and was rejected."
+owner = "rejected"
+
+[H-DOM-BLD-04]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7 (crisper than the UDF run). Dome annex, gantry crane with hoist, loading bay and crates, mast. The crates are softer than in the hero."
+owner = "rejected"
+
+[H-DOM-BLD-05]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7 (crisper, and it drops a glitch strip on the rear of the UDF run). Arched hangar, helipad tower, crane beam, mast and service pad."
+owner = "rejected"
+
+[H-DOM-BLD-06]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7 (best of three). Hangar with mast, gantry crane with yellow spreader, dry dock with cradles, crates and drums. Dock interior softer than the hero. Water is left to the terrain."
+owner = "rejected"
+
+[O-CLN-BLD-01]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7. Stepped massing, tusks with rope rings, banner, barred gate, crystal crown and side deck read. Stone lighter than the hero's dark painted stone."
+owner = "rejected"
+
+[O-CLN-BLD-02]
+status = "candidate"
+source = "hero01"
+notes = "Rebuilt from the new hero01 (solid remesh, seed 7; UDF seed 123 was mushier). Open chimney with glow, awning, wheel, barred forge mouth, tusks and banner read. Stone lighter than the hero."
+owner = "rejected"
+
+[O-CLN-BLD-03]
+status = "candidate"
+source = "hero01"
+notes = "Timber frame, tusks, banner, furnace tower, claw hoist and ramp. Stone slightly purple-grey."
+owner = "rejected"
+
+[O-CLN-BLD-04]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7 (cleaner red roof cloth and planks than the UDF run). Berm with moss, tusks, beam lattice, banners, doors, lamps, casks, crate and hoist. Texture softer than the painted hero."
+owner = "rejected"
+
+[O-CLN-BLD-05]
+status = "candidate"
+source = "hero01"
+notes = "Solid remesh, seed 7 (crisper crown than the UDF run). Tower, crown of tusks, two platforms, banners and furnace door. Stone base lighter than the hero."
+owner = "rejected"
+
+[O-CLN-BLD-06]
+status = "candidate"
+source = "hero01"
+notes = "Rebuilt from the new hero01 (solid remesh, seed 7; UDF seed 123 had a scrambled texture). Forge with banner, arch gantry, hanging hook and pulley, boat on slipways, tusk bollards and the water basin read. Stonework softer and more beige than the hero; hero camera solve hit the lens limit."
+owner = "rejected"
+

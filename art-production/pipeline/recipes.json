@@ -1,0 +1,373 @@
+{
+  "H-DOM-BLD-01": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-01/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-BLD-02": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-02/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-BLD-03": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-03/generate/v003",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-BLD-04": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-04/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-BLD-05": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-05/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-BLD-06": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-BLD-06/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-01": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-01/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "H-DOM-UNIT-01/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-02": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-02/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "H-DOM-UNIT-02/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-03": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-03/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "H-DOM-UNIT-03/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-04": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-04/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-05": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-05/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-06": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-06/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "H-DOM-UNIT-07": {
+    "generate": {
+      "faces": 300000,
+      "from": "H-DOM-UNIT-07/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-01": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-01/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-02": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-02/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-03": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-03/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-04": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-04/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-05": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-05/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-BLD-06": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-BLD-06/generate/v001",
+      "method": "pixal",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 7,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-01": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-UNIT-01/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "O-CLN-UNIT-01/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-02": {
+    "generate": {
+      "from": "O-CLN-UNIT-02/generate/v003",
+      "method": "multiview",
+      "seed": 7
+    },
+    "weapon": {
+      "from": "O-CLN-UNIT-02/weapon/v001",
+      "seed": 42
+    }
+  },
+  "O-CLN-UNIT-03": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-UNIT-03/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "O-CLN-UNIT-03/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-04": {
+    "generate": {
+      "faces": 200000,
+      "from": "O-CLN-UNIT-04/generate/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 384,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-05": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-UNIT-05/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-06": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-UNIT-06/generate/v002",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    }
+  },
+  "O-CLN-UNIT-07": {
+    "generate": {
+      "faces": 300000,
+      "from": "O-CLN-UNIT-07/generate/v001",
+      "method": "multiview",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 2048,
+      "upsample": 1024
+    },
+    "weapon": {
+      "faces": 120000,
+      "from": "O-CLN-UNIT-07/weapon/v001",
+      "method": "trellis",
+      "remesh": "solid",
+      "remesh_res": 512,
+      "seed": 42,
+      "tex": 1024,
+      "upsample": 1024
+    }
+  }
+}
