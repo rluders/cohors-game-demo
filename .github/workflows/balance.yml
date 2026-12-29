@@ -20,7 +20,7 @@ env:
   GODOT_SHA256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
   # Values to try, as in "warrior.max_health=200 rules.rescue_seconds=6", and the first of the 96 matches (even).
   TRIAL: ""
-  SERIES: "300"
+  SERIES: "1000"
   DOTNET_NOLOGO: "1"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
 
