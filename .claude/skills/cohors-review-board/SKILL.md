@@ -21,7 +21,7 @@ background; stop only the server you started.
 
 ## Rules
 
-1. **Never give a verdict.** `POST /api/items/{id}` with `actor: "owner"` is for the UI only. Agents use
+1. **Never give a verdict**, except as art critic through the skill `cohors-art-critique`, on factory versions only. `POST /api/items/{id}` with `actor: "owner"` is for the UI only. Agents use
    comments and submissions. Do not edit `data/review.db` or the `owner` fields of `review-status.toml` by hand.
 2. **Nothing unapproved leaves the board.** Do not copy a candidate to `assets/`, the docs, a commit or a
    public issue until its status is `approved`.
