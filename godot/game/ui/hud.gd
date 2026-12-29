@@ -9,6 +9,11 @@ signal order_pressed(type: StringName)
 ## The button of an ability that needs a target, for these units.
 signal ability_pressed(units: Array[GameUnit], ability: AbilityData)
 
+## The order button that changes the formation.
+const FORMATION := &"formation"
+## The order button that forms or dissolves a squad. It stands above the orders.
+const SQUAD := &"squad"
+const RETREAT := &"retreat"
 const REFRESH_SECONDS := 0.15
 const ALERT_SECONDS := 5.0
 const ATTACK_ALERT_SECONDS := 10.0
@@ -27,6 +32,7 @@ const VALUE_NAMES := {
 var _world: MatchWorld
 var _selection: SelectionManager
 var _placement: PlacementController
+var _shape := GroupFormation.Shape.LINE
 
 var _amounts := {}
 var _time: Label
@@ -211,6 +217,14 @@ func _unit_actions(selected: Array[BaseEntity]) -> Array[Dictionary]:
 	actions.append(_order_action(Command.ATTACK_MOVE, &"attack_move", 0, Settings.key_of(&"attack_move"), "Attack-move: then click the destination"))
 	actions.append(_order_action(Command.STOP, &"stop", 1, Settings.key_of(&"stop_units"), "Stop"))
 	actions.append(_order_action(Command.HOLD, &"hold", 2, Settings.key_of(&"hold_position"), "Hold position"))
+	if actions.all(func(action: Dictionary) -> bool: return action["slot"] != CommandCard.FIRST_ORDER_SLOT - 2):
+		actions.append(_order_action(RETREAT, &"retreat", -2, Settings.key_of(&"retreat"), "Retreat to the headquarters"))
+	if selected.size() > 1:
+		actions.append(_order_action(FORMATION, GroupFormation.ICONS[_shape], 3, Settings.key_of(&"next_formation"),
+				"Formation: %s\nThe shape in which a group arrives" % GroupFormation.NAMES[_shape]))
+		var soldiers := selected.filter(func(entity: BaseEntity) -> bool: return entity is GameUnit and not entity.data.is_worker())
+		if soldiers.size() > 1 and actions.all(func(action: Dictionary) -> bool: return action["slot"] != CommandCard.FIRST_ORDER_SLOT - 1):
+			actions.append(_order_action(SQUAD, &"squad", -1, Settings.key_of(&"form_squad"), "Form a squad, or dissolve it"))
 	return actions
 
 
@@ -322,6 +336,10 @@ func _begin_placement(data: BuildingData) -> void:
 
 
 ## Shows why an action was refused; nothing when it was not.
+func show_formation(shape: GroupFormation.Shape) -> void:
+	_shape = shape
+
+
 func report(problem: String) -> void:
 	if not problem.is_empty():
 		show_alert(problem, true, &"ui_refused")

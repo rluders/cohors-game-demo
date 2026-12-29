@@ -2,11 +2,13 @@ class_name UnitOrder
 extends RefCounted
 ## One thing a unit was told to do. `target` may be freed while the order runs; check it before use.
 
-enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR, ABILITY, RESCUE }
+enum Type { MOVE, ATTACK_MOVE, ATTACK, HOLD, GATHER, BUILD, REPAIR, ABILITY, RESCUE, HEAL }
 
 var type: Type
 var point: Vector2
 var target: Node3D
+## The speed of the group it walks with; 0 when it walks alone.
+var pace := 0.0
 
 
 static func to_point(order_type: Type, at: Vector2) -> UnitOrder:

@@ -1,0 +1,142 @@
+{
+ "_meta": "Cohors 2D edit graph (API format), adapted from the Pixaroma 'Qwen Image 2.1 - Character Sheet' workflow (Ep36): core nodes only, no Pixaroma helpers. Model -> QwenImage21Cache -> ModelAttentionBackend (pytorch attention; 'comfy kitchen' INT8 is an option on AMD). The encoder gives positive and negative conditioning; the wide output comes from EmptyLatentImage, as in the character sheet. qwen_edit.py fills image, prompt, size and seed. License: Qwen Research License (non-commercial: research or evaluation). Used for this non-commercial tech demo (decision P-05); outputs follow the project asset license, with the model named in their provenance.",
+ "1": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "2": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+   "type": "qwen_image",
+   "device": "default"
+  }
+ },
+ "3": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+  }
+ },
+ "5": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "cohors_qwen_in.png"
+  }
+ },
+ "6": {
+  "class_type": "ImageScale",
+  "inputs": {
+   "image": [
+    "5",
+    0
+   ],
+   "upscale_method": "lanczos",
+   "width": 1024,
+   "height": 1024,
+   "crop": "disabled"
+  }
+ },
+ "7": {
+  "class_type": "TextEncodeQwenImage21",
+  "inputs": {
+   "clip": [
+    "2",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ],
+   "images.image_1": [
+    "6",
+    0
+   ],
+   "prompt": "",
+   "negative_prompt": "",
+   "resolution": 0
+  }
+ },
+ "8": {
+  "class_type": "EmptyLatentImage",
+  "inputs": {
+   "width": 4096,
+   "height": 1024,
+   "batch_size": 1
+  }
+ },
+ "9": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "12",
+    0
+   ],
+   "positive": [
+    "7",
+    0
+   ],
+   "negative": [
+    "7",
+    1
+   ],
+   "latent_image": [
+    "8",
+    0
+   ],
+   "seed": 7,
+   "steps": 25,
+   "cfg": 1.0,
+   "sampler_name": "euler",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "10": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "9",
+    0
+   ],
+   "vae": [
+    "3",
+    0
+   ]
+  }
+ },
+ "11": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "images": [
+    "10",
+    0
+   ],
+   "filename_prefix": "cohors2d/out"
+  }
+ },
+ "4": {
+  "class_type": "QwenImage21Cache",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "device": "auto",
+   "dtype": "default"
+  }
+ },
+ "12": {
+  "class_type": "ModelAttentionBackend",
+  "inputs": {
+   "model": [
+    "4",
+    0
+   ],
+   "attention": "pytorch attention"
+  }
+ }
+}

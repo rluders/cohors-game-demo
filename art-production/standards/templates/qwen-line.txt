@@ -1,0 +1,10 @@
+# CON-06 alternative, local (Qwen-Image 2.1 Edit). image1 = any approved view (hero or one turnaround panel).
+# Output: same size as the input. Compare with the derived XDoG line drawing in the pilot; keep the better.
+# Reject when: lines drift from the input outline, parts are added or removed, shading or text appears.
+
+Redraw image 1 as a clean technical line drawing of exactly the same object, from exactly the
+same camera angle, framing and scale: dark near-black lines on pure white, one line for every
+visible edge, silhouette, panel seam, plank, strap and part boundary, slightly thicker outer
+silhouette, hidden edges omitted. No shading, no fills, no colour, no gradients, no shadows, no
+texture, no text, no labels. Do not redesign, add, remove or move anything: the drawing must
+overlay image 1 line for line.

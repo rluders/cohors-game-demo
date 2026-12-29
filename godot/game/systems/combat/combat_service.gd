@@ -24,7 +24,7 @@ func setup(world: MatchWorld) -> void:
 	_areas.set_damage_sink(_on_blast_hit)
 	_projectiles.set_area_damage(_areas)
 	_projectiles.set_suppression(world.suppression.field)
-	presenter = ProjectilePresenter.new(_projectiles, ProjectileAdapter3D.factory(), self)
+	presenter = ProjectilePresenter.new(_projectiles, ProjectileAdapter3D.factory(Shell.scene()), self)
 
 
 func _exit_tree() -> void:
@@ -174,6 +174,8 @@ func _apply(target: int, amount: int, source: int, damage_type: StringName, kind
 	var applied: int = entity.health.apply_damage(amount, source, damage_type, kind)
 	if applied > 0 and entity is GameUnit:
 		feed.notify_attacked(target, source)
+		_world.fear.report_wound(entity, applied, source)
+		entity.brain.on_hit_by(_world.registry.resolve(source) as GameUnit)
 	return applied
 
 

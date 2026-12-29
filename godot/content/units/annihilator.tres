@@ -36,3 +36,6 @@ acquisition_radius = 11.0
 leash = 8.0
 suppression = 30
 suppression_resistance = 0
+heal_per_second = 0
+heal_range = 0.0
+heal_search_radius = 0.0

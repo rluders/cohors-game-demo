@@ -1,0 +1,15 @@
+# CON-08 part sheet, local (Qwen-Image 2.1 Edit). image1 = approved CON-02 hero (the graph takes one image).
+# Output: 2048x2048 grid. One cell per distinct attached element, front + side view in each cell.
+# Buildings and vehicles only; for units the weapon/tool view on the CON-03 sheet is enough.
+# Reject and re-roll when: the main volume appears, an element changes shape or colour, or text appears.
+
+Image 1 is the approved design of {name}. Draw every separate
+element attached to the main volume (for example {examples}), each isolated in its own cell
+of a clean grid on a plain white background. In each cell show the element twice side by side:
+a straight FRONT view and a straight SIDE view at the same scale. Every element keeps exactly
+the shape, colours, materials and relative size it has in image 1; draw identical repeated
+elements once. No main volume, no perspective, no shadows, no text, no labels, no frame.
+
+# {examples} per faction:
+# Orc:   tusks, horns, banners, lamps, crates, barrels, racks, chains, hoists, ropes
+# Human: antennas, lamps, vents, doors, crates, cranes, dishes, signs, pipes

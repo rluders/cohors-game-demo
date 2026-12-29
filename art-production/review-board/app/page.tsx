@@ -1,5 +1,6 @@
 "use client";
 
+import { AppHeader } from "@/components/app-header";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Box, Check, Image as ImageIcon, Music, RefreshCw, RotateCcw, Search, X, MessageSquareWarning } from "lucide-react";
@@ -42,6 +43,7 @@ export default function Board() {
   const [kind, setKind] = useState("all");
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [tab, setTab] = useState<Status>("to_review");
   const [askComment, setAskComment] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
   const [overCol, setOverCol] = useState<Status | null>(null);
@@ -109,88 +111,82 @@ export default function Board() {
   const open = items.find((i) => i.id === openId) ?? null;
   const column = open ? visible.filter((i) => i.status === open.status) : [];
 
+  const shown = visible.filter((i) => i.status === tab);
+  const groups = useMemo(() => {
+    const by = new Map<string, Row[]>();
+    for (const i of shown) by.set(i.asset_id, [...(by.get(i.asset_id) ?? []), i]);
+    return [...by.values()].sort((a, b) => Number(a[0].kind === "audio") - Number(b[0].kind === "audio")); // pictures first
+  }, [shown]);
+
   return (
     <main className="flex h-screen flex-col">
-      <header className="flex flex-wrap items-center gap-3 border-b px-5 py-3">
-        <div className="mr-4">
-          <h1 className="text-base font-semibold tracking-tight">Cohors Review Board</h1>
-          <p className="text-xs text-muted-foreground">Local only. Nothing here is published until you approve it.</p>
+      <AppHeader page="review">
+        <div className="relative w-64">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input aria-label="Search" placeholder="Search name, ID or slot" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-8" />
         </div>
-        <div className="flex gap-1">
-          {categories.map((c) => (
-            <Button key={c} size="sm" variant={c === category ? "default" : "ghost"} onClick={() => setCategory(c)} className="capitalize">
-              {c}
-            </Button>
-          ))}
-        </div>
-        <div className="flex gap-1 border-l pl-3">
-          {KINDS.map((k) => (
-            <Button key={k.key} size="sm" variant={k.key === kind ? "secondary" : "ghost"} onClick={() => setKind(k.key)}>
-              {k.label}
-            </Button>
-          ))}
-        </div>
-        <div className="relative ml-auto w-64">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-          <Input placeholder="Search ID, name, slot…" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-8" />
-        </div>
-        <Button size="sm" variant="outline" onClick={rescan}>
-          <RefreshCw className="size-4" /> Rescan
-        </Button>
-      </header>
+        <Button size="sm" variant="ghost" onClick={rescan} title="Look for new files on disk"><RefreshCw className="size-4" /> Rescan</Button>
+      </AppHeader>
 
-      <section className="grid min-h-0 flex-1 grid-cols-4 gap-3 p-3">
-        {COLUMNS.map((col) => {
-          const list = visible.filter((i) => i.status === col.status);
-          return (
-            <div
-              key={col.status}
-              onDragOver={(e) => {
-                if (!dragId) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-                if (overCol !== col.status) setOverCol(col.status);
-              }}
-              onDragLeave={(e) => {
-                if (!e.currentTarget.contains(e.relatedTarget as Node)) setOverCol(null);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                const id = e.dataTransfer.getData("text/x-review-item") || dragId;
-                setOverCol(null);
-                setDragId(null);
-                if (id) moveTo(id, col.status);
-              }}
-              className={`flex min-h-0 flex-col rounded-lg bg-muted/40 transition ${
-                overCol === col.status && items.find((i) => i.id === dragId)?.status !== col.status ? "ring-2 ring-primary/70 bg-muted/70" : ""
-              }`}
-            >
-              <div className="flex items-baseline justify-between px-3 pb-2 pt-3">
-                <div>
-                  <h2 className="text-sm font-medium">{col.title}</h2>
-                  <p className="text-[11px] text-muted-foreground">{col.hint}</p>
-                </div>
-                <Badge variant="secondary">{list.length}</Badge>
-              </div>
-              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
-                {loading && <p className="p-3 text-sm text-muted-foreground">Loading…</p>}
-                {list.map((i) => (
-                  <Card
-                    key={i.id}
-                    item={i}
-                    dragging={dragId === i.id}
-                    onOpen={() => setOpenId(i.id)}
-                    onDragStart={() => setDragId(i.id)}
-                    onDragEnd={() => {
-                      setDragId(null);
-                      setOverCol(null);
-                    }}
-                  />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b px-5 py-3">
+        <div role="tablist" aria-label="Status" className="flex gap-1 rounded-lg bg-muted/50 p-1">
+          {COLUMNS.map((col) => {
+            const count = visible.filter((i) => i.status === col.status).length, on = tab === col.status;
+            return (
+              <button key={col.status} role="tab" aria-selected={on} title={dragId ? `Drop here: ${col.title.toLowerCase()}` : col.hint} onClick={() => setTab(col.status)}
+                onDragOver={(e) => { if (!dragId) return; e.preventDefault(); e.dataTransfer.dropEffect = "move"; if (overCol !== col.status) setOverCol(col.status); }}
+                onDragLeave={() => setOverCol(null)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  const id = e.dataTransfer.getData("text/x-review-item") || dragId;
+                  setOverCol(null);
+                  setDragId(null);
+                  if (id) moveTo(id, col.status);
+                }}
+                className={`flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium transition ${on ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"} ${overCol === col.status ? "ring-2 ring-primary" : ""}`}>
+                {col.title}
+                <span className={`rounded-full px-1.5 text-xs tabular-nums ${col.status === "to_review" && count ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Category">
+          {categories.map((c) => (
+            <button key={c} aria-pressed={c === category} onClick={() => setCategory(c)}
+              className={`h-7 rounded-full px-3 text-[13px] capitalize transition ${c === category ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+              {c === "ui" ? "UI" : c.replace("-", " ")}
+            </button>
+          ))}
+        </div>
+        <select aria-label="Kind of file" value={kind} onChange={(e) => setKind(e.target.value)} className="ml-auto h-8 rounded-md border bg-background px-2 text-sm">
+          {KINDS.map((k) => <option key={k.key} value={k.key}>{k.key === "all" ? "Every kind" : k.label}</option>)}
+        </select>
+      </div>
+
+      <section role="tabpanel" className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        {loading && <p className="text-sm text-muted-foreground">Loading…</p>}
+        {!loading && !shown.length && (
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-center">
+            <p className="font-medium">{query || category !== "all" || kind !== "all" ? "Nothing matches these filters" : tab === "to_review" ? "Nothing is waiting for you" : "Nothing here"}</p>
+            <p className="text-sm text-muted-foreground">{COLUMNS.find((c) => c.status === tab)!.hint}</p>
+          </div>
+        )}
+        <div className="space-y-8">
+          {groups.map((g) => (
+            <section key={g[0].asset_id}>
+              <h2 className="mb-3 flex items-baseline gap-2 text-sm font-semibold">
+                <span className="inline-block first-letter:uppercase">{g[0].asset_name}</span>
+                {g[0].kind !== "audio" && <span className="font-mono text-xs font-normal text-muted-foreground">{g[0].asset_id}</span>}
+              </h2>
+              <div className={g[0].kind === "audio" ? "space-y-2" : "grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3"}>
+                {g.map((i) => (
+                  <Card key={i.id} item={i} dragging={dragId === i.id} onOpen={() => setOpenId(i.id)} onDecide={(s) => moveTo(i.id, s)}
+                    onDragStart={() => setDragId(i.id)} onDragEnd={() => { setDragId(null); setOverCol(null); }} />
                 ))}
               </div>
-            </div>
-          );
-        })}
+            </section>
+          ))}
+        </div>
       </section>
 
       {open && (
@@ -208,6 +204,11 @@ export default function Board() {
             if (next) setOpenId(next.id);
           }}
           onChanged={(updated) => {
+            if (open.status === "to_review" && updated.status !== "to_review") {
+              const at = column.findIndex((i) => i.id === open.id);
+              setAskComment(false);
+              setOpenId((column[at + 1] ?? column[at - 1])?.id ?? null); // straight on to the next one that waits
+            }
             setItems((all) => all.map((x) => (x.id === updated.id ? { ...x, ...updated } : x)));
           }}
         />
@@ -216,55 +217,54 @@ export default function Board() {
   );
 }
 
-function Card({
-  item,
-  dragging,
-  onOpen,
-  onDragStart,
-  onDragEnd,
-}: {
+function Card({ item, dragging, onOpen, onDecide, onDragStart, onDragEnd }: {
   item: Row;
   dragging: boolean;
   onOpen: () => void;
+  onDecide: (s: Status) => void;
   onDragStart: () => void;
   onDragEnd: () => void;
 }) {
   const Icon = KIND_ICON[item.kind] ?? ImageIcon;
+  const drag = {
+    draggable: true, onDragEnd,
+    onDragStart: (e: React.DragEvent) => { e.dataTransfer.setData("text/x-review-item", item.id); e.dataTransfer.effectAllowed = "move"; onDragStart(); },
+  };
+  const buttons = item.status === "to_review" && (
+    <div className="flex gap-1">
+      <Button size="sm" variant="secondary" onClick={() => onDecide("approved")}><Check className="size-4" /> Approve</Button>
+      <Button size="sm" variant="ghost" onClick={() => onDecide("changes_requested")}>Changes…</Button>
+      <Button size="icon-sm" variant="ghost" aria-label={`Reject ${item.title}`} title="Reject" onClick={() => onDecide("rejected")}><X className="size-4" /></Button>
+    </div>
+  );
+  const comment = item.last_comment && <p className="line-clamp-2 text-xs text-muted-foreground">“{item.last_comment}”</p>;
+  if (item.kind === "audio") {
+    return (
+      <div {...drag} className={`flex flex-wrap items-center gap-3 rounded-lg border bg-card px-3 py-2 ${dragging ? "opacity-40" : ""}`}>
+        <Icon className="size-4 shrink-0 text-muted-foreground" />
+        <button onClick={onOpen} className="min-w-0 text-left hover:underline"><span className="block truncate text-sm">Take {item.title.split("-").pop()}</span></button>
+        <audio controls preload="none" src={fileUrl(item.path)} className="h-8 min-w-60 flex-1" aria-label={item.title} />
+        {comment}
+        {buttons}
+      </div>
+    );
+  }
   return (
-    <button
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.setData("text/x-review-item", item.id);
-        e.dataTransfer.effectAllowed = "move";
-        onDragStart();
-      }}
-      onDragEnd={onDragEnd}
-      onClick={onOpen}
-      className={`group shrink-0 cursor-grab overflow-hidden rounded-md border bg-card text-left transition hover:border-primary/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing ${
-        dragging ? "opacity-40" : ""
-      }`}
-    >
-      <div className="flex aspect-[16/9] items-center justify-center bg-black/30">
-        {item.thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={fileUrl(item.thumb)} alt="" loading="lazy" draggable={false} className="h-full w-full object-contain" />
-        ) : (
-          <Icon className="size-8 text-muted-foreground" />
-        )}
-      </div>
-      <div className="space-y-1 p-2.5">
-        <div className="flex items-center gap-1.5">
-          <Icon className="size-3.5 text-muted-foreground" />
-          <span className="truncate text-sm font-medium">{item.asset_name}</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <Badge variant="outline" className="font-mono text-[10px]">{item.asset_id}</Badge>
-          <Badge variant="secondary" className="text-[10px]">{item.slot} · {item.title}</Badge>
-          {item.pipeline_status && <Badge variant="outline" className="text-[10px]">pipeline: {item.pipeline_status}</Badge>}
-        </div>
-        {item.last_comment && <p className="line-clamp-2 text-xs text-muted-foreground">“{item.last_comment}”</p>}
-      </div>
-    </button>
+    <article {...drag} className={`flex flex-col overflow-hidden rounded-lg border bg-card transition hover:border-primary/50 ${dragging ? "opacity-40" : ""}`}>
+      <button onClick={onOpen} className="text-left focus-visible:outline-2 focus-visible:outline-ring">
+        <span className="flex aspect-[4/3] items-center justify-center bg-black/30">
+          {item.thumb ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={fileUrl(item.thumb)} alt="" loading="lazy" draggable={false} className="h-full w-full object-contain" />
+          ) : <Icon className="size-8 text-muted-foreground" />}
+        </span>
+        <span className="flex items-baseline justify-between gap-2 px-3 pt-2.5">
+          <span className="truncate text-sm font-medium">{item.title}</span>
+          <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{item.slot}</span>
+        </span>
+      </button>
+      <div className="space-y-2 px-3 pb-3 pt-1">{comment}{buttons}</div>
+    </article>
   );
 }
 
@@ -426,7 +426,7 @@ function ReviewDialog({
                       </span>
                       <span className="text-muted-foreground">{new Date(h.at).toLocaleString()}</span>
                     </div>
-                    {h.comment && <p className="mt-1">{h.comment}</p>}
+                    {h.comment && <p className="mt-1 whitespace-pre-line">{h.comment}</p>}
                   </li>
                 ))}
               </ol>

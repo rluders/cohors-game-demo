@@ -36,7 +36,8 @@ export interface Review {
   at: string;
 }
 
-const DB_PATH = path.join(process.cwd(), "data", "review.db");
+/** REVIEW_BOARD_DB points tests at a database of their own. */
+const DB_PATH = process.env.REVIEW_BOARD_DB ?? path.join(process.cwd(), "data", "review.db");
 
 let db: DatabaseSync | null = null;
 

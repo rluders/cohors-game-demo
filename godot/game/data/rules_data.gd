@@ -24,6 +24,22 @@ extends Resource
 @export var node_clearance: int
 @export var repair_health_per_second: int
 @export var repair_health_per_material: int
+@export var repair_search_radius: float
+
+@export_group("Fear")
+@export var fear_of_wounds: int
+@export var fear_of_loss: int
+@export var fear_of_fire: int
+@export var fear_radius: float
+@export var courage_per_comrade: int
+@export var courage_most: int
+@export var shaken_enter: int
+@export var shaken_exit: int
+@export var panic_enter: int
+@export var panic_exit: int
+@export var fear_delay: float
+@export var fear_recovery: int
+@export var panic_reach: float
 
 @export_group("Cover")
 @export var cover_damage_percent: int
@@ -43,6 +59,8 @@ extends Resource
 @export var rescue_health_percent: int
 @export var rescue_range: float
 @export var rescue_search_radius: float
+@export var drag_reach: float
+@export var drag_speed_percent: int
 
 @export_group("Memory")
 @export var memory_seconds: int

@@ -33,7 +33,7 @@ raw damage × matrix[damage type][armor class] ─▶ round half up ─▶ at le
 | Armor | Who wears it |
 |---|---|
 | Unarmored | Workers |
-| Light | Infantry, Marksman, both aircraft |
+| Light | Infantry, Marksman, both healers, both aircraft |
 | Medium | Warrior, Annihilator, Patrol Cutter |
 | Heavy | Heavy Tank, Colossus, War Barge |
 | Fortified | Every building |
@@ -48,9 +48,11 @@ Ground, Naval, Air and Structure. A weapon lists the layers it may hit. Three sy
 
 | Delivery | Behaviour |
 |---|---|
-| Instant | Damage in the tick of the shot. A tracer is presentation only. |
+| Instant | Damage in the tick of the shot. The bullets that fly are presentation only. |
 | Travelling | A projectile homes on its target and damages it on arrival. If the target dies first, the shot is lost. |
 | Arcing | As Travelling, on a high arc, over terrain. |
+
+**Decision:** guns fire bullets and shells. Neither faction has lasers or other energy guns. The Clans put Aether into blades and javelins.
 
 A blast hurts every enemy on the weapon's layers within its radius, falling linearly to zero at the edge. The distance counts to a unit's centre and to the nearest wall of a building.
 
@@ -74,6 +76,10 @@ Low walls stand where fights are expected ([Rift Basin](/docs/maps/rift-basin#la
 - Cover has a direction. A shot from the flank or from behind does full damage, and so does one from an aircraft or from right across the wall.
 - Blasts, indirect fire, abilities and melee ignore cover. Siege weapons and flanking are the answers to a defended wall.
 - Riflemen use it by themselves: idle or on an attack-move, one that has an enemy in range goes to the best free place behind a wall from which it can still fire: well covered first, then near. One soldier per metre. When the enemy comes around the wall, it looks for another place. Units that hold position, or were told to move or to attack a target, do as they were told.
+
+- A right click on a low wall sends the selected soldiers behind it, on the side they come from, each to a place of its own. Rings show the places while the pointer is on the wall. Who finds no place waits behind the others.
+- An idle soldier that is hit by someone it cannot shoot back at goes where fewer enemies can hit it: behind a wall, or out of range.
+- **Covering fire:** while a comrade within 12 m drags or helps somebody, soldiers that are idle, on hold or on an attack-move shoot first at the enemy who can hit that comrade.
 
 ### Cover rules (game data)
 
@@ -109,6 +115,36 @@ Shots keep people down even when they miss. Concentrated fire slows a charge, an
 
 What a shot adds and what a unit shrugs off are on the [stat page](/docs/game-design/units/unit-stat-baseline#body-and-weapon-delivery-game-data). All values are provisional.
 
+## Fear
+
+Soldiers and workers want to live. Vehicles, ships, aircraft and creatures do not know fear.
+
+- **What frightens:** a wound, by the share of the health it takes; staying under fire; a comrade who falls close by.
+- **What helps:** comrades close by who keep their nerve, and time without fire. What a unit shrugs off of suppression it also shrugs off of fear, so Warriors stand longest.
+- **Shaken:** a soldier with a gun who is idle or on an attack-move leaves the open for the nearest place where fewer enemies can hit it, and fights from there. On hold it stays.
+- **Panic:** the unit drops its order and runs from the enemies to a safe place. It does not shoot. An order given meanwhile is carried out once it has calmed down. Workers go back to their work.
+- **Retreat** is an order: the selected units run to the headquarters without stopping to fight.
+
+### Fear rules (game data)
+
+| Rule | Key | Value |
+|---|---|---:|
+| Fear of losing all health at once, in percent | `fear_of_wounds` | 90 |
+| Fear when a comrade falls close by, in percent | `fear_of_loss` | 25 |
+| Fear for each second under fire, in percent | `fear_of_fire` | 8 |
+| What is close by, in metres | `fear_radius` | 8 |
+| What each comrade close by takes off, in percent | `courage_per_comrade` | 8 |
+| The most that comrades take off, in percent | `courage_most` | 40 |
+| Shaken from, in percent | `shaken_enter` | 45 |
+| No longer shaken at, in percent | `shaken_exit` | 20 |
+| Panic from, in percent | `panic_enter` | 85 |
+| Panic ends at, in percent | `panic_exit` | 40 |
+| Seconds without a fright before fear fades | `fear_delay` | 2 |
+| How much fades each second, in percent | `fear_recovery` | 12 |
+| How far somebody in panic runs, in metres | `panic_reach` | 16 |
+
+All values are provisional.
+
 ## Downed soldiers
 
 A soldier without health falls and can still be saved. Whoever holds the ground after a fight keeps more of the army, so winning a place matters as much as trading well.
@@ -120,6 +156,7 @@ A soldier without health falls and can still be saved. Whoever holds the ground 
 - Without help the soldier dies when the time is up. The bar above the body shows how much is left.
 - Any soldier or worker of the same team can help: right-click the body. The time stops while someone helps, and the work goes on where it was left. More helpers are not faster.
 - Soldiers help by themselves when they are idle, or on an attack-move with no enemy to shoot at, and a comrade lies close by.
+- A [healer](/docs/game-design/units/unit-stat-baseline#healing-game-data) first drags the soldier out of the fire: out of reach of the enemies its team sees, or behind a ridge or low wall. It is slow meanwhile, and the time runs on. It treats on the spot when nobody threatens the place, nowhere near is better, or the time is too short.
 - The soldier gets up with part of the health, no orders, and the ability ready.
 
 ### Downed rules (game data)
@@ -131,6 +168,8 @@ A soldier without health falls and can still be saved. Whoever holds the ground 
 | Health of a rescued soldier, in percent | `rescue_health_percent` | 30 |
 | How close a helper must be, in metres | `rescue_range` | 1.5 |
 | How far soldiers go to help by themselves, in metres | `rescue_search_radius` | 8 |
+| How far a healer drags a comrade at most, in metres | `drag_reach` | 14 |
+| Speed of a healer who drags, in percent | `drag_speed_percent` | 55 |
 
 All values are provisional.
 

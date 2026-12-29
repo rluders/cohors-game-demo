@@ -1,0 +1,9 @@
+# TEX-01 alternative, local (Qwen-Image 2.1 Edit). image1 = one material swatch (refs/mat-NN.png).
+# Output: 1024x1024. derive_refs.seamless_tile() can still be applied afterwards to close any seam.
+# Reject when: the colour, roughness or wear differs from the swatch, objects or text appear.
+
+Turn image 1 into a seamless tileable texture of the same material, seen straight from above,
+flat even lighting with no shadows and no highlights from a light direction. Keep exactly the
+colour, surface pattern, roughness and amount of wear of image 1 at the same scale; repeat the
+pattern evenly so the left edge continues into the right edge and the top into the bottom. No
+objects, no perspective, no border, no text.

@@ -47,6 +47,13 @@ enum FirePolicy { DIRECT, CONTACT, INDIRECT }
 ## Suppression each shot adds to the target and to those near it, in percent.
 @export var suppression: int
 
+@export_group("Healing")
+## Health it gives to a comrade on foot; 0 for everyone but the healers.
+@export var heal_per_second: int
+@export var heal_range: float
+## How far it goes by itself to help.
+@export var heal_search_radius: float
+
 @export_group("Morale")
 ## Share of the suppression that the unit shrugs off, in percent; 100 is never under fire.
 @export var suppression_resistance: int
@@ -61,14 +68,22 @@ func can_hit(other: StringName) -> bool:
 	return TargetLayers.accepts(target_layers, TargetLayers.from_domain(other))
 
 
+func is_on_foot() -> bool:
+	return kind in [Kind.WORKER, Kind.SOLDIER]
+
+
 ## Only people on foot are low enough for the walls.
 func takes_cover() -> bool:
-	return kind in [Kind.WORKER, Kind.SOLDIER]
+	return is_on_foot()
 
 
 ## Direct shots are; blasts, indirect fire and blows are not.
 func is_stopped_by_cover() -> bool:
 	return fire_policy == FirePolicy.DIRECT and blast_radius == 0.0
+
+
+func is_healer() -> bool:
+	return heal_per_second > 0
 
 
 func is_repairable() -> bool:

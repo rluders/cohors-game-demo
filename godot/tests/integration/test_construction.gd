@@ -105,3 +105,18 @@ func test_repair_costs_materials_and_stops_at_full_health() -> void:
 	assert_int(farm.health.current_health).is_equal(farm.data.max_health)
 	assert_int(before - _world.ledger.amount(0, GameIds.MATERIALS)).is_equal(10)
 	assert_bool(worker.brain.is_idle()).is_true()
+
+
+func test_idle_workers_repair_vehicles_by_themselves_one_worker_each() -> void:
+	_fixture.clear_units()
+	var tank := _fixture.unit(&"heavy_tank", 0, Vector2(35.5, 96.5))
+	var farm := _fixture.building(&"farm", 0, Vector2(41, 101))
+	var workers: Array[GameUnit] = [_fixture.unit(&"engineer", 0, Vector2(31, 97)), _fixture.unit(&"engineer", 0, Vector2(31, 99))]
+	tank.health.apply_damage(60)
+	farm.health.apply_damage(60)
+	_fixture.run(1)
+	assert_int(workers.filter(func(w: GameUnit) -> bool: return w.brain.is_repairing(tank)).size()).is_equal(1)
+	assert_bool(workers.any(func(w: GameUnit) -> bool: return w.brain.is_repairing(farm))).is_true()
+	_fixture.run(14)
+	assert_int(tank.health.current_health).is_equal(tank.data.max_health)
+	assert_bool(workers.all(func(w: GameUnit) -> bool: return w.brain.is_idle())).is_true()

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="UnitData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/unit_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"bonemender"
+display_name = "Bonemender"
+asset_id = "O-CLN-UNIT-07"
+faction = &"clans"
+kind = 1
+domain = &"ground"
+cost_materials = 95
+cost_aether = 0
+production_seconds = 18.0
+supply = 1
+max_health = 150
+armor_class = &"Light"
+sight = 8
+speed = 4.3
+acceleration = 20.0
+radius = 0.5
+height = 2.1
+altitude = 0.0
+weapon_name = "Bone staff"
+damage_type = &"Melee"
+damage = 10
+target_layers = 1
+attack_range = 1.6
+cooldown = 1.4
+delivery = 0
+projectile_speed = 0.0
+blast_radius = 0.0
+fire_policy = 1
+acquisition_radius = 4.0
+leash = 4.0
+suppression = 0
+suppression_resistance = 25
+heal_per_second = 7
+heal_range = 2.0
+heal_search_radius = 9.0

@@ -1,0 +1,6 @@
+# Versions written by the asset factory (pipeline/): meshes, textures, .blend files
+/characters/*/factory/
+/vehicles/*/factory/
+/buildings/*/factory/
+# The animation library: downloaded clips may be used in the game, but not passed on as files
+/animations/

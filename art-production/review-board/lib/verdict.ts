@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ART } from "./paths";
 import { getDb, getItem, STATUSES, type Status } from "./db";
+import { tellFactory } from "./factory";
 
 const OWNER: Record<Status, string> = {
   to_review: "",
@@ -39,20 +40,33 @@ function syncToml(category: string, assetId: string, verdict: Status, comment: s
   fs.writeFileSync(file, lines.join("\n"));
 }
 
-/** Verdicts are the owner's alone: the UI sends actor "owner"; agents may only comment and submit. */
+export const CRITIC = "art-critic";
+
+/**
+ * The owner's verdict from the UI (actor "owner"), or one of the art critic (skill cohors-art-critique). The owner lets the
+ * critic decide on versions of the asset factory only. It signs with its own name and never changes a verdict of the owner.
+ */
 export function setVerdict(id: string, verdict: Status, comment: string, actor: string) {
-  if (actor !== "owner") throw new Error("only the owner gives verdicts; agents may comment or submit candidates");
+  if (actor !== "owner" && actor !== CRITIC) throw new Error("only the owner and the art critic give verdicts; agents may comment or submit candidates");
   if (!STATUSES.includes(verdict)) throw new Error(`unknown verdict ${verdict}`);
   const item = getItem(id);
   if (!item) throw new Error("item not found");
   if (verdict === "changes_requested" && !comment.trim()) throw new Error("say what needs to change");
   const db = getDb();
+  if (actor === CRITIC) {
+    if (!item.meta.factory_version) throw new Error("the art critic decides on factory versions only; comment on this item instead");
+    if (!comment.trim()) throw new Error("the art critic must say why");
+    const last = db.prepare("SELECT author FROM reviews WHERE item_id = ? AND verdict IN ('approved', 'changes_requested', 'rejected', 'to_review') ORDER BY id DESC LIMIT 1").get(id) as { author: string } | undefined;
+    if (item.status !== "to_review" && last?.author === "owner") throw new Error("the owner has decided on this version; comment instead");
+  }
   const now = new Date().toISOString();
   db.exec("BEGIN");
   db.prepare("UPDATE items SET status = ?, updated_at = ? WHERE id = ?").run(verdict, now, id);
-  db.prepare("INSERT INTO reviews (item_id, verdict, comment, author, at) VALUES (?, ?, ?, 'owner', ?)").run(id, verdict, comment.trim(), now);
+  db.prepare("INSERT INTO reviews (item_id, verdict, comment, author, at) VALUES (?, ?, ?, ?, ?)").run(id, verdict, comment.trim(), actor, now);
   db.exec("COMMIT");
-  if (item.kind === "model") syncToml(item.category, item.asset_id, verdict, comment.trim());
+  // Only the game-ready model stands for the whole asset. Models of single production stages do not.
+  if (actor === "owner" && item.kind === "model" && item.slot === "MOD-02") syncToml(item.category, item.asset_id, verdict, comment.trim());
+  if (item.meta.factory_version) tellFactory(id);
   return getItem(id);
 }
 

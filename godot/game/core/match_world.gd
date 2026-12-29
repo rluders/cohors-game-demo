@@ -36,6 +36,9 @@ var placement: PlacementWorld
 var ledger: TeamLedger
 var combat: CombatService
 var cover: CoverService
+var refuge: RefugeService
+var squads: SquadService
+var fear: FearService
 var suppression: SuppressionService
 var memory: MemoryService
 var harvest: HarvestService
@@ -79,11 +82,14 @@ func start(definition: BattlefieldMap, team_factions: Dictionary, ai_teams: Arra
 	placement = PlacementWorld.new(map)
 	ledger = TeamLedger.new(catalog.rules.supply_cap)
 	cover = CoverService.new(self)
+	refuge = RefugeService.new(self)
+	squads = SquadService.new(self)
 	combat_events.domain = &"combat"
 	combat_events.warn_without_listeners = false
 	abilities = AbilityService.new(self)
 	abilities.effect_changed.connect(func(unit: GameUnit, effect: EffectData) -> void: unit.show_effect(effect))
 	suppression = SuppressionService.new(self)
+	fear = FearService.new(self)
 	combat = CombatService.new()
 	combat.name = "Combat"
 	add_child(combat)
@@ -106,7 +112,7 @@ func _physics_process(_delta: float) -> void:
 		step()
 
 
-## One simulation tick. The order is part of the design: sight, suppression, orders, abilities, movement, combat, the
+## One simulation tick. The order is part of the design: sight, suppression, fear, orders, abilities, movement, combat, the
 ## fallen, work, objectives, result. Everything that has a clock is advanced from here, so a match plays the same at any frame rate.
 func step() -> void:
 	_tick += 1
@@ -116,6 +122,7 @@ func step() -> void:
 		for commander in commanders:
 			commander.tick()
 	suppression.tick(units)
+	fear.tick(units)
 	for unit in units.duplicate():
 		if unit.is_alive():
 			unit.brain.tick()
@@ -141,6 +148,8 @@ func spawn_unit(data: UnitData, team: int, at: Vector2) -> GameUnit:
 	ledger.population.add(unit.entity_id, team, 0, data.supply)
 	abilities.open(unit)
 	suppression.open(unit)
+	squads.open(unit)
+	fear.open(unit)
 	# Without an order it is idle, and an idle unit defends itself.
 	unit.brain.stop()
 	unit.died.connect(_on_unit_died)
@@ -288,6 +297,36 @@ func fallen_near(helper: GameUnit, reach: float) -> GameUnit:
 	return best
 
 
+## What a worker of `team` could repair within `reach` of `point`: the nearest vehicle on the ground, else the nearest
+## building. Nothing that another worker repairs already; null without one.
+func damaged_near(team: int, point: Vector2, reach: float) -> BaseEntity:
+	var candidates: Array[BaseEntity] = []
+	candidates.assign(units.filter(func(u: GameUnit) -> bool: return u.data.is_repairable() and u.data.domain == GameIds.GROUND))
+	candidates.append_array(buildings.filter(func(b: GameBuilding) -> bool: return b.is_completed))
+	var best: BaseEntity
+	var best_distance := INF
+	for entity in candidates:
+		if entity.team != team or not entity.is_alive() or entity.health.current_health >= entity.health.max_health:
+			continue
+		if best is GameUnit and entity is GameBuilding:
+			break
+		var distance := NavigationService.distance_to(entity.footprint(), point) if entity is GameBuilding else point.distance_to(entity.ground())
+		if distance <= reach and distance < best_distance and not units.any(func(u: GameUnit) -> bool: return u.brain.is_repairing(entity)):
+			best = entity
+			best_distance = distance
+	return best
+
+
+## The comrade on foot within `reach` with the smallest share of health left; null when all are well.
+func wounded_near(healer: GameUnit, reach: float) -> GameUnit:
+	var worst: GameUnit
+	for unit in units:
+		if unit != healer and unit.team == healer.team and unit.is_wounded() and unit.ground().distance_to(healer.ground()) <= reach \
+				and (worst == null or unit.health_share() < worst.health_share()):
+			worst = unit
+	return worst
+
+
 func _on_unit_downed(unit: GameUnit) -> void:
 	units.erase(unit)
 	fallen.append(unit)
@@ -304,6 +343,7 @@ func _on_unit_rescued(unit: GameUnit) -> void:
 	upgrades.catch_up(unit)
 	abilities.open(unit)
 	unit.brain.stop()
+	squads.rejoin(unit)
 	unit_rescued.emit(unit)
 
 
@@ -315,6 +355,8 @@ func _on_unit_died(unit: GameUnit) -> void:
 	cover.release(unit)
 	abilities.forget(unit)
 	suppression.forget(unit)
+	squads.forget(unit)
+	fear.forget(unit)
 	ledger.population.remove(unit.entity_id)
 	unit_died.emit(unit)
 	_remove(unit)

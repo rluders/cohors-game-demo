@@ -20,4 +20,4 @@ footprint = Vector2i(6, 6)
 sight = 9
 site = 0
 requires = &"command_center"
-produces = Array[StringName]([&"infantry", &"marksman"])
+produces = Array[StringName]([&"infantry", &"marksman", &"field_medic"])

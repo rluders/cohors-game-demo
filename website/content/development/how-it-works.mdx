@@ -128,6 +128,8 @@ Models work the same way: the approved model, else a preview, else a flat pictur
 
 **Code:** `game/entities/battle_effects.gd`, `game/entities/visual_registry.gd`
 
+Between two steps `UnitMotion` moves the model of a unit in every frame. It turns with inertia, a tank slower than a soldier. A flyer drifts while it hovers and leans into its turns, a ship rolls on the swell. Rules and shots never look at this: they use the position from the step.
+
 ## The computer player
 
 ![A complete Dominion base after seven minutes, built by the computer](/screenshots/ai-match.webp)
