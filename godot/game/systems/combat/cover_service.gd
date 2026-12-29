@@ -16,6 +16,8 @@ const SHELTER_WORTH := 10.0
 ## so it is asked for several places (Cohors issue in the capability map).
 const WALKABLE := &"on_foot"
 const CANDIDATES := 8
+## A click this close to a wall means the wall.
+const WALL_REACH := 0.6
 
 var _world: MatchWorld
 var _geometry := CoverBridge.new()
@@ -43,7 +45,7 @@ func _init(world: MatchWorld) -> void:
 
 ## The share of `target` that a shot from `shooter` can hit: 1 in the open, 0 behind a wall.
 func exposure(shooter: GameUnit, target: GameUnit) -> float:
-	return _exposure_at(shooter, target.ground(), target) if target.data.takes_cover() else 1.0
+	return exposure_at(shooter, target.ground(), target) if target.data.takes_cover() else 1.0
 
 
 ## What is left of `amount` after the cover of `target`.
@@ -73,13 +75,37 @@ func take_place(unit: GameUnit, enemy: GameUnit) -> Vector2:
 	return Vector2.INF
 
 
+## The low wall at `point`, or one within a step of it; an empty area without one.
+func wall_at(point: Vector2) -> Rect2i:
+	for wall in _walls:
+		if NavigationService.distance_to(wall, point) <= WALL_REACH:
+			return wall
+	return Rect2i()
+
+
+## The free places along `wall` on the side of `from`, the one nearest to `point` first: one soldier per metre.
+func places_behind(wall: Rect2i, from: Vector2, point: Vector2) -> Array[Vector2]:
+	var is_along_x := wall.size.x > wall.size.y
+	var centre := Vector2(wall.position) + Vector2(wall.size) / 2.0
+	var side := signf(from.y - centre.y if is_along_x else from.x - centre.x)
+	if side == 0.0:
+		side = 1.0
+	var found: Array[Vector2] = []
+	for i in (wall.size.x if is_along_x else wall.size.y):
+		var place := Vector2(wall.position.x + i + 0.5, centre.y + side) if is_along_x else Vector2(centre.x + side, wall.position.y + i + 0.5)
+		if _world.navigation.is_free(GameIds.GROUND, place):
+			found.append(place)
+	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(point) < b.distance_squared_to(point))
+	return found
+
+
 func release(unit: GameUnit) -> void:
 	_geometry.release(unit.entity_id)
 
 
 ## True when `unit` could stand at `place`, sheltered from `enemy`, and fire at it.
 func protects(place: Vector2, unit: GameUnit, enemy: GameUnit) -> bool:
-	if place.distance_to(enemy.ground()) > unit.weapon.attack_range or _exposure_at(enemy, place, unit) > SHELTERED:
+	if place.distance_to(enemy.ground()) > unit.weapon.attack_range or exposure_at(enemy, place, unit) > SHELTERED:
 		return false
 	if not _world.navigation.is_free(unit.data.domain, place):
 		return false
@@ -87,7 +113,8 @@ func protects(place: Vector2, unit: GameUnit, enemy: GameUnit) -> bool:
 	return line[0] == LINE_CLEAR
 
 
-func _exposure_at(shooter: GameUnit, at: Vector2, target: GameUnit) -> float:
+## The same if `target` stood at `at`.
+func exposure_at(shooter: GameUnit, at: Vector2, target: GameUnit) -> float:
 	var result := _geometry.query(shooter.ground(), _muzzle_of(shooter), at, DUCKED, target.data.radius)
 	return result["exposure"] if result["status"] == "ok" else 1.0
 

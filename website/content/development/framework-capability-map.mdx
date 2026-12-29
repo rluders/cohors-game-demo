@@ -12,7 +12,8 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 | Identity, teams | `EntityRegistry`, `BaseEntity`, `EntityId` | Unit and building classes |
 | Selection, groups | `SelectionManager`, selection box, control groups | No selection while a building is being placed |
 | Orders | `CommandManager`, validation, order policies | What each order means for a unit; hidden targets are refused |
-| Formations | `FormationLayout`, slot assignment | Spacing |
+| Formations | `FormationLayout`, slot assignment | Which shapes there are, a row for each role, the speed of the group |
+| Squads | `SquadRegistryBridge`: membership, one squad for each soldier | Who may join, selecting together, coming back after a rescue, when a squad ends |
 | Movement | `MovementSystem`, profiles, domains | Three grids built from the map |
 | Vision | `VisionManager`, fog, minimap, reveals for some time | Map size, ridges and their heights, a picture of the map |
 | Memory | `TeamMemoryBridge`: sightings, danger map, marks on the minimap | How long, what counts as danger, what the AI makes of it |
@@ -37,8 +38,10 @@ Checked against the source of the [pinned commit](/docs/development/cohors-depen
 
 | Capability | Waits for |
 |---|---|
-| Simulation-only entities, MultiMesh presentation | A need for several hundred units |
-| Squads, logistics graph, containers | Nothing in this slice |
+| Simulation-only entities, MultiMesh presentation | A measurement with thousands of units ([#53](https://github.com/rluders/cohors-game-demo/issues/53)) |
+| Containers | Garrisons ([#52](https://github.com/rluders/cohors-game-demo/issues/52)) |
+| Logistics graph | Nothing: workers carry resources to the headquarters themselves |
+| Attributes for more than speed | Nothing: damage and protection come from the effects and the damage table |
 
 ## Not provided, by design
 
@@ -48,6 +51,10 @@ AI opponent, HUD, audio, menus and match setup are the game's work.
 
 | What we saw | What the game does instead | Where | Cohors issue |
 |---|---|---|---|
+| Movement has no turn rate: `facing_smoothing_ticks` averages directions, so a tank turns as fast as a soldier | Turns the model with its own top speed and inertia; the unit itself still turns at once | `unit_motion.gd` | [#544](https://github.com/rluders/cohors/issues/544) |
+| A unit that stands and shoots keeps its last walking direction; nothing turns it to its target | Turns the model to the target after each attack | `game_unit.gd` | [#545](https://github.com/rluders/cohors/issues/545) |
+| `DamageableComponent` gives health back only through `repair()`, with one flag for who may be repaired; it does not tell a machine from a person, or who gave the health | Allows it for everyone on foot, and keeps the difference between healing and repair in the orders | `game_unit.gd`, `unit_brain.gd` | Not reported yet |
+| `FormationAssignment` assigns places by distance only; a slot cannot ask for a role | Plans each role as a row of its own | `group_formation.gd` | Not reported yet |
 | The search for an exit does not say for which unit | Searches again when it knows the unit | `production_service.gd` | [#504](https://github.com/rluders/cohors/issues/504) |
 | The search for cover does not see buildings | Asks for several places and takes the first free one | `cover_service.gd` | [#517](https://github.com/rluders/cohors/issues/517) |
 | The console opens with a key that is not the same on every keyboard layout | Uses F3 | `match_console.gd` | [#505](https://github.com/rluders/cohors/issues/505) |

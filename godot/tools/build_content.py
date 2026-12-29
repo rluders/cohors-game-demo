@@ -102,12 +102,14 @@ def float_of(cell: str) -> float:
 
 
 def units() -> dict:
-    stats, bodies = tables("units/unit-stat-baseline.mdx")
+    stats, bodies, healing = tables("units/unit-stat-baseline.mdx")
     body_of = {code(row["ID"]): row for row in bodies}
+    heals = {code(row["ID"]): row for row in healing}
     files = {}
     for row in stats:
         key = code(row["ID"])
         body = body_of.pop(key)
+        heal = heals.pop(key, {"Health per second": "0", "Reach": "0", "Search radius": "0"})
         materials, aether = row["Cost M/A"].split("/")
         files[f"units/{key}.tres"] = resource("UnitData", "res://game/data/unit_data.gd", {
             "id": Name(key), "display_name": row["Unit"], "asset_id": row["Asset"],
@@ -126,11 +128,13 @@ def units() -> dict:
             "blast_radius": float_of(body["Blast radius"]), "fire_policy": POLICIES.index(body["Line of sight"]),
             "acquisition_radius": float_of(body["Acquisition"]), "leash": float_of(body["Leash"]),
             "suppression": number(body["Suppression"]), "suppression_resistance": number(body["Resistance"]),
+            "heal_per_second": number(heal["Health per second"]), "heal_range": float_of(heal["Reach"]),
+            "heal_search_radius": float_of(heal["Search radius"]),
         })
         node = "".join(part.capitalize() for part in key.split("_"))
         files[f"units/{key}.tscn"] = scene(node, "res://game/entities/game_unit.gd", f"res://content/units/{key}.tres")
-    if body_of:
-        sys.exit(f"units without stats: {', '.join(body_of)}")
+    if body_of or heals:
+        sys.exit(f"units without stats: {', '.join([*body_of, *heals])}")
     return files
 
 
@@ -259,7 +263,8 @@ def cost(cell: str) -> str:
 
 def pages() -> dict:
     """Unit and building pages with an up-to-date stats block."""
-    stats, bodies = tables("units/unit-stat-baseline.mdx")
+    stats, bodies, healing = tables("units/unit-stat-baseline.mdx")
+    heals = {row["ID"]: row for row in healing}
     (counters,) = tables("units/unit-stat-baseline.mdx", "Counters")
     (houses,) = tables("buildings/building-stat-baseline.mdx")
     body_of = {row["ID"]: row for row in bodies}
@@ -280,6 +285,8 @@ def pages() -> dict:
                    "Cooldown": f"{row['Cooldown']} s", "Targets": row["Targets"], "Line of sight": body["Line of sight"],
                    "Blast radius": "–" if body["Blast radius"] == "0" else f"{body['Blast radius']} m",
                    "Suppression": "–" if body["Suppression"] == "0" else f"{body['Suppression']} %"}),
+            *([table({"Heals": f"{heals[row['ID']]['Health per second']} per second", "Reach": f"{heals[row['ID']]['Reach']} m",
+                      "Looks for wounded within": f"{heals[row['ID']]['Search radius']} m"})] if row["ID"] in heals else []),
             f"**Strong against:** {counter['Strong against'].replace('—', 'nothing')}  \n"
             f"**Countered by:** {counter['Countered by']}",
             "Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), "

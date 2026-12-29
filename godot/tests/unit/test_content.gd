@@ -16,7 +16,7 @@ func test_every_faction_can_reach_every_unit_without_the_rift_site() -> void:
 			assert_bool(reachable.has(data.id)).override_failure_message("%s is unreachable" % data.id).is_true()
 			for unit in data.produces:
 				produced[unit] = true
-		assert_int(produced.size()).is_equal(6)
+		assert_int(produced.size()).is_equal(7)
 
 
 func test_every_scene_loads() -> void:

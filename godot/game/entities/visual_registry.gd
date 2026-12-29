@@ -109,9 +109,15 @@ static func preload_paths(catalog: ContentCatalog) -> PackedStringArray:
 	return PackedStringArray(Array(paths).filter(func(path: String) -> bool: return not path.is_empty()))
 
 
+static func _model(asset_id: String) -> Node3D:
+	var model: Node3D = load(model_path(asset_id)).instantiate()
+	AssetLook.dress(model, asset_id)
+	return model
+
+
 static func unit(data: UnitData) -> Node3D:
 	if has_model(data.asset_id):
-		return load(model_path(data.asset_id)).instantiate()
+		return _model(data.asset_id)
 	var root := Node3D.new()
 	var picture_path := find("sprites/%s.webp" % data.asset_id.to_lower())
 	if not picture_path.is_empty():
@@ -146,7 +152,7 @@ static func unit_height(data: UnitData) -> float:
 
 static func building(data: BuildingData) -> Node3D:
 	if has_model(data.asset_id):
-		return load(model_path(data.asset_id)).instantiate()
+		return _model(data.asset_id)
 	var root := Node3D.new()
 	var color: Color = FACTION_COLORS[data.faction]
 	var size := Vector3(data.footprint.x, 0, data.footprint.y)

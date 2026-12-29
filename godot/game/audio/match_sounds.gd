@@ -69,6 +69,8 @@ func _watch(unit: GameUnit) -> void:
 		weapon.projectile_launched.connect(func(_id: int) -> void: _play(_shot_of(unit), unit.global_position))
 	elif weapon != null:
 		weapon.attack_performed.connect(func(_target: Node, _applied: int) -> void: _play(_shot_of(unit), unit.global_position))
+	if unit.data.is_healer():
+		unit.healed.connect(func(_patient: GameUnit, _amount: int) -> void: _play(&"heal", unit.global_position))
 
 
 static func _shot_of(unit: GameUnit) -> StringName:

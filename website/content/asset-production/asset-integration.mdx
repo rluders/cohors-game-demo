@@ -16,7 +16,7 @@ Gameplay never waits for art. Every unit and building has a generated greybox of
 
 ## Previews
 
-`python3 tools/preview_assets.py` copies unapproved models into `godot/assets/preview/`, to judge them at game scale and camera before they are approved. The folder is ignored by Git. For every asset the game takes the first that exists:
+`python3 tools/preview_assets.py` copies unapproved models into `godot/assets/preview/`, to judge them at game scale and camera before they are approved. The folder is ignored by Git. An export of the asset factory comes before the older pipelines, unless it was refused or is out of date. For every asset the game takes the first that exists:
 
 1. the approved asset in `godot/assets/`
 2. the preview
@@ -36,15 +36,30 @@ Gameplay never waits for art. Every unit and building has a generated greybox of
 | Axes | Front faces +Z in Godot, which is -Y in Blender. No corrective rotation |
 | Pivot | On the ground, at the centre |
 | Ground pad | Up to 5 cm thick |
-| Materials | One per kit asset: base colour, ORM, emission |
+| Materials | One per part: base colour, ORM, normal. In the game every model gets the [shared shader](#shared-look) |
+| Clips | `idle`, `move`, `run`, `attack`, `hit`, `death`. `UnitAnimator` plays them; a missing clip is left out, and a model without clips bobs as it walks |
 | Collision | None in the file. Footprint and pick shape come from the game data |
 | Levels of detail | Generated on import |
+
+## Shared look
+
+`AssetLook` gives every unit and building the same shader, `game/entities/asset.gdshader`. It uses the textures of the model and adds what all models share:
+
+| Part | Effect |
+|---|---|
+| Lamps | Found by their pure colour: cyan breathes on Dominion models, amber flickers like fire on Clans models. No emission map is needed |
+| Creases | The baked occlusion also darkens direct light, so forms stay readable from above |
+| Edge light | A thin, cool rim separates a model from the ground |
+| Dust | The colour of the ground rises over feet, tracks and foundations |
+| Tone | One value per asset evens out models that came out too dark or too bright |
+
+Smoke, flames, steam and sparks are never modelled. They are particles (`AssetEffect`), placed per asset in `AssetLook.LOOKS`. `.claude/skills/cohors-asset-look/scripts/lineup.py` renders all models side by side in the light of the match and names those that differ from their faction in size, brightness or colour.
 
 ## Not connected yet
 
 | Need | Plan |
 |---|---|
-| Animations | People only bob as they walk. Clips `idle`, `move`, `attack`, `work`, `death`; an animation driver reads the unit's state |
+| Work clip | Builders have no `work` clip yet |
 | Team colour | Mask in a texture channel, mixed in a shared shader |
 | Construction stages | A height cut driven by progress, instead of the greybox scale |
 | Muzzle and hit points | Empty nodes `muzzle` and `hit` in the model |

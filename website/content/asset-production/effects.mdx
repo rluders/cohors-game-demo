@@ -7,7 +7,7 @@ Effects explain what happened; they never decide it. Order markers, ability shap
 
 ## Where effects come from
 
-1. **Cohors.** `CombatFx3D` draws muzzle flashes, tracers and smoke on damaged entities.
+1. **Cohors.** `CombatFx3D` draws muzzle flashes and smoke on damaged entities, and starts the bullets. The game gives it their look (`bullet_streak.gd`): short streaks that fly to the target, three for a burst of the Infantry, never a line from one end to the other. Cannon shots are shells with a burning base (`shell.gd`).
 2. **A free asset.** Look in the Godot Asset Store first; [Store Assets](/docs/asset-production/store-assets) has the rules and what was evaluated.
 3. **Our own.** Write the brief, then make or request it.
 
@@ -25,6 +25,7 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | VFX-WND-01 | Wind over the basin | In the game |
 | VFX-ABL-01 | Abilities with a target | In the game |
 | VFX-IMP-01 | Impacts | In the game |
+| VFX-AST-01 | Smoke, fire and steam of models | In the game |
 
 ### VFX-EXP-01 — Explosion
 
@@ -118,3 +119,13 @@ Packs that may not be redistributed are installed with `python3 tools/sync_vfx.p
 | Limits | 128 at once, in one draw call. Not drawn where the player has no sight. A shot that misses raises a little dust |
 | Source | Our own shader, `game/entities/impact.gdshader`, without textures |
 | Accept when | The seven are told apart by shape alone, without their colour |
+
+### VFX-AST-01 — Smoke, fire and steam of models
+
+| Topic | Content |
+|---|---|
+| Shows | That a place is alive: a chimney smokes, a brazier burns, an engine runs |
+| Kinds | `smoke`, `steam`, `fire`, `embers`, `exhaust` |
+| Rule | Quieter than VFX-FIR-01, so that a building in danger still stands out |
+| Source | Our own, `game/entities/asset_effect.gd`, GPU particles with `assets/vfx/smoke.png` |
+| Where | `AssetLook.LOOKS`: kind, position and width of the opening |

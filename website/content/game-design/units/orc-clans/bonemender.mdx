@@ -1,0 +1,57 @@
+---
+title: Bonemender
+description: Healer who walks behind the warriors.
+---
+
+![Bonemender](/assets/previews/o-cln-unit-07/hero01.webp)
+
+[Orc Clans](/docs/game-design/factions/orc-clans) · [Ground](/docs/game-design/systems/movement-domains) · O-CLN-UNIT-07
+
+The Bonemender walks behind the Warriors, mends their wounds with glowing brews and pulls the fallen up again. It is tougher than its Dominion counterpart and heals faster, but has to come closer.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 150 | Light | 4.3 m/s | 8 m | 1 | 95 Materials | 18 s | [War Forge](/docs/game-design/buildings/orc-clans/war-forge) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius | Suppression |
+|---|---|---|---|---|---|---|---|
+| Bone staff | 10 Melee | 1.6 m | 1.4 s | Ground | Contact | – | – |
+
+| Heals | Reach | Looks for wounded within |
+|---|---|---|
+| 7 per second | 2.0 m | 9 m |
+
+**Strong against:** Slow fights, suppression, downed comrades  
+**Countered by:** Blasts, anything that reaches it; it can hardly defend itself
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Healing
+
+It works by itself: idle or on an attack move it goes to downed comrades first, then to whoever has the smallest share of health left. On *hold* it treats only those beside it. A right-click on a wounded comrade makes it stay with that one. The rules are in the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline#healing-game-data).
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/orc-clans#visual-rules) apply as well.
+
+**Silhouette:** a hooded orc with a tall staff that ends in a hook and a lantern, and a big jar on the back.
+
+**Forms and materials:** leather apron, dark red cloth, one bone shoulder plate, bandages, amber flasks and a glowing clay jar.
+
+**Animation:** leaning walk with the staff, a slow gesture with the staff while healing, a short blow with it in defence.
+
+The reference art was made on the maintainer's computer with Qwen-Image 2.1 from the approved picture of the Warrior. It waits for approval.
+
+## Generation prompt
+
+### O-CLN-UNIT-07 — Bonemender [!toc]
+
+```text
+Production concept sheet for an Orc Clan bonemender, a lean orc healer. Leather apron and straps, one bone shoulder plate, dark red hood with small horns, necklace of bones, belts with small glowing amber flasks and rolled bandages, big clay jar with a glowing amber opening on the back, tall wooden staff with a bone hook and a small amber lantern. Scale: about 2.1 m tall, staff about 2.2 m.
+```

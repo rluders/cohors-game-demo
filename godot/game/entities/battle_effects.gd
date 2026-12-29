@@ -17,6 +17,10 @@ const BLOOD_SCALE := 1.7
 const SLAM_COLOR := Color("ff8a3c")
 const SLAM_SECONDS := 0.6
 const VOLLEY_SHOTS := 12
+const BURST_ROUNDS := 3
+const BURST_INTERVAL := 0.07
+## Who suppresses at least this much with a shot carries an automatic rifle, in percent.
+const BURST_SUPPRESSION := 5.0
 const VOLLEY_INTERVAL := 0.05
 
 var _world: MatchWorld
@@ -32,6 +36,8 @@ func setup(world: MatchWorld) -> void:
 	_combat.vision = world.vision
 	_combat.effect_scale = EFFECT_SCALE
 	_combat.impact_scene = _nothing()
+	_combat.tracer_scene = BulletStreak.scene()
+	_combat.durations[CombatFxCore.Kind.TRACER] = BulletStreak.LONGEST
 	add_child(_combat)
 	add_child(_impacts)
 	world.combat_events.subscribe(_on_combat_event)
@@ -54,6 +60,23 @@ func setup(world: MatchWorld) -> void:
 func _watch(unit: GameUnit) -> void:
 	if _has_tracer(unit):
 		_combat.watch(unit.weapon)
+		if _is_automatic(unit.data):
+			unit.weapon.attack_performed.connect(func(target: Node, _applied: int) -> void: _finish_burst(unit, target))
+
+
+# Riflemen fire bursts. The first round is the one of CombatFx3D.
+func _is_automatic(data: UnitData) -> bool:
+	return data.is_on_foot() and data.damage_type == &"Kinetic" and data.fire_policy == UnitData.FirePolicy.DIRECT and data.suppression >= BURST_SUPPRESSION
+
+
+func _finish_burst(unit: GameUnit, target: Node) -> void:
+	if not target is Node3D or not EffectPacks.is_drawing():
+		return
+	var at := _position_of(target)
+	for i in range(1, BURST_ROUNDS):
+		get_tree().create_timer(i * BURST_INTERVAL).timeout.connect(func() -> void:
+			if is_instance_valid(unit) and unit.is_alive() and _is_seen(unit.global_position):
+				_shoot(unit, at + Vector3(randf_range(-0.3, 0.3), randf_range(-0.2, 0.3), randf_range(-0.3, 0.3))))
 
 
 # A blow has no tracer.

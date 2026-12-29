@@ -79,6 +79,17 @@ func multiply_speed(unit: GameUnit, by: float) -> void:
 	assert(added.size() == 1, _attributes.get_last_error())
 
 
+## Multiplies the speed of a unit until end_slow_down() gets the number that this returns.
+func slow_down(unit: GameUnit, to: float) -> int:
+	var added := _attributes.add_modifier_batch([unit.entity_id], _attributes.get_attribute_id(SPEED), MULTIPLY, to, unit.entity_id, SOURCE_ENTITY, 0, -1)
+	assert(added.size() == 1, _attributes.get_last_error())
+	return added[0]
+
+
+func end_slow_down(number: int) -> void:
+	_attributes.remove_modifier_batch([number])
+
+
 ## What the ability of `unit` costs its team now. A discount rounds up.
 func cost_of(unit: GameUnit) -> Dictionary:
 	return _price(unit.team, of(unit).cost_aether)

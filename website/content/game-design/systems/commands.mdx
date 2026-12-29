@@ -14,6 +14,7 @@ One button means "do the obvious thing with that". What is obvious depends on wh
 | Target | Worker | Combat unit | Production building |
 |---|---|---|---|
 | Ground | Move | Move | Set rally point |
+| Low wall | Move beside it | Take cover behind it | Set rally point |
 | Resource node | Gather | Move beside it | Rally: new workers gather |
 | Own unfinished building | Build | Move beside it | Rally beside it |
 | Own damaged building or vehicle | Repair | Move beside it | Rally beside it |
@@ -27,6 +28,7 @@ One button means "do the obvious thing with that". What is obvious depends on wh
 | Attack-move | Goes to the point, stops to fight what it acquires | It arrives and nothing is left to fight |
 | Hold position | Fires from where it stands, never moves | Another order |
 | Stop | Drops the current order and the queue | At once |
+| Retreat | Runs to the headquarters, each as fast as it can, without fighting | It arrives |
 
 How orders interact with target acquisition is in [Combat](/docs/game-design/systems/combat-model#combat-orders).
 
@@ -39,9 +41,20 @@ How orders interact with target acquisition is in [Combat](/docs/game-design/sys
 ## Groups
 
 - A group that is ordered to a point spreads into formation slots, so units do not fight for the same spot. Slots are assigned in a repeatable order.
-- Units move at their own speed. **Decision:** no speed matching in this slice; keeping an army together is part of the skill.
+- The player chooses the shape for all groups: line, column, wedge or ring. It faces the way the group walks.
+- Each role has its row: large vehicles and creatures in front, then soldiers, then those with a range of 9 m or more, and healers and workers last. In a ring, healers and workers stand inside.
+- A group walks at the speed of its slowest member. A unit that meets an enemy on an attack-move, or is hit, goes at its own speed from then on.
 - Ten control groups can be saved and recalled. Dead members leave their group. Saved groups are shown above the minimap with their size and health; a click recalls one, a double click also goes there.
-- Persistent squads are out of scope. Selection plus formation covers the need.
+
+## Squads
+
+Two to twelve soldiers can form a squad. Workers cannot join, and each soldier belongs to one squad at most.
+
+- Selecting one member selects all. With Alt held, only the one that was clicked.
+- Orders work as for any group, in the chosen formation.
+- A soldier who goes down stays in the squad. Once helped up, the soldier follows the order of the others, or goes back to them.
+- A squad with one soldier left is dissolved.
+- Squads are shown with the saved groups, with their size and health; a click selects one.
 
 ## Refused orders
 

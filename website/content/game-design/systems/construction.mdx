@@ -17,6 +17,7 @@ description: Placement, builder work, cancellation, destruction and repair.
 | Distance from resource nodes | `node_clearance` | 3 | Metres; protects harvest routes |
 | Repair speed | `repair_health_per_second` | 12 | One worker, no stacking |
 | Repair price | `repair_health_per_material` | 8 | Health restored for each Material |
+| Reach of idle workers | `repair_search_radius` | 10 | Metres; how far a worker goes to repair by itself |
 
 ## Placement
 
@@ -53,6 +54,8 @@ Ghost ──confirm, pay──▶ Placed ──first work──▶ Under constru
 ## Repair
 
 Both workers can repair. Ordering a worker onto a damaged friendly building or vehicle repairs it until it is full, the worker is given another order, or Materials run out. Vehicles are Heavy Tank, Cutter, Interceptor, Colossus and War Barge; the Storm Roc and infantry are alive and cannot be repaired. Workers reach ships and aircraft only when these are within interaction distance, so naval repair happens at the shore.
+
+An idle worker repairs by itself what is damaged close by: ground vehicles first, then buildings, one worker each, while there are Materials.
 
 ## Acceptance criteria
 

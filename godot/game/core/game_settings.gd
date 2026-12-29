@@ -17,7 +17,7 @@ const CHOICES := {
 const DEFAULTS := {&"opponent": AiLevel.NORMAL, &"volume": 80, &"interface_volume": 80, &"interface_scale": 100, &"scroll_speed": 100, &"edge_scrolling": true, &"fullscreen": false}
 ## The actions whose key can be changed, in the order of the screen.
 const KEY_ACTIONS := {
-	&"attack_move": "Attack-move", &"stop_units": "Stop", &"hold_position": "Hold position", &"queue_order": "Queue orders",
+	&"attack_move": "Attack-move", &"stop_units": "Stop", &"hold_position": "Hold position", &"next_formation": "Next formation", &"form_squad": "Form or dissolve a squad", &"retreat": "Retreat", &"queue_order": "Queue orders",
 	&"focus_headquarters": "Go to headquarters", &"card_1": "Command 1", &"card_2": "Command 2", &"card_3": "Command 3",
 	&"card_4": "Command 4", &"card_5": "Command 5", &"card_6": "Command 6",
 }
@@ -115,7 +115,8 @@ func _commit() -> void:
 
 func _apply() -> void:
 	get_tree().root.content_scale_factor = _values[&"interface_scale"] / 100.0
-	if DisplayServer.get_name() != "headless":
+	# A tool that runs the game with --script chooses its own window.
+	if DisplayServer.get_name() != "headless" and get_tree().get_script() == null:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if _values[&"fullscreen"] else DisplayServer.WINDOW_MODE_WINDOWED
 		var is_full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		if is_full != _values[&"fullscreen"]:

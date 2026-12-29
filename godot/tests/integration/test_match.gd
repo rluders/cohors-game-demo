@@ -58,7 +58,8 @@ func test_orders_queue_and_attack_move_engages() -> void:
 	var enemy := fixture.unit(&"builder", 1, Vector2(76, 94))
 	enemy.weapon.damage = 0
 	fixture.run(20)
-	assert_bool(enemy.is_alive()).is_false()
+	# Hurt badly, a worker runs for its life, so it does not have to be dead.
+	assert_int(enemy.health.current_health).is_less(enemy.health.max_health / 2)
 	assert_float(unit.ground().distance_to(Vector2(76, 90))).is_less(2.0)
 
 

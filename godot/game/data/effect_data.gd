@@ -14,4 +14,4 @@ extends Resource
 
 
 func is_boost() -> bool:
-	return speed > 1.0
+	return speed > 1.0 and attack_cooldown <= 1.0

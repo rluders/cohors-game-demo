@@ -6,6 +6,7 @@ extends Node3D
 
 const SECONDS := 0.7
 const HEIGHT := 0.12
+const REFRESH_SECONDS := 0.08
 const MOVE_COLOR := Color("e8dcc2")
 const ATTACK_COLOR := Color("ff5a45")
 const RALLY_COLOR := Color("35d6ee")
@@ -20,6 +21,11 @@ var _area := MeshInstance3D.new()
 
 ## Shows a circle of this size at the mouse, for an ability that hits an area; 0 for none.
 var aim_radius := 0.0
+## Asked where the selected soldiers would go while the mouse is on a low wall.
+var commands: GroupCommands
+
+var _places: Array[MeshInstance3D] = []
+var _refresh_left := 0.0
 
 
 func setup(world: MatchWorld, selection: SelectionManager, orders: EventChannel) -> void:
@@ -45,8 +51,12 @@ func setup(world: MatchWorld, selection: SelectionManager, orders: EventChannel)
 		add_child(part)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_show_area()
+	_refresh_left -= delta
+	if _refresh_left <= 0.0:
+		_refresh_left = REFRESH_SECONDS
+		_show_places()
 	var building := _rallying_building()
 	_rally.visible = building != null
 	_line.visible = building != null
@@ -69,6 +79,31 @@ func _show_area() -> void:
 	if at != null:
 		_area.position = Vector3(at.x, HEIGHT, at.z)
 		_area.scale = Vector3(aim_radius, 1.0, aim_radius)
+
+
+# The places in cover that an order to the wall under the mouse would give.
+func _show_places() -> void:
+	var places: Array = []
+	if commands != null and get_viewport().gui_get_hovered_control() == null:
+		var at: Variant = Picking.for_viewport(get_viewport()).screen_to_world(get_viewport().get_mouse_position())
+		if at != null and _world.cover.wall_at(Vector2(at.x, at.z)).has_area():
+			var group: Array[GameUnit] = []
+			for id in _selection.get_selected_ids():
+				var unit := _world.registry.resolve(id) as GameUnit
+				if unit != null and unit.is_alive() and unit.team == GameIds.PLAYER and unit.data.takes_cover():
+					group.append(unit)
+			places = commands.places_of(group, Vector2(at.x, at.z)).values()
+	while _places.size() < places.size():
+		var marker := MeshInstance3D.new()
+		marker.mesh = _ring(RALLY_COLOR)
+		marker.scale = Vector3.ONE * 0.6
+		marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(marker)
+		_places.append(marker)
+	for i in _places.size():
+		_places[i].visible = i < places.size()
+		if i < places.size():
+			_places[i].position = Vector3(places[i].x, HEIGHT, places[i].y)
 
 
 func _rallying_building() -> GameBuilding:

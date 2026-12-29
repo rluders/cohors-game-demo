@@ -3,6 +3,13 @@ extends RefCounted
 ## The opponent (GDD: AI Opponent). Its level sets how often it thinks. It uses the same services and orders as the player,
 ## and knows only what its team sees and remembers (MemoryService) plus the map itself (start positions, nodes, the Rift Site).
 
+const SQUAD_SIZE := 6
+## The AI repairs only with this many workers, and this much Materials in stock.
+const WORKERS_TO_SPARE := 4
+const REPAIR_RESERVE := 60
+## An attack with less than this share left turns back, to this far in front of the headquarters.
+const LOST_SHARE := 0.4
+const HOME_GUARD := 12.0
 const AETHER_WORKERS := 2
 ## Enough Aether in store: its workers go back to Materials.
 const AETHER_RESERVE := 200
@@ -23,6 +30,8 @@ const RALLY_DISTANCE := 14.0
 ## One Aether is worth this many Materials: it is the scarcer of the two.
 const AETHER_WORTH := 2
 const LARGEST_PRODUCER_COUNT := 3
+## It trains one healer for this many soldiers.
+const PEOPLE_PER_HEALER := 5
 ## Research starts at this army size.
 const RESEARCH_ARMY := 6
 ## An ability with an area waits for this many enemies in it.
@@ -46,6 +55,8 @@ var _level: AiLevel
 var _fleet: AiFleet
 var _attack_size: int
 var _attackers: Array[GameUnit] = []
+# How many the last attack started with.
+var _attack_strength := 0
 # The attackers wait for each other at the Rift Site until this tick; 0 once they are on their way.
 var _gather_until := 0
 var _scout: GameUnit
@@ -67,6 +78,7 @@ func tick() -> void:
 	if _ticks % _level.think_ticks != 0 or _world.headquarters_of(_team) == null:
 		return
 	var workers := _own_units(true)
+	_run_repairs(workers)
 	_run_economy(workers)
 	_run_construction(workers)
 	if _level.is_skilled:
@@ -78,6 +90,20 @@ func tick() -> void:
 	_fleet.think(_ticks)
 	if _level.is_skilled:
 		_run_abilities()
+
+
+# One worker at a time repairs what is damaged at the base; the others go on gathering.
+func _run_repairs(workers: Array[GameUnit]) -> void:
+	if workers.size() < WORKERS_TO_SPARE or _world.ledger.amount(_team, GameIds.MATERIALS) < REPAIR_RESERVE \
+			or workers.any(func(w: GameUnit) -> bool: return w.brain.order != null and w.brain.order.type == UnitOrder.Type.REPAIR):
+		return
+	var home := _world.headquarters_of(_team).ground()
+	var damaged := _world.damaged_near(_team, home, DEFENSE_RADIUS)
+	if damaged == null or _visible_enemy_near(damaged.ground() if damaged is GameUnit else damaged.footprint().get_center(), DEFENSE_RADIUS / 2.0) != null:
+		return
+	var free := workers.filter(func(w: GameUnit) -> bool: return w.brain.order == null or w.brain.order.type == UnitOrder.Type.GATHER)
+	if not free.is_empty():
+		free[0].brain.give(UnitOrder.on_target(UnitOrder.Type.REPAIR, damaged))
 
 
 func _run_economy(workers: Array[GameUnit]) -> void:
@@ -238,10 +264,11 @@ func _run_army() -> void:
 	var reserves := army.filter(func(u: GameUnit) -> bool: return u.brain.is_idle() and not _attackers.has(u))
 	if reserves.size() >= _attack_size:
 		_attackers.append_array(reserves)
+		_attack_strength = _attackers.size()
 		_attack_size = mini(_attack_size + 2, _level.largest_attack)
 		_gather_until = _ticks + GATHER_SECONDS * GameIds.TICKS_PER_SECOND
-		for unit in _attackers:
-			_advance(unit, _world.map.rift_site)
+		_form_squads(reserves)
+		_advance_together(_attackers, _world.map.rift_site)
 	_lead_attack()
 	if _world.rift_site.holder() != _team and reserves.size() >= RIFT_GROUP:
 		for unit: GameUnit in reserves:
@@ -251,15 +278,20 @@ func _run_army() -> void:
 
 # The fast ones wait for the slow ones at the Rift Site, so that an attack arrives as one.
 func _lead_attack() -> void:
+	if _level.is_skilled and _attackers.size() < _attack_strength * LOST_SHARE:
+		# The fight is lost: save who is left, for the next attack.
+		for unit in _attackers:
+			unit.brain.give(UnitOrder.to_point(UnitOrder.Type.MOVE, _world.map.starts[_team].move_toward(_world.map.rift_site, HOME_GUARD)))
+		_attackers.clear()
+		_attack_strength = 0
+		return
 	var has_left := _gather_until == 0
 	if not has_left:
 		var there := _attackers.filter(func(u: GameUnit) -> bool: return u.ground().distance_to(_world.map.rift_site) <= GATHER_RADIUS)
 		if _ticks < _gather_until and there.size() < _attackers.size() * GATHERED_SHARE:
 			return
 		_gather_until = 0
-	for unit in _attackers:
-		if not has_left or unit.brain.is_idle():
-			_advance(unit, _world.map.starts[_enemy()])
+	_advance_together(_attackers.filter(func(u: GameUnit) -> bool: return not has_left or u.brain.is_idle()), _world.map.starts[_enemy()])
 
 
 # In a fight, once the first structure that costs Aether no longer competes for it.
@@ -326,6 +358,10 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 			if _fleet.wants(data):
 				return data
 			continue
+		if data.is_healer():
+			if _needs_healer(data):
+				return data
+			continue
 		# The more of a unit there is, the less the next one is worth: a mix survives what counters one of them.
 		var owned := _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data == data).size()
 		var score := _value_for_price(data) / (1 + owned)
@@ -333,6 +369,17 @@ func _choose_unit(building: GameBuilding, worker_count: int) -> UnitData:
 			best = data
 			best_score = score
 	return best
+
+
+# One healer for every few people on foot, counting those that are being trained.
+func _needs_healer(data: UnitData) -> bool:
+	var people := _world.units.filter(func(u: GameUnit) -> bool:
+		return u.team == _team and u.data.kind == UnitData.Kind.SOLDIER and not u.data.is_healer()).size()
+	var healers := _world.units.filter(func(u: GameUnit) -> bool: return u.team == _team and u.data == data).size()
+	for building in _own_buildings():
+		if building.production != null and data.id in building.data.produces:
+			healers += _world.production.queue_of(building).count(data)
+	return people >= (healers + 1) * PEOPLE_PER_HEALER
 
 
 # How long it lasts times how fast it kills what the enemy has, for its price.
@@ -456,6 +503,19 @@ func _visible_enemies_near(point: Vector2, radius: float) -> int:
 func _is_advancing_on(unit: GameUnit, point: Vector2) -> bool:
 	var order := unit.brain.order
 	return order != null and order.type == UnitOrder.Type.ATTACK_MOVE and order.point.distance_to(point) <= SAME_PLACE
+
+
+# In a line, each role in its row, so that healers and long guns arrive behind the others.
+func _advance_together(units: Array[GameUnit], point: Vector2) -> void:
+	var places := GroupFormation.places(units, GroupFormation.Shape.LINE, point, EntityRegistryView.new(_world.registry))
+	for unit in units:
+		_advance(unit, places.get(unit.entity_id, point))
+
+
+# Whoever is helped up during an attack then follows the others.
+func _form_squads(units: Array[GameUnit]) -> void:
+	for i in range(0, units.size(), SQUAD_SIZE):
+		_world.squads.form(units.slice(i, i + SQUAD_SIZE))
 
 
 func _advance(unit: GameUnit, point: Vector2) -> void:

@@ -10,6 +10,7 @@ reference art instead and writes them to assets/, which is committed. Use it onl
 Needs Pillow and numpy.
 """
 import argparse
+import json
 import os
 import shutil
 import sys
@@ -26,6 +27,8 @@ ASSETS = ROOT / "godot/assets"
 OUT = ASSETS / "preview"
 
 FACTIONS = ("h-dom", "o-cln")
+NUMBERS = {"bld": range(1, 7), "unit": range(1, 8)}
+ON_FOOT = (1, 2, 3, 7)
 TEXTURE_SIZE = 512
 PORTRAIT_SIZE = 192
 SPRITE_HEIGHT = 512
@@ -133,8 +136,22 @@ def copy(source: Path, relative: str) -> None:
         shutil.copyfile(source, target)
 
 
+def factory_model(name: str) -> Path | None:
+    """The newest export of the asset factory (art-production/pipeline) that was not refused and is not out of date."""
+    for record in ART.glob(f"*/{name}/factory/manifest.json"):
+        for version in json.loads(record.read_text())["versions"]:  # newest first
+            path = ROOT / version["dir"] / f"{name}.glb"
+            usable = version["status"] in ("approved", "to_review") and not version["stale"]
+            if version["stage"] == "export" and usable and path.exists():
+                return path
+    return None
+
+
 def model(kind: str, faction: str, number: int) -> list[str]:
     name = f"{faction}-{kind}-{number:02}"
+    if path := factory_model(name):
+        copy(path, f"models/{name}/{name}.glb")
+        return []
     # The current pipeline writes ai.glb; lowpoly.glb is from the one before it.
     for source in ("ai", "lowpoly"):
         path = WEB / f"models/{name}/{source}.glb"
@@ -154,8 +171,11 @@ def building_art(faction: str, number: int) -> list[str]:
 
 
 def unit_art(faction: str, number: int) -> list[str]:
-    name, is_person = f"{faction}-unit-{number:02}", number <= 3
-    hero = newest(ART / ("characters" if is_person else "vehicles") / name, "hero01")
+    name, is_person = f"{faction}-unit-{number:02}", number in ON_FOOT
+    folder = ART / ("characters" if is_person else "vehicles") / name
+    # Units drawn on this machine keep their hero in refs/; a figure that is modelled without its weapon has one with it.
+    drawn = [f for f in (folder / "refs/hero-with-staff.png", folder / "refs/hero.png") if f.exists()]
+    hero = newest(folder, "hero01") or (drawn[0] if drawn else None)
     if hero is None:
         return [f"{name}: portrait and picture"]
     figure = cut_out(hero)
@@ -199,10 +219,10 @@ def main() -> int:
         shutil.rmtree(OUT, ignore_errors=True)
         return 0
     if options.art:
-        jobs = [(make, faction, number) for make in (building_art, unit_art) for faction in FACTIONS for number in range(1, 7)]
+        jobs = [(make, faction, number) for make, kind in ((building_art, "bld"), (unit_art, "unit")) for faction in FACTIONS for number in NUMBERS[kind]]
         jobs += [(texture, name) for name in TEXTURES] + [(picture, name) for name in PICTURES]
     else:
-        jobs = [(model, kind, faction, number) for kind in ("bld", "unit") for faction in FACTIONS for number in range(1, 7)]
+        jobs = [(model, kind, faction, number) for kind in ("bld", "unit") for faction in FACTIONS for number in NUMBERS[kind]]
     with ProcessPoolExecutor(max_workers=max(1, min(6, (os.cpu_count() or 2) // 2))) as pool:
         missing = [entry for entries in pool.map(run, jobs) for entry in entries]
     for entry in missing:

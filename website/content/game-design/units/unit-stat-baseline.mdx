@@ -24,13 +24,15 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 | Marksman | `marksman` | H-DOM-UNIT-03 | Dominion | Ground | 105 | Light | Precision rifle | Piercing | 32 | Ground, Air, Structure | 12.0 | 2.4 | 3.8 | 12 | 110/0 | 24 | 1 |
 | Heavy Tank | `heavy_tank` | H-DOM-UNIT-04 | Dominion | Ground | 720 | Heavy | Heavy cannon | Explosive | 95 | Ground, Naval, Structure | 9.0 | 3.0 | 2.8 | 9 | 250/50 | 45 | 3 |
 | Aegis Patrol Cutter | `patrol_cutter` | H-DOM-UNIT-05 | Dominion | Naval | 480 | Medium | Stabilized deck cannon | Kinetic | 28 | Ground, Naval, Structure | 8.5 | 1.2 | 4.5 | 10 | 220/40 | 40 | 3 |
-| Vanguard Interceptor | `interceptor` | H-DOM-UNIT-06 | Dominion | Air | 220 | Light | Twin pulse cannons | Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34 | 2 |
+| Vanguard Interceptor | `interceptor` | H-DOM-UNIT-06 | Dominion | Air | 220 | Light | Twin autocannons | Piercing | 18 | Air | 8.0 | 0.65 | 9.5 | 12 | 180/50 | 34 | 2 |
+| Field Medic | `field_medic` | H-DOM-UNIT-07 | Dominion | Ground | 110 | Light | Sidearm | Kinetic | 5 | Ground | 5.0 | 1.0 | 4.2 | 9 | 90/0 | 18 | 1 |
 | Builder | `builder` | O-CLN-UNIT-01 | Clans | Ground | 115 | Unarmored | Scrap launcher | Kinetic | 5 | Ground | 3.5 | 1.8 | 4.1 | 8 | 100/0 | 20 | 1 |
 | Warrior | `warrior` | O-CLN-UNIT-02 | Clans | Ground | 205 | Medium | Aether cleaver | Melee | 20 | Ground, Structure | 1.6 | 1.2 | 4.5 | 8 | 85/0 | 14 | 1 |
 | Annihilator | `annihilator` | O-CLN-UNIT-03 | Clans | Ground | 260 | Medium | Siege harpoon | Piercing | 125 | Ground, Naval, Air, Structure | 10.0 | 3.6 | 2.5 | 10 | 180/35 | 32 | 2 |
 | Colossus | `colossus` | O-CLN-UNIT-04 | Clans | Ground | 980 | Heavy | Rift mortar | Siege | 180 | Ground, Structure | 11.0 | 4.5 | 1.8 | 10 | 320/80 | 55 | 5 |
 | Reefbreaker War Barge | `war_barge` | O-CLN-UNIT-05 | Clans | Naval | 650 | Heavy | Breach cannon | Siege | 75 | Ground, Naval, Structure | 7.0 | 3.2 | 3.2 | 9 | 260/50 | 48 | 4 |
 | Storm Roc | `storm_roc` | O-CLN-UNIT-06 | Clans | Air | 260 | Light | Aether javelin | Aether | 26 | Ground, Naval | 7.0 | 1.1 | 10.0 | 11 | 190/55 | 36 | 2 |
+| Bonemender | `bonemender` | O-CLN-UNIT-07 | Clans | Ground | 150 | Light | Bone staff | Melee | 10 | Ground | 1.6 | 1.4 | 4.3 | 8 | 95/0 | 18 | 1 |
 
 ## Body and weapon delivery (game data)
 
@@ -42,12 +44,28 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 | `heavy_tank` | Vehicle | 1.6 | 1.9 | 0 | 8 | Travelling | 28 | 1.2 | Direct | 10 | 10 | 35 | 100 |
 | `patrol_cutter` | Vehicle | 2.0 | 2.4 | 0 | 6 | Travelling | 30 | 0 | Direct | 10 | 12 | 8 | 100 |
 | `interceptor` | Vehicle | 1.8 | 1.6 | 8 | 18 | Travelling | 36 | 0 | Direct | 14 | 20 | 0 | 100 |
+| `field_medic` | Soldier | 0.4 | 1.85 | 0 | 20 | Instant | 0 | 0 | Direct | 5 | 4 | 2 | 0 |
 | `builder` | Worker | 0.5 | 2.1 | 0 | 20 | Instant | 0 | 0 | Direct | 4 | 4 | 2 | 0 |
 | `warrior` | Soldier | 0.5 | 2.3 | 0 | 20 | Instant | 0 | 0 | Contact | 8 | 10 | 0 | 50 |
 | `annihilator` | Soldier | 0.6 | 2.4 | 0 | 14 | Travelling | 24 | 0 | Direct | 11 | 8 | 30 | 0 |
-| `colossus` | Vehicle | 2.0 | 4.5 | 0 | 6 | Arcing | 14 | 3.0 | Indirect | 12 | 8 | 60 | 100 |
+| `colossus` | Vehicle | 2.5 | 4.5 | 0 | 6 | Arcing | 14 | 3.0 | Indirect | 12 | 8 | 60 | 100 |
 | `war_barge` | Vehicle | 2.4 | 2.8 | 0 | 5 | Travelling | 20 | 1.5 | Direct | 9 | 12 | 35 | 100 |
-| `storm_roc` | Creature | 1.8 | 1.6 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 | 15 | 100 |
+| `storm_roc` | Creature | 1.8 | 2.1 | 8 | 18 | Travelling | 22 | 0 | Direct | 12 | 18 | 15 | 100 |
+| `bonemender` | Soldier | 0.5 | 2.1 | 0 | 20 | Instant | 0 | 0 | Contact | 4 | 4 | 0 | 25 |
+
+## Healing (game data)
+
+| ID | Health per second | Reach | Search radius |
+|---|---:|---:|---:|
+| `field_medic` | 6 | 2.5 | 10 |
+| `bonemender` | 7 | 2.0 | 9 |
+
+- A healer treats people on foot, never machines or creatures. It chooses the one with the smallest share of health within the **search radius** and works from within its **reach**.
+- It does this by itself while it is idle or on an attack move, before it uses its weapon. On *hold* it treats only those within reach. A right-click on a wounded comrade makes it stay with that one until they are well.
+- It goes to [downed soldiers](/docs/game-design/systems/combat-model#downed-soldiers) first, even under fire, which other soldiers do not.
+- Two healers on one patient heal twice as fast.
+
+## Reading the body table
 
 - **Kind** decides who gathers and builds (Worker) and what can be repaired (Vehicle).
 - **Radius** is the collision and separation radius. **Height** sizes the greybox and matches the [model sizes](/docs/game-design/units#size).
@@ -63,6 +81,7 @@ The two tables marked *game data* are read by `godot/tools/build_content.py`, wh
 | Engineer, Builder | Economy and construction | — | Everything; protect them |
 | Infantry | Frontline, screens Marksmen | Light ground units | Heavy armor, siege blasts |
 | Marksman | Long-range precision, Dominion ground anti-air | Exposed specialists, Storm Rocs | Flanks, melee, broken line of sight |
+| Field Medic, Bonemender | Keeps people on foot alive | Slow fights, suppression, downed comrades | Blasts, anything that reaches it; it can hardly defend itself |
 | Heavy Tank | Armored breakthrough | Grouped ground units, structures | Annihilators, Colossus blasts |
 | Aegis Patrol Cutter | Fast naval patrol | Units caught on the shore | Annihilators, Storm Roc, War Barge at close range |
 | Vanguard Interceptor | Air superiority; fast scout | Storm Roc | Annihilators, the only Clan anti-air |

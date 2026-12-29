@@ -1,0 +1,57 @@
+---
+title: Field Medic
+description: Keeps soldiers alive behind the front line.
+---
+
+![Field Medic](/assets/previews/h-dom-unit-07/hero01.webp)
+
+[Human Dominion](/docs/game-design/factions/human-dominion) · [Ground](/docs/game-design/systems/movement-domains) · H-DOM-UNIT-07
+
+The Field Medic follows the soldiers, treats the wounded and gets downed comrades back on their feet under fire. It carries only a sidearm: without soldiers in front of it, it is an easy target.
+
+## Stats
+
+{/* stats:start */}
+
+| Health | Armor | Speed | Sight | Supply | Cost | Time | Produced at |
+|---|---|---|---|---|---|---|---|
+| 110 | Light | 4.2 m/s | 9 m | 1 | 90 Materials | 18 s | [Barracks](/docs/game-design/buildings/human-dominion/barracks) |
+
+| Weapon | Damage | Range | Cooldown | Targets | Line of sight | Blast radius | Suppression |
+|---|---|---|---|---|---|---|---|
+| Sidearm | 5 Kinetic | 5.0 m | 1.0 s | Ground | Direct | – | 2 % |
+
+| Heals | Reach | Looks for wounded within |
+|---|---|---|
+| 6 per second | 2.5 m | 10 m |
+
+**Strong against:** Slow fights, suppression, downed comrades  
+**Countered by:** Blasts, anything that reaches it; it can hardly defend itself
+
+Generated from the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline), which also explains the terms.
+
+{/* stats:end */}
+
+## Healing
+
+It works by itself: idle or on an attack move it goes to downed comrades first, then to whoever has the smallest share of health left. On *hold* it treats only those beside it. A right-click on a wounded comrade makes it stay with that one. The rules are in the [Unit Stat Baseline](/docs/game-design/units/unit-stat-baseline#healing-game-data).
+
+## Look
+
+The [visual rules of the faction](/docs/game-design/factions/human-dominion#visual-rules) apply as well.
+
+**Silhouette:** a soldier without a rifle, with a large boxy backpack and a rolled stretcher across it.
+
+**Forms and materials:** light ceramic armor of the Infantry with green shoulder plates and a white cross, cyan canisters on the backpack, a hand-held injector.
+
+**Animation:** careful walk, both hands forward while treating, quick pistol shot.
+
+The reference art was made on the maintainer's computer with Qwen-Image 2.1 from the approved picture of the Infantry. It waits for approval.
+
+## Generation prompt
+
+### H-DOM-UNIT-07 — Field Medic [!toc]
+
+```text
+Production concept sheet for a Human Dominion combat field medic. Light white and grey ceramic armor, green shoulder plates with a white cross, open-faced helmet with a short cyan visor, big boxy medical backpack with a rolled stretcher on top and two glowing cyan canisters, compact injector tool in the right hand, small pistol at the hip, no rifle. Scale: about 1.85 m tall.
+```

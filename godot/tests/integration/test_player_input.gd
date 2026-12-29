@@ -229,3 +229,14 @@ func test_pausing() -> void:
 	assert_bool(get_tree().paused).is_true()
 	await _key(KEY_ESCAPE)
 	assert_bool(get_tree().paused).is_false()
+
+
+func test_units_look_where_they_walk() -> void:
+	var start: Vector2 = _world.map.starts[0] + Vector2(18, 14)
+	var unit := _world.spawn_unit(_world.catalog.unit(&"infantry"), GameIds.PLAYER, start)
+	await _frames(SETTLE)
+	unit.go_to(start + Vector2(12, 0))
+	await _frames(90)
+	assert_float(unit.ground().x).is_greater(start.x + 2.0)
+	var front := unit._visual.global_basis.z
+	assert_float(front.x).is_greater(0.9)
