@@ -55,14 +55,21 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - name: Download Godot .NET
+      - name: Restore Godot .NET from cache
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: godot-bin
+          key: godot-${{ runner.os }}-mono-${{ env.GODOT_VERSION }}
+
+      - name: Download and install Godot .NET
+        if: steps.godot-cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
           python - <<'PY'
-          import json, os, platform, urllib.request
+          import os, platform, urllib.request, zipfile
           version = os.environ["GODOT_VERSION"]
           system = platform.system().lower()
-          arch = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
           names = {
               "windows": f"Godot_v{version}_mono_win64.zip",
               "linux": f"Godot_v{version}_mono_linux.x86_64.zip",
@@ -70,8 +77,10 @@ jobs:
           }
           url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/{names[system]}"
           urllib.request.urlretrieve(url, "godot.zip")
+          os.makedirs("godot-bin", exist_ok=True)
+          with zipfile.ZipFile("godot.zip") as archive:
+              archive.extractall("godot-bin")
           PY
-          python -m zipfile -e godot.zip godot-bin
 
       - name: Resolve Godot executable
         shell: bash
@@ -87,6 +96,24 @@ jobs:
           fi
           test -n "$GODOT" && test -f "$GODOT"
           echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+
+      - name: Download matching export templates
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, urllib.request, zipfile
+          version = os.environ["GODOT_VERSION"]
+          url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/Godot_v{version}_mono_export_templates.tpz"
+          urllib.request.urlretrieve(url, "templates.tpz")
+          with zipfile.ZipFile("templates.tpz") as archive:
+              archive.extractall("templates")
+          PY
+          mkdir -p "$HOME/.local/share/godot/export_templates/$GODOT_VERSION"
+          find templates -type f -name '*.tpz' -o -name 'version.txt' >/dev/null
+          cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" 2>/dev/null || true
+          if [[ ! -d "$HOME/.local/share/godot/export_templates/$GODOT_VERSION" ]] || [[ -z "$(ls -A "$HOME/.local/share/godot/export_templates/$GODOT_VERSION" 2>/dev/null)" ]]; then
+            find templates -mindepth 1 -maxdepth 2 -type f -exec cp {} "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" \;
+          fi
 
       - name: Install the pinned Cohors addon
         run: python godot/tools/sync_addons.py
@@ -107,16 +134,16 @@ jobs:
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
-          Copy-Item godot/.godot/mono/temp/bin/ExportRelease -Destination dist/.dotnet -Recurse -ErrorAction SilentlyContinue
-          Compress-Archive -Path dist/Cohors-Age-of-the-Rift-windows-x86_64.exe -DestinationPath dist/Cohors-Age-of-the-Rift-windows-x86_64.zip -Force
-          Remove-Item dist/Cohors-Age-of-the-Rift-windows-x86_64.exe -ErrorAction SilentlyContinue
+          Copy-Item godot/.godot/mono/temp/bin/ExportRelease/* -Destination dist -Recurse -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist/* -DestinationPath dist/Cohors-Age-of-the-Rift-windows-x86_64.zip -Force
+          Get-ChildItem dist -Exclude Cohors-Age-of-the-Rift-windows-x86_64.zip | Remove-Item -Recurse -Force
 
       - name: Package Linux
         if: matrix.platform == 'linux'
         shell: bash
         run: |
-          mkdir -p dist/.dotnet
-          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/.dotnet/ 2>/dev/null || true
+          mkdir -p dist
+          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/ 2>/dev/null || true
           chmod +x dist/Cohors-Age-of-the-Rift-linux-x86_64
 
       - name: Package macOS
@@ -124,6 +151,9 @@ jobs:
         shell: bash
         run: |
           test -f "dist/${{ matrix.output }}"
+          mkdir -p dist
+          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/ 2>/dev/null || true
+          (cd dist && zip -qr Cohors-Age-of-the-Rift-macos-universal.zip . -x 'Cohors-Age-of-the-Rift-macos-universal.zip')
 
 
       - name: Upload platform build
