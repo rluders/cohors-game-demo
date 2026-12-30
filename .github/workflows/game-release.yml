@@ -42,7 +42,7 @@ jobs:
           - platform: macos
             runner: macos-latest
             preset: macOS
-            output: Cohors-Age-of-the-Rift-macos-universal.zip
+            output: Cohors-Age-of-the-Rift-macos-arm64.zip
             archive: macos
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -145,6 +145,7 @@ jobs:
           mkdir -p dist
           cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/ 2>/dev/null || true
           chmod +x dist/Cohors-Age-of-the-Rift-linux-x86_64
+          (cd dist && zip -qr Cohors-Age-of-the-Rift-linux-x86_64.zip . -x 'Cohors-Age-of-the-Rift-linux-x86_64.zip')
 
       - name: Package macOS
         if: matrix.platform == 'macos'
