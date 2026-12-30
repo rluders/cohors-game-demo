@@ -1,0 +1,179 @@
+name: Game builds and releases
+
+on:
+  # Keep a downloadable build for the latest main commit.
+  push:
+    branches:
+      - main
+  # Every v* tag creates an immutable versioned release.
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-release-${{ github.ref }}
+  cancel-in-progress: ${{ startsWith(github.ref, 'refs/heads/') }}
+
+env:
+  GODOT_VERSION: 4.8-stable
+  DOTNET_VERSION: 10.0.x
+  GAME_PROJECT: godot
+  GAME_NAME: Cohors-Age-of-the-Rift
+
+jobs:
+  export:
+    name: Export (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-latest
+            preset: Windows Desktop
+            output: Cohors-Age-of-the-Rift-windows-x86_64.exe
+            archive: windows
+          - platform: linux
+            runner: ubuntu-latest
+            preset: Linux
+            output: Cohors-Age-of-the-Rift-linux-x86_64
+            archive: linux
+          - platform: macos
+            runner: macos-latest
+            preset: macOS
+            output: Cohors-Age-of-the-Rift-macos-universal.zip
+            archive: macos
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Download Godot .NET
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, platform, urllib.request
+          version = os.environ["GODOT_VERSION"]
+          system = platform.system().lower()
+          arch = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x86_64"
+          names = {
+              "windows": f"Godot_v{version}_mono_win64.zip",
+              "linux": f"Godot_v{version}_mono_linux.x86_64.zip",
+              "darwin": f"Godot_v{version}_mono_macos.universal.zip",
+          }
+          url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/{names[system]}"
+          urllib.request.urlretrieve(url, "godot.zip")
+          PY
+          python -m zipfile -e godot.zip godot-bin
+
+      - name: Resolve Godot executable
+        shell: bash
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            GODOT="$(find godot-bin -type f -name 'Godot_v*_mono_win64.exe' | head -1)"
+          elif [[ "${{ runner.os }}" == "macOS" ]]; then
+            GODOT="$(find godot-bin -type f -path '*/Contents/MacOS/Godot' | head -1)"
+            chmod +x "$GODOT"
+          else
+            GODOT="$(find godot-bin -type f -name 'Godot_v*_mono_linux.x86_64' | head -1)"
+            chmod +x "$GODOT"
+          fi
+          test -n "$GODOT" && test -f "$GODOT"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+
+      - name: Install the pinned Cohors addon
+        run: python godot/tools/sync_addons.py
+
+      - name: Import project assets
+        shell: bash
+        run: |
+          "$GODOT" --headless --path godot --editor --import
+          dotnet build godot/AgeOfTheRift.csproj --configuration ExportRelease
+
+      - name: Export game
+        shell: bash
+        run: |
+          mkdir -p dist
+          "$GODOT" --headless --path godot --export-release "${{ matrix.preset }}" "dist/${{ matrix.output }}"
+
+      - name: Package Windows
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          Copy-Item godot/.godot/mono/temp/bin/ExportRelease -Destination dist/.dotnet -Recurse -ErrorAction SilentlyContinue
+          Compress-Archive -Path dist/* -DestinationPath dist/Cohors-Age-of-the-Rift-windows-x86_64.zip -Force
+          Remove-Item dist/Cohors-Age-of-the-Rift-windows-x86_64.exe -ErrorAction SilentlyContinue
+
+      - name: Package Linux
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          mkdir -p dist/.dotnet
+          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/.dotnet/ 2>/dev/null || true
+          chmod +x dist/Cohors-Age-of-the-Rift-linux-x86_64
+
+      - name: Package macOS
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          mkdir -p dist/.dotnet
+          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/.dotnet/ 2>/dev/null || true
+          ditto -c -k --sequesterRsrc --keepParent godot/.godot/mono/temp/bin/ExportRelease dist/dotnet-runtime.zip 2>/dev/null || true
+          if [[ -f "dist/${{ matrix.output }}" ]]; then
+            mv "dist/${{ matrix.output }}" dist/game.zip
+          fi
+          (cd dist && zip -qr Cohors-Age-of-the-Rift-macos-universal.zip . -x 'Cohors-Age-of-the-Rift-macos-universal.zip')
+
+      - name: Upload platform build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cohors-Age-of-the-Rift-${{ matrix.archive }}
+          path: dist/Cohors-Age-of-the-Rift-${{ matrix.platform }}*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish release
+    needs: export
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download platform builds
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Publish development release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh release delete dev --yes --repo "$REPOSITORY" 2>/dev/null || true
+          gh release create dev release-assets/* \
+            --repo "$REPOSITORY" \
+            --title "Development build (${SHA:0:7})" \
+            --notes "Automated development build from [${SHA:0:7}](https://github.com/${REPOSITORY}/commit/${SHA}). This build is replaced after each successful push to main." \
+            --prerelease --target "$SHA"
+
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" release-assets/* \
+            --repo "$REPOSITORY" \
+            --title "Cohors: Age of the Rift $TAG" \
+            --generate-notes
