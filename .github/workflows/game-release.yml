@@ -18,6 +18,7 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.8-stable
+  GODOT_TEMPLATE_VERSION: 4.8.stable.mono
   DOTNET_VERSION: 10.0.x
   GAME_PROJECT: godot
   GAME_NAME: Cohors-Age-of-the-Rift
@@ -101,19 +102,34 @@ jobs:
         shell: bash
         run: |
           python - <<'PY'
-          import os, urllib.request, zipfile
+          import os, platform, shutil, urllib.request, zipfile
           version = os.environ["GODOT_VERSION"]
+          template_version = os.environ["GODOT_TEMPLATE_VERSION"]
           url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/Godot_v{version}_mono_export_templates.tpz"
           urllib.request.urlretrieve(url, "templates.tpz")
           with zipfile.ZipFile("templates.tpz") as archive:
               archive.extractall("templates")
+          system = platform.system()
+          if system == "Windows":
+              root = os.environ["APPDATA"]
+          elif system == "Darwin":
+              root = os.path.expanduser("~/Library/Application Support")
+          else:
+              root = os.path.expanduser("~/.local/share")
+          destination = os.path.join(root, "Godot", "export_templates", template_version)
+          source = os.path.join("templates", "templates")
+          if not os.path.isdir(source):
+              raise SystemExit(f"Godot templates archive has no templates directory: {source}")
+          os.makedirs(destination, exist_ok=True)
+          for name in os.listdir(source):
+              src = os.path.join(source, name)
+              dst = os.path.join(destination, name)
+              if os.path.isdir(src):
+                  shutil.copytree(src, dst, dirs_exist_ok=True)
+              else:
+                  shutil.copy2(src, dst)
+          print(f"Installed Godot export templates to {destination}")
           PY
-          mkdir -p "$HOME/.local/share/godot/export_templates/$GODOT_VERSION"
-          if [[ -d templates/templates ]]; then
-            cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/"
-          else
-            find templates -type f -exec cp {} "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" \;
-          fi
 
       - name: Install the pinned Cohors addon
         run: python godot/tools/sync_addons.py
