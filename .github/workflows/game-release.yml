@@ -1,7 +1,9 @@
 name: Game builds and releases
 
+# Pushes to main replace the rolling `dev` prerelease; `v*` tags create a versioned release.
+# Every platform exports from a clean runner with the pinned Godot .NET editor, its Mono export
+# templates, .NET 10 and the pinned Cohors native GDExtension built from cohors.lock.json.
 on:
-  # Keep a downloadable build for the latest main commit.
   push:
     branches:
       - main
@@ -19,9 +21,10 @@ concurrency:
 env:
   GODOT_VERSION: 4.8-stable
   GODOT_TEMPLATE_VERSION: 4.8.stable.mono
-  DOTNET_VERSION: 10.0.x
-  GAME_PROJECT: godot
-  GAME_NAME: Cohors-Age-of-the-Rift
+  GODOT_TEMPLATES_SHA256: f2c760514f465d963bd50a213e3f13c8eac1dd225cd2ed1985f854e80ff79cfd
+  DOTNET_VERSION: 10.0.405
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
 
 jobs:
   export:
@@ -32,19 +35,29 @@ jobs:
         include:
           - platform: windows
             runner: windows-latest
+            editor_asset: Godot_v4.8-stable_mono_win64.zip
+            editor_sha256: b541d52f0da14d4e568d1bea2a60f3d3d35fd3598d9ccf18c831ba5b276dadf6
             preset: Windows Desktop
             output: Cohors-Age-of-the-Rift-windows-x86_64.exe
-            archive: windows
+            zip: Cohors-Age-of-the-Rift-windows-x86_64.zip
+            native_library: libcohors_native.windows.template_release.x86_64.dll
           - platform: linux
             runner: ubuntu-latest
+            editor_asset: Godot_v4.8-stable_mono_linux_x86_64.zip
+            editor_sha256: f470bda737ca82c46049b8a94886f56242652b3d65e3dae40606a34a53d60324
             preset: Linux
             output: Cohors-Age-of-the-Rift-linux-x86_64
-            archive: linux
+            zip: Cohors-Age-of-the-Rift-linux-x86_64.zip
+            native_library: libcohors_native.linux.template_release.x86_64.so
           - platform: macos
             runner: macos-latest
+            editor_asset: Godot_v4.8-stable_mono_macos.arm64.zip
+            editor_sha256: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
             preset: macOS
+            # Godot's macOS export writes a .zip containing the .app bundle when given a .zip path.
             output: Cohors-Age-of-the-Rift-macos-arm64.zip
-            archive: macos
+            zip: Cohors-Age-of-the-Rift-macos-arm64.zip
+            native_library: libcohors_native.macos.template_release.dylib
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -61,23 +74,25 @@ jobs:
         uses: actions/cache@v4
         with:
           path: godot-bin
-          key: godot-${{ runner.os }}-mono-${{ env.GODOT_VERSION }}
+          key: godot-${{ runner.os }}-mono-${{ env.GODOT_VERSION }}-${{ hashFiles('.github/workflows/game-release.yml') }}
 
       - name: Download and install Godot .NET
         if: steps.godot-cache.outputs.cache-hit != 'true'
         shell: bash
+        env:
+          EDITOR_ASSET: ${{ matrix.editor_asset }}
+          EDITOR_SHA256: ${{ matrix.editor_sha256 }}
         run: |
           python - <<'PY'
-          import os, platform, urllib.request, zipfile
+          import hashlib, os, urllib.request, zipfile
           version = os.environ["GODOT_VERSION"]
-          system = platform.system().lower()
-          names = {
-              "windows": f"Godot_v{version}_mono_win64.zip",
-              "linux": f"Godot_v{version}_mono_linux_x86_64.zip",
-              "darwin": f"Godot_v{version}_mono_macos.arm64.zip",
-          }
-          url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/{names[system]}"
+          asset = os.environ["EDITOR_ASSET"]
+          expected = os.environ["EDITOR_SHA256"]
+          url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/{asset}"
           urllib.request.urlretrieve(url, "godot.zip")
+          actual = hashlib.sha256(open("godot.zip", "rb").read()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Godot editor checksum mismatch: {actual} != {expected}")
           os.makedirs("godot-bin", exist_ok=True)
           with zipfile.ZipFile("godot.zip") as archive:
               archive.extractall("godot-bin")
@@ -97,26 +112,33 @@ jobs:
           fi
           test -n "$GODOT" && test -f "$GODOT"
           echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          "$GODOT" --headless --version | tee godot-version.txt
+          grep -q "4.8.stable.mono" godot-version.txt
 
       - name: Download matching export templates
         shell: bash
         run: |
           python - <<'PY'
-          import os, platform, shutil, urllib.request, zipfile
+          import hashlib, os, platform, shutil, urllib.request, zipfile
           version = os.environ["GODOT_VERSION"]
           template_version = os.environ["GODOT_TEMPLATE_VERSION"]
+          expected = os.environ["GODOT_TEMPLATES_SHA256"]
           url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/Godot_v{version}_mono_export_templates.tpz"
           urllib.request.urlretrieve(url, "templates.tpz")
+          actual = hashlib.sha256(open("templates.tpz", "rb").read()).hexdigest()
+          if actual != expected:
+              raise SystemExit(f"Godot export templates checksum mismatch: {actual} != {expected}")
           with zipfile.ZipFile("templates.tpz") as archive:
               archive.extractall("templates")
           system = platform.system()
           if system == "Windows":
-              root = os.environ["APPDATA"]
+              root, folder = os.environ["APPDATA"], "Godot"
           elif system == "Darwin":
-              root = os.path.expanduser("~/Library/Application Support")
+              root, folder = os.path.expanduser("~/Library/Application Support"), "Godot"
           else:
-              root = os.path.expanduser("~/.local/share")
-          destination = os.path.join(root, "Godot", "export_templates", template_version)
+              # Godot uses a lowercase data folder on Linux (case-sensitive filesystem).
+              root, folder = os.path.expanduser("~/.local/share"), "godot"
+          destination = os.path.join(root, folder, "export_templates", template_version)
           source = os.path.join("templates", "templates")
           if not os.path.isdir(source):
               raise SystemExit(f"Godot templates archive has no templates directory: {source}")
@@ -128,51 +150,93 @@ jobs:
                   shutil.copytree(src, dst, dirs_exist_ok=True)
               else:
                   shutil.copy2(src, dst)
+          with open(os.path.join(destination, "version.txt")) as f:
+              installed = f.read().strip()
+          if installed != template_version:
+              raise SystemExit(f"export template version {installed} != {template_version}")
           print(f"Installed Godot export templates to {destination}")
           PY
+
+      - name: Cache native build dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            godot/.godot/native-build/template_debug/_deps
+            godot/.godot/native-build/template_release/_deps
+          key: native-deps-${{ runner.os }}-${{ hashFiles('godot/cohors.lock.json') }}
 
       - name: Install the pinned Cohors addon
         run: python godot/tools/sync_addons.py
 
+      - name: Build the pinned Cohors native GDExtension
+        shell: bash
+        run: python godot/tools/build_native_cohors.py
+
       - name: Import project assets
         shell: bash
         run: |
-          dotnet build godot/AgeOfTheRift.csproj --configuration ExportRelease
-          "$GODOT" --headless --path godot --editor --import
+          set -euo pipefail
+          # Godot's editor loads the Debug assembly when compiling GDScript; without it the C#
+          # bridge classes are unresolved and the exported scripts contain parse errors.
+          dotnet build godot/AgeOfTheRift.csproj --configuration Debug --nologo
+          "$GODOT" --headless --path godot --editor --import 2>&1 | tee import.log
+          if grep -E '^(ERROR|SCRIPT ERROR|USER ERROR):' import.log; then exit 1; fi
+          "$GODOT" --headless --path godot --script res://tools/check_native.gd 2>&1 | tee native-check.log
+          if grep -E '^(ERROR|SCRIPT ERROR|USER ERROR):' native-check.log; then exit 1; fi
 
       - name: Export game
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p dist
-          "$GODOT" --headless --path godot --export-release "${{ matrix.preset }}" "dist/${{ matrix.output }}"
+          # Godot resolves export paths relative to --path (godot), so an absolute path is required.
+          DIST_DIR="$(pwd)/dist"
+          "$GODOT" --headless --path godot --export-release "${{ matrix.preset }}" "$DIST_DIR/${{ matrix.output }}" 2>&1 | tee export.log
+          if grep -E '^(ERROR|SCRIPT ERROR|USER ERROR):' export.log; then exit 1; fi
+          test -s "dist/${{ matrix.output }}"
 
       - name: Package Windows
         if: matrix.platform == 'windows'
         shell: pwsh
         run: |
-          Copy-Item godot/.godot/mono/temp/bin/ExportRelease/* -Destination dist -Recurse -ErrorAction SilentlyContinue
-          Compress-Archive -Path dist/* -DestinationPath dist/Cohors-Age-of-the-Rift-windows-x86_64.zip -Force
-          Get-ChildItem dist -Exclude Cohors-Age-of-the-Rift-windows-x86_64.zip | Remove-Item -Recurse -Force
+          Compress-Archive -Path dist/* -DestinationPath dist/${{ matrix.zip }} -Force
+          Get-ChildItem dist | Where-Object Name -ne '${{ matrix.zip }}' | Remove-Item -Recurse -Force
 
       - name: Package Linux
         if: matrix.platform == 'linux'
         shell: bash
         run: |
-          mkdir -p dist
-          cp -a godot/.godot/mono/temp/bin/ExportRelease/. dist/ 2>/dev/null || true
-          chmod +x dist/Cohors-Age-of-the-Rift-linux-x86_64
-          (cd dist && zip -qr Cohors-Age-of-the-Rift-linux-x86_64.zip . -x 'Cohors-Age-of-the-Rift-linux-x86_64.zip')
+          set -euo pipefail
+          chmod +x dist/${{ matrix.output }}
+          (cd dist && zip -qr ${{ matrix.zip }} . -x ${{ matrix.zip }})
 
-      - name: Verify macOS package
-        if: matrix.platform == 'macos'
+      - name: Verify package
         shell: bash
-        run: test -f "dist/${{ matrix.output }}"
+        env:
+          PACKAGE_ZIP: ${{ matrix.zip }}
+          NATIVE_LIBRARY: ${{ matrix.native_library }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          python - <<'PY'
+          import os, zipfile
+          name = os.environ["PACKAGE_ZIP"]
+          path = os.path.join("dist", name)
+          assert os.path.isfile(path) and os.path.getsize(path) > 0, f"missing package {path}"
+          with zipfile.ZipFile(path) as archive:
+              members = archive.namelist()
+          assert any(m.endswith("cohors_native.gdextension") for m in members), "native manifest missing"
+          assert any(m.endswith(os.environ["NATIVE_LIBRARY"]) for m in members), "native release library missing"
+          if os.environ["PLATFORM"] == "macos":
+              assert any(".app/" in m for m in members), "macOS .app bundle missing"
+          assert any(m.endswith(".pck") for m in members), "game data pack missing"
+          print(f"{name}: {len(members)} entries, native extension present")
+          PY
 
       - name: Upload platform build
         uses: actions/upload-artifact@v4
         with:
-          name: Cohors-Age-of-the-Rift-${{ matrix.archive }}
-          path: dist/Cohors-Age-of-the-Rift-${{ matrix.platform }}*
+          name: Cohors-Age-of-the-Rift-${{ matrix.platform }}
+          path: dist/${{ matrix.zip }}
           if-no-files-found: error
           retention-days: 14
 
@@ -187,6 +251,16 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Check release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -la release-assets
+          for name in Cohors-Age-of-the-Rift-windows-x86_64.zip Cohors-Age-of-the-Rift-linux-x86_64.zip Cohors-Age-of-the-Rift-macos-arm64.zip; do
+            test -s "release-assets/$name"
+          done
+          test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 3
+
       - name: Publish development release
         if: github.ref == 'refs/heads/main'
         env:
@@ -194,7 +268,8 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          gh release delete dev --yes --repo "$REPOSITORY" 2>/dev/null || true
+          gh release delete dev --yes --cleanup-tag --repo "$REPOSITORY" 2>/dev/null || true
+          gh api -X DELETE "repos/$REPOSITORY/git/refs/tags/dev" >/dev/null 2>&1 || true
           gh release create dev release-assets/* \
             --repo "$REPOSITORY" \
             --title "Development build (${SHA:0:7})" \

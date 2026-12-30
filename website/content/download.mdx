@@ -1,6 +1,6 @@
 ---
 title: Download
-description: Get the latest development build or a versioned release of Cohors: Age of the Rift.
+description: "Get the latest development build or a versioned release of Cohors: Age of the Rift."
 ---
 
 Download **Cohors: Age of the Rift** for Windows, Linux or macOS.
@@ -23,15 +23,25 @@ The development build tracks the latest successful build from `main`. It may con
 
 | Platform | Package |
 |---|---|
-| Windows 10/11 (64-bit) | `Cohors-Age-of-the-Rift-windows-x86_64.zip` |
+| Windows 10/11 (x86_64) | `Cohors-Age-of-the-Rift-windows-x86_64.zip` |
 | Linux (x86_64) | `Cohors-Age-of-the-Rift-linux-x86_64.zip` |
-| macOS (Universal) | `Cohors-Age-of-the-Rift-macos-arm64.zip` |
+| macOS 11+ on Apple Silicon (arm64) | `Cohors-Age-of-the-Rift-macos-arm64.zip` |
 
-Download the package for your operating system from either release page above. Extract the archive before launching the game.
+Download the package for your operating system from either release page above and extract it before launching the game.
+
+### Windows
+
+Extract the ZIP and run `Cohors-Age-of-the-Rift-windows-x86_64.exe` (all required libraries and data files are in the same folder).
+
+### Linux
+
+Extract the ZIP, make the executable runnable if your file manager did not preserve the permission (`chmod +x Cohors-Age-of-the-Rift-linux-x86_64`), then run `./Cohors-Age-of-the-Rift-linux-x86_64` from the extracted folder. The build targets x86_64 and requires a desktop OpenGL/Vulkan-capable graphics stack.
+
+### macOS
+
+Extract the ZIP to get `Cohors-Age-of-the-Rift.app`. This build targets **Apple Silicon (arm64) only**; Intel Macs are not supported. It is **not signed or notarized**, so Gatekeeper will block the first launch: right-click the app and choose **Open**, then confirm, or clear the quarantine attribute with `xattr -dr com.apple.quarantine Cohors-Age-of-the-Rift.app`.
 
 ## Notes
 
-- The game is built with **Godot 4.8 .NET** and **.NET 10**.
-- The Linux build is currently provided for x86_64.
-- The macOS build currently targets Apple Silicon (arm64); Gatekeeper may ask you to confirm that you want to open an app downloaded from the internet.
+- The game is built with **Godot 4.8 .NET**, **.NET 10** and the native C++ Cohors extension (the C# kernels are used as a fallback if the native library cannot be loaded).
 - Development builds are not stable releases and are provided for testing.

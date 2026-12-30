@@ -37,12 +37,16 @@ def git(*args, cwd, **kwargs):
 
 
 def digest(directory: Path) -> str:
-    """Hash of every addon file. Files the editor generates are left out."""
+    """Hash of every addon file. Files the editor generates and the compiled native extension are left out."""
     total = hashlib.sha256()
     for path in sorted(p for p in directory.rglob("*") if p.is_file()):
+        relative = path.relative_to(directory).as_posix()
         if path.suffix in GENERATED:
             continue
-        total.update(path.relative_to(directory).as_posix().encode() + b"\0")
+        # tools/build_native_cohors.py generates the extension manifest and libraries.
+        if relative == "native/cohors_native.gdextension" or relative.startswith("native/bin/"):
+            continue
+        total.update(relative.encode() + b"\0")
         total.update(hashlib.sha256(path.read_bytes()).digest())
     return total.hexdigest()
 

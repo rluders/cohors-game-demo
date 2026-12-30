@@ -28,7 +28,10 @@ export default function HomePage() {
               the first playable vertical slice.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href="/docs" className="inline-flex h-12 items-center rounded-sm bg-fd-primary px-6 text-sm font-bold text-fd-primary-foreground transition-transform hover:-translate-y-0.5">
+              <Link href="/docs/download" className="inline-flex h-12 items-center rounded-sm bg-fd-primary px-6 text-sm font-bold text-fd-primary-foreground transition-transform hover:-translate-y-0.5">
+                Download <span aria-hidden="true" className="ml-3">↓</span>
+              </Link>
+              <Link href="/docs" className="inline-flex h-12 items-center rounded-sm border border-fd-border px-6 text-sm font-semibold text-fd-foreground transition-colors hover:bg-fd-accent">
                 Explore the documentation <span aria-hidden="true" className="ml-3">→</span>
               </Link>
               <a href="https://github.com/rluders/cohors-game-demo" className="inline-flex h-12 items-center rounded-sm border border-fd-border px-6 text-sm font-semibold text-fd-foreground transition-colors hover:bg-fd-accent" target="_blank" rel="noreferrer">
