@@ -5,8 +5,6 @@ on:
   push:
     branches:
       - main
-  # Every v* tag creates an immutable versioned release.
-  push:
     tags:
       - "v*"
   workflow_dispatch:
