@@ -109,10 +109,10 @@ jobs:
               archive.extractall("templates")
           PY
           mkdir -p "$HOME/.local/share/godot/export_templates/$GODOT_VERSION"
-          find templates -type f -name '*.tpz' -o -name 'version.txt' >/dev/null
-          cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" 2>/dev/null || true
-          if [[ ! -d "$HOME/.local/share/godot/export_templates/$GODOT_VERSION" ]] || [[ -z "$(ls -A "$HOME/.local/share/godot/export_templates/$GODOT_VERSION" 2>/dev/null)" ]]; then
-            find templates -mindepth 1 -maxdepth 2 -type f -exec cp {} "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" \;
+          if [[ -d templates/templates ]]; then
+            cp -a templates/templates/. "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/"
+          else
+            find templates -type f -exec cp {} "$HOME/.local/share/godot/export_templates/$GODOT_VERSION/" \;
           fi
 
       - name: Install the pinned Cohors addon
