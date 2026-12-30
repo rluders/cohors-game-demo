@@ -121,8 +121,8 @@ jobs:
       - name: Import project assets
         shell: bash
         run: |
-          "$GODOT" --headless --path godot --editor --import
           dotnet build godot/AgeOfTheRift.csproj --configuration ExportRelease
+          "$GODOT" --headless --path godot --editor --import
 
       - name: Export game
         shell: bash
