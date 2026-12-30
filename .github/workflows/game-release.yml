@@ -3,6 +3,7 @@ name: Game builds and releases
 # Pushes to main replace the rolling `dev` prerelease; `v*` tags create a versioned release.
 # Every platform exports from a clean runner with the pinned Godot .NET editor, its Mono export
 # templates, .NET 10 and the pinned Cohors native GDExtension built from cohors.lock.json.
+# macOS is temporarily excluded while GitHub-hosted macOS runner availability is investigated.
 on:
   push:
     branches:
@@ -49,15 +50,6 @@ jobs:
             output: Cohors-Age-of-the-Rift-linux-x86_64
             zip: Cohors-Age-of-the-Rift-linux-x86_64.zip
             native_library: libcohors_native.linux.template_release.x86_64.so
-          - platform: macos
-            runner: macos-latest
-            editor_asset: Godot_v4.8-stable_mono_macos.arm64.zip
-            editor_sha256: 71418f020fb7e90fdf87c8ff5c2dc9c260b650bde52fada4ba55d191cb9e6f22
-            preset: macOS
-            # Godot's macOS export writes a .zip containing the .app bundle when given a .zip path.
-            output: Cohors-Age-of-the-Rift-macos-arm64.zip
-            zip: Cohors-Age-of-the-Rift-macos-arm64.zip
-            native_library: libcohors_native.macos.template_release.dylib
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -263,10 +255,10 @@ jobs:
         run: |
           set -euo pipefail
           ls -la release-assets
-          for name in Cohors-Age-of-the-Rift-windows-x86_64.zip Cohors-Age-of-the-Rift-linux-x86_64.zip Cohors-Age-of-the-Rift-macos-arm64.zip; do
+          for name in Cohors-Age-of-the-Rift-windows-x86_64.zip Cohors-Age-of-the-Rift-linux-x86_64.zip; do
             test -s "release-assets/$name"
           done
-          test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 3
+          test "$(find release-assets -maxdepth 1 -type f | wc -l)" -eq 2
 
       - name: Publish development release
         if: github.ref == 'refs/heads/main'
