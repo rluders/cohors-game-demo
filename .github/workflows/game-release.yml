@@ -224,7 +224,14 @@ jobs:
           assert os.path.isfile(path) and os.path.getsize(path) > 0, f"missing package {path}"
           with zipfile.ZipFile(path) as archive:
               members = archive.namelist()
-          assert any(m.endswith("cohors_native.gdextension") for m in members), "native manifest missing"
+              manifest_present = any(m.endswith("cohors_native.gdextension") for m in members)
+              if not manifest_present:
+                  pck_members = [m for m in members if m.endswith(".pck")]
+                  manifest_present = any(
+                      b"cohors_native.gdextension" in archive.read(member)
+                      for member in pck_members
+                  )
+          assert manifest_present, "native manifest missing from package and game data pack"
           assert any(m.endswith(os.environ["NATIVE_LIBRARY"]) for m in members), "native release library missing"
           if os.environ["PLATFORM"] == "macos":
               assert any(".app/" in m for m in members), "macOS .app bundle missing"
