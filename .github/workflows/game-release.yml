@@ -39,11 +39,6 @@ jobs:
             preset: Linux
             output: Cohors-Age-of-the-Rift-linux-x86_64
             archive: linux
-          - platform: macos
-            runner: macos-latest
-            preset: macOS
-            output: Cohors-Age-of-the-Rift-macos-universal.zip
-            archive: macos
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
