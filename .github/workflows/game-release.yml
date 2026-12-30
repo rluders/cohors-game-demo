@@ -72,8 +72,8 @@ jobs:
           system = platform.system().lower()
           names = {
               "windows": f"Godot_v{version}_mono_win64.zip",
-              "linux": f"Godot_v{version}_mono_linux.x86_64.zip",
-              "darwin": f"Godot_v{version}_mono_macos.universal.zip",
+              "linux": f"Godot_v{version}_mono_linux_x86_64.zip",
+              "darwin": f"Godot_v{version}_mono_macos.arm64.zip",
           }
           url = f"https://github.com/godotengine/godot-builds/releases/download/{version}/{names[system]}"
           urllib.request.urlretrieve(url, "godot.zip")
